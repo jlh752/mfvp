@@ -1,6 +1,5 @@
 #include <driver/gpio.h>
 #include <driver/ledc.h>
-#include <driver/spi_master.h>
 #include <driver/sdmmc_host.h>
 #include <esp_err.h>
 #include <esp_freertos_hooks.h>
@@ -28,6 +27,7 @@
 #include "event_bus.h"
 #include "test_event_consumer.h"
 #include "ui_demos.h"
+#include "hw_spi.h"
 
 static const char *TAG = "main";
 
@@ -38,7 +38,6 @@ static const int DISPLAY_PARAMETER_BITS = 8;
 
 static const unsigned int DISPLAY_REFRESH_HZ = 40000000;
 static const int DISPLAY_SPI_QUEUE_LEN = 10;
-static const int SPI_MAX_TRANSFER_SIZE = 32768;
 
 static const gpio_num_t SD_MMC_CMD = GPIO_NUM_38;
 static const gpio_num_t SD_MMC_CLK = GPIO_NUM_39;
@@ -151,30 +150,6 @@ void initialize_touch()
     };
 
     ESP_ERROR_CHECK(esp_lcd_touch_new_spi_xpt2046(tp_io_handle, &tp_cfg, &touch_handle));
-}
-
-void initialize_spi()
-{
-    ESP_LOGI(TAG, "Initializing SPI bus (MOSI:%d, MISO:%d, CLK:%d)",
-             SPI_MOSI, SPI_MISO, SPI_CLOCK);
-    spi_bus_config_t bus =
-    {
-        .mosi_io_num = SPI_MOSI,
-        .miso_io_num = SPI_MISO,
-        .sclk_io_num = SPI_CLOCK,
-        .quadwp_io_num = GPIO_NUM_NC,
-        .quadhd_io_num = GPIO_NUM_NC,
-        .data4_io_num = GPIO_NUM_NC,
-        .data5_io_num = GPIO_NUM_NC,
-        .data6_io_num = GPIO_NUM_NC,
-        .data7_io_num = GPIO_NUM_NC,
-        .max_transfer_sz = SPI_MAX_TRANSFER_SIZE,
-        .flags = SPICOMMON_BUSFLAG_SCLK | SPICOMMON_BUSFLAG_MISO |
-                 SPICOMMON_BUSFLAG_MOSI | SPICOMMON_BUSFLAG_MASTER,
-        .intr_flags = ESP_INTR_FLAG_LOWMED | ESP_INTR_FLAG_IRAM
-    };
-
-    ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO));
 }
 
 void initialize_display()
@@ -313,9 +288,15 @@ void app_main()
     gpio_set_level(TOUCH_CS, 1);
     vTaskDelay(pdMS_TO_TICKS(100));
 
+    spi_cfg_t spi_cfg = {
+        .mosi_gpio = SPI_MOSI,
+        .miso_gpio = SPI_MISO,
+        .clock_gpio = SPI_CLOCK
+    };
+    hw_spi_init(spi_cfg);
+    
     event_bus_init();
 
-    initialize_spi();
     initialize_display();
     vTaskDelay(pdMS_TO_TICKS(50));
     initialize_touch();

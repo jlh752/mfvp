@@ -15,5 +15,6 @@ idf_component_register(SRCS "main.c"
                         event_bus
                         test_event_consumer
                         ui_demos
+                        hw_spi
                         
 )

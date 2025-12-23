@@ -1,0 +1,13 @@
+idf_component_register(
+    SRCS
+        "lvgl_port.c"
+    INCLUDE_DIRS
+        "include"
+    PRIV_REQUIRES
+        lvgl
+        display
+        touch
+        esp_timer
+        lvgl_fs
+        storage
+)

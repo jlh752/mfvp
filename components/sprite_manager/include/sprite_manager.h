@@ -11,7 +11,7 @@ typedef struct {
 
 /**
  * @brief Load a .bin image from SD card into PSRAM
- * @param path Full path to file (e.g. "/sdcard/tiles.bin")
+ * @param path Full lvgl path to file (e.g. "S:/tiles.bin")
  * @param w Width of the image
  * @param h Height of the image
  * @param has_alpha If true, uses CF_TRUE_COLOR_ALPHA, else CF_TRUE_COLOR

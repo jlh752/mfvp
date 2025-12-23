@@ -1,4 +1,3 @@
-// event_bus.c
 #include "event_bus.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"

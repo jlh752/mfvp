@@ -56,8 +56,12 @@ static void ui_on_event(void *ctx, const event_t *event)
         break;
 
     case EVENT_TYPE_BUTTON:
+    
+        break;
     case EVENT_TYPE_TOUCH:
         
+        ESP_LOGI(TAG, "touch x:%d y:%d",
+             event->data.touch.x, event->data.touch.y);
         break;
 
     default:

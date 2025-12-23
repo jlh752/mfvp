@@ -50,7 +50,6 @@ static bool parse_ndef_text(const uint8_t *data, size_t len, char *out, size_t o
 
 static void nfc_task(void *arg)
 {
-    int error_count = 0;
     while (1) {
         uint8_t uid[7];
         uint8_t uid_len;

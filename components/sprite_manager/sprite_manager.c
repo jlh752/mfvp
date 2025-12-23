@@ -1,35 +1,50 @@
 #include "sprite_manager.h"
-#include <stdio.h>
-#include <sys/stat.h>
+#include <stdlib.h>
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "lvgl_fs.h"
+#include "lvgl.h"
 
 static const char *TAG = "sprite_mgr";
 
-sprite_asset_t* sprite_load_to_psram(const char* path) {
-    struct stat st;
-    if (stat(path, &st) != 0) return NULL;
+sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)
+{
+    uint8_t *file_buf = NULL;
+    size_t file_size = 0;
 
-    uint8_t* full_buffer = heap_caps_malloc(st.st_size, MALLOC_CAP_SPIRAM);
-    if (!full_buffer) return NULL;
+    if (!lvgl_fs_read_file(lvgl_path, &file_buf, &file_size)) {
+        ESP_LOGE(TAG, "Failed to load sprite: %s", lvgl_path);
+        return NULL;
+    }
 
-    FILE* f = fopen(path, "rb");
-    fread(full_buffer, 1, st.st_size, f);
-    fclose(f);
+    uint8_t *psram_buf = heap_caps_malloc(file_size, MALLOC_CAP_SPIRAM);
+    if (!psram_buf) {
+        ESP_LOGE(TAG, "PSRAM alloc failed (%d bytes)", file_size);
+        free(file_buf);
+        return NULL;
+    }
 
-    sprite_asset_t* asset = malloc(sizeof(sprite_asset_t));
-    
-    lv_img_header_t* header = (lv_img_header_t*)full_buffer;
+    memcpy(psram_buf, file_buf, file_size);
+    free(file_buf);
 
-    asset->buffer = full_buffer; 
+    lv_img_header_t *header = (lv_img_header_t *)psram_buf;
+
+    sprite_asset_t *asset = malloc(sizeof(sprite_asset_t));
+    if (!asset) {
+        heap_caps_free(psram_buf);
+        return NULL;
+    }
+
+    asset->buffer = psram_buf;
     asset->desc.header = *header;
-    asset->desc.data_size = st.st_size - sizeof(lv_img_header_t);
-    
-    //skip header
-    asset->desc.data = full_buffer + sizeof(lv_img_header_t);
+    asset->desc.data_size = file_size - sizeof(lv_img_header_t);
+    asset->desc.data = psram_buf + sizeof(lv_img_header_t);
 
-    ESP_LOGI(TAG, "Loaded Spritesheet: %dx%d, CF: %d", 
-             asset->desc.header.w, asset->desc.header.h, asset->desc.header.cf);
+    ESP_LOGI(TAG, "Loaded spritesheet %s (%dx%d CF=%d)",
+             lvgl_path,
+             asset->desc.header.w,
+             asset->desc.header.h,
+             asset->desc.header.cf);
 
     return asset;
 }

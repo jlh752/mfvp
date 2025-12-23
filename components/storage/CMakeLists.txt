@@ -1,0 +1,13 @@
+idf_component_register(
+    SRCS
+        "storage.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        esp_driver_gpio
+    PRIV_REQUIRES
+        esp_driver_spi
+        sdmmc
+        esp_driver_sdmmc
+        fatfs
+)

@@ -5,6 +5,7 @@
 #include <string.h>
 #include <dirent.h>
 #include <sys/stat.h>
+#include "storage.h"
 
 #include "esp_log.h"
 
@@ -18,7 +19,7 @@ typedef struct {
     DIR *dir;
 } lvgl_dir_t;
 
-static void *fs_open(lv_fs_drv_t *drv, const char *path, lv_fs_mode_t mode)
+void *fs_open(lv_fs_drv_t *drv, const char *path, lv_fs_mode_t mode)
 {
     LV_UNUSED(drv);
 
@@ -41,7 +42,7 @@ static void *fs_open(lv_fs_drv_t *drv, const char *path, lv_fs_mode_t mode)
     return file;
 }
 
-static lv_fs_res_t fs_read(lv_fs_drv_t *drv, void *file_p,
+lv_fs_res_t fs_read(lv_fs_drv_t *drv, void *file_p,
                            void *buf, uint32_t btr, uint32_t *br)
 {
     LV_UNUSED(drv);
@@ -51,7 +52,7 @@ static lv_fs_res_t fs_read(lv_fs_drv_t *drv, void *file_p,
     return LV_FS_RES_OK;
 }
 
-static lv_fs_res_t fs_seek(lv_fs_drv_t *drv, void *file_p,
+lv_fs_res_t fs_seek(lv_fs_drv_t *drv, void *file_p,
                            uint32_t pos, lv_fs_whence_t whence)
 {
     LV_UNUSED(drv);
@@ -65,7 +66,7 @@ static lv_fs_res_t fs_seek(lv_fs_drv_t *drv, void *file_p,
     return LV_FS_RES_OK;
 }
 
-static lv_fs_res_t fs_tell(lv_fs_drv_t *drv, void *file_p, uint32_t *pos)
+lv_fs_res_t fs_tell(lv_fs_drv_t *drv, void *file_p, uint32_t *pos)
 {
     LV_UNUSED(drv);
     lvgl_file_t *file = file_p;
@@ -74,7 +75,7 @@ static lv_fs_res_t fs_tell(lv_fs_drv_t *drv, void *file_p, uint32_t *pos)
     return LV_FS_RES_OK;
 }
 
-static lv_fs_res_t fs_close(lv_fs_drv_t *drv, void *file_p)
+lv_fs_res_t fs_close(lv_fs_drv_t *drv, void *file_p)
 {
     LV_UNUSED(drv);
     lvgl_file_t *file = file_p;
@@ -84,7 +85,78 @@ static lv_fs_res_t fs_close(lv_fs_drv_t *drv, void *file_p)
     return LV_FS_RES_OK;
 }
 
-static void *fs_dir_open(lv_fs_drv_t *drv, const char *path)
+bool lvgl_fs_stat(const char *path, uint32_t *size)
+{
+    char full_path[256];
+    snprintf(full_path, sizeof(full_path), "%s%s",
+             LVGL_FS_SD_MOUNT_POINT, path);
+
+    struct stat st;
+    if (stat(full_path, &st) != 0) {
+        ESP_LOGE(TAG, "stat failed: %s", full_path);
+        return false;
+    }
+
+    if (size) {
+        *size = st.st_size;
+    }
+
+    return true;
+}
+
+uint32_t lvgl_fs_size(const char *path)
+{
+    uint32_t size = 0;
+    if (!lvgl_fs_stat(path, &size)) {
+        return 0;
+    }
+    return size;
+}
+
+bool lvgl_fs_read_file(const char *path, uint8_t **out_buf, size_t *out_size)
+{
+    lv_fs_file_t file;
+    lv_fs_res_t res;
+    uint32_t size = 0;
+    res = lv_fs_open(&file, path, LV_FS_MODE_RD);
+    if (res != LV_FS_RES_OK) {
+        ESP_LOGE(TAG, "lv_fs_open failed: %s", path);
+        return false;
+    }
+
+    lv_fs_seek(&file, 0, LV_FS_SEEK_END);
+    lv_fs_tell(&file, &size);
+    lv_fs_seek(&file, 0, LV_FS_SEEK_SET);
+
+    if (size == 0) {
+        ESP_LOGE(TAG, "File empty: %s", path);
+        lv_fs_close(&file);
+        return false;
+    }
+
+    uint8_t *buf = malloc(size);
+    if (!buf) {
+        ESP_LOGE(TAG, "malloc failed (%lu bytes)", size);
+        lv_fs_close(&file);
+        return false;
+    }
+
+    uint32_t br = 0;
+    res = lv_fs_read(&file, buf, size, &br);
+    lv_fs_close(&file);
+
+    if (res != LV_FS_RES_OK || br != size) {
+        ESP_LOGE(TAG, "lv_fs_read failed (%lu/%lu)", br, size);
+        free(buf);
+        return false;
+    }
+
+    *out_buf = buf;
+    *out_size = size;
+    return true;
+}
+
+void *fs_dir_open(lv_fs_drv_t *drv, const char *path)
 {
     LV_UNUSED(drv);
 
@@ -105,7 +177,7 @@ static void *fs_dir_open(lv_fs_drv_t *drv, const char *path)
     return dir;
 }
 
-static lv_fs_res_t fs_dir_read(lv_fs_drv_t *drv, void *rddir_p, char *fn)
+lv_fs_res_t fs_dir_read(lv_fs_drv_t *drv, void *rddir_p, char *fn)
 {
     LV_UNUSED(drv);
     lvgl_dir_t *dir = rddir_p;
@@ -120,7 +192,7 @@ static lv_fs_res_t fs_dir_read(lv_fs_drv_t *drv, void *rddir_p, char *fn)
     return LV_FS_RES_OK;
 }
 
-static lv_fs_res_t fs_dir_close(lv_fs_drv_t *drv, void *rddir_p)
+lv_fs_res_t fs_dir_close(lv_fs_drv_t *drv, void *rddir_p)
 {
     LV_UNUSED(drv);
     lvgl_dir_t *dir = rddir_p;
@@ -147,6 +219,5 @@ void lvgl_fs_register(char letter)
     drv.dir_close_cb  = fs_dir_close;
 
     lv_fs_drv_register(&drv);
-
     ESP_LOGI(TAG, "LVGL FS registered as %c:/", letter);
 }

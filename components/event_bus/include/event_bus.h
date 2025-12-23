@@ -21,8 +21,9 @@ typedef struct {
 } nfc_read_event_t;
 
 typedef struct {
-    int x;
-    int y;
+    uint16_t x;
+    uint16_t y;
+    bool pressed;
 } touch_event_t;
 
 typedef struct {

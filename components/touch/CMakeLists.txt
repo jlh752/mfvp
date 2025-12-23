@@ -1,0 +1,12 @@
+idf_component_register(
+    SRCS
+        "touch.c"
+    INCLUDE_DIRS
+        "include"
+    PRIV_REQUIRES
+        esp_lcd
+        driver
+    REQUIRES
+        event_bus
+        atanisoft__esp_lcd_touch_xpt2046
+)

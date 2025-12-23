@@ -24,7 +24,7 @@ void create_image_from_sd(void)
 
 void create_tiletest()
 {
-    sprite_asset_t* world_tiles = sprite_load_to_psram("/sdcard/world.bin");
+    sprite_asset_t* world_tiles = sprite_load_to_psram("S:/world.bin");
 
     lv_obj_t* layer_bg = lv_obj_create(lv_scr_act());
     lv_obj_clear_flag(layer_bg, LV_OBJ_FLAG_SCROLLABLE);

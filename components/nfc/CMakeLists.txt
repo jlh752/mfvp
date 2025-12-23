@@ -1,0 +1,9 @@
+idf_component_register(
+    SRCS
+        "nfc.c"
+    INCLUDE_DIRS
+        "include"
+    PRIV_REQUIRES
+        garag__esp-idf-pn532
+        event_bus
+)

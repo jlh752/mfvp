@@ -1,0 +1,61 @@
+#pragma once
+
+#include <stdint.h>
+#include <stdbool.h>
+#include "esp_err.h"
+
+#define EVENT_MASK(type) (1ULL << ((type) - 1))
+
+typedef enum {
+    EVENT_TYPE_INVALID = 0,
+    EVENT_TYPE_NFC_FOUND,
+    EVENT_TYPE_NFC_REMOVED,
+    EVENT_TYPE_NFC_READ,
+    EVENT_TYPE_TOUCH,
+    EVENT_TYPE_BUTTON,
+    EVENT_TYPE_UI_ACTION
+} event_type_t;
+
+typedef struct {
+    char text[64];
+} nfc_read_event_t;
+
+typedef struct {
+    int x;
+    int y;
+} touch_event_t;
+
+typedef struct {
+    int gpio;
+    bool pressed;
+} button_event_t;
+
+typedef struct {
+    event_type_t type;
+    union {
+        nfc_read_event_t nfc;
+        touch_event_t touch;
+        button_event_t button;
+    } data;
+} event_t;
+
+typedef uint64_t event_mask_t;
+typedef uint32_t state_mask_t;
+typedef struct {
+    event_mask_t events;
+    state_mask_t states;
+} event_filter_t;
+
+typedef struct {
+    void (*init)(void *ctx);
+    void (*on_event)(void *ctx, const event_t *event);
+    void (*destroy)(void *ctx);
+
+    event_filter_t filter;
+    void *ctx;
+} event_listener_t;
+
+esp_err_t event_bus_init(void);
+esp_err_t event_bus_register(const event_listener_t *listener);
+esp_err_t event_bus_post(const event_t *event);
+esp_err_t event_bus_post_isr(const event_t *event);

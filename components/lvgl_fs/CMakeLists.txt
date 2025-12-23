@@ -1,0 +1,8 @@
+idf_component_register(
+    SRCS
+        "lvgl_fs.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        lvgl
+)

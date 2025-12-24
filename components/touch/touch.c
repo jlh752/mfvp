@@ -40,7 +40,7 @@ esp_err_t touch_init(touch_cfg_t cfg)
         .flags = {
             .swap_xy = 0,
             .mirror_x = 0,
-            .mirror_y = 0,
+            .mirror_y = 1,
         },
     };
 

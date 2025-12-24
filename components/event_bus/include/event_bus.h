@@ -32,11 +32,17 @@ typedef struct {
 } button_event_t;
 
 typedef struct {
+    uint16_t target;
+    uint16_t value;
+} ui_event_t;
+
+typedef struct {
     event_type_t type;
     union {
         nfc_read_event_t nfc;
         touch_event_t touch;
         button_event_t button;
+        ui_event_t ui;
     } data;
 } event_t;
 

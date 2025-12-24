@@ -1,4 +1,3 @@
-// event_bus.c
 #include "game_state.h"
 #include "esp_log.h"
 

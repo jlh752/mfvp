@@ -4,6 +4,7 @@
 #include <esp_log.h>
 #include <lvgl.h>
 #include "sprite_manager.h"
+#include "event_bus.h"
 
 static lv_obj_t *meter = NULL;
 static lv_style_t style_screen;
@@ -95,4 +96,28 @@ void create_demo_ui()
     lv_anim_set_playback_delay(&a, 100);
     lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
     lv_anim_start(&a);
+}
+
+static void event_handler(lv_event_t * e)
+{
+    lv_event_code_t code = lv_event_get_code(e);
+    if(code == LV_EVENT_CLICKED) {
+        event_t e = {.type = EVENT_TYPE_UI_ACTION};
+        e.data.ui.target = 1;
+        e.data.ui.value = 1;
+        event_bus_post(&e);
+    }
+}
+
+void lv_example_btn_1(void)
+{
+    lv_obj_t * label;
+
+    lv_obj_t * btn1 = lv_btn_create(lv_scr_act());
+    lv_obj_add_event_cb(btn1, event_handler, LV_EVENT_ALL, NULL);
+    lv_obj_align(btn1, LV_ALIGN_CENTER, 0, -40);
+
+    label = lv_label_create(btn1);
+    lv_label_set_text(label, "Button");
+    lv_obj_center(label);
 }

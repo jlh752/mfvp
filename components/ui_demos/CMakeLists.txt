@@ -6,4 +6,5 @@ idf_component_register(
     PRIV_REQUIRES
         lvgl
         sprite_manager
+        event_bus
 )

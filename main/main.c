@@ -84,6 +84,7 @@ void app_main()
 
     create_tiletest();
     create_demo_ui();
+    lv_example_btn_1();
 
     nfc_config_t nfc_cfg = {
         .sda_gpio = NFC_SDA,

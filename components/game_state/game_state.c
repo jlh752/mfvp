@@ -1,14 +1,24 @@
 #include "game_state.h"
 #include "esp_log.h"
 
-static const char *TAG = "event_bus";
-static game_state_t current_state = GAME_STATE_BOOT;
+static const char *TAG = "game_state";
+
+typedef struct {
+    game_state_t current_state;
+    int8_t current_scene_index;
+} _state;
+
+static _state STATE = {
+    .current_state = GAME_STATE_BOOT,
+    .current_scene_index = 0
+};
 
 game_state_t game_state_get(void){
-    return current_state;
+    return STATE.current_state;
 }
+
 void game_state_set(game_state_t state){
-    current_state = state;
+    STATE.current_state = state;
     ESP_LOGI(TAG, "State change: %d", state);
     switch(state){
         case GAME_STATE_BOOT:
@@ -23,5 +33,16 @@ void game_state_set(game_state_t state){
         case GAME_STATE_MENU:
             //
             break;
+        default:
+            break;
     }
+}
+
+int8_t get_current_scene(){
+    return STATE.current_scene_index;
+}
+
+void set_current_scene(int8_t index){
+    STATE.current_scene_index = index;
+    //todo fire scene change event
 }

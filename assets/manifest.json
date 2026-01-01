@@ -1,0 +1,11 @@
+{
+    "scenes": [
+        {
+            "name": "Park",
+            "src": "scenes/park.json"
+        }
+    ],
+    "friends": [],
+    "toys": [],
+    "pets": []
+}

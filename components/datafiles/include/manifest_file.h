@@ -1,0 +1,104 @@
+#pragma once
+
+#include "datafiles.h"
+#include "esp_err.h"
+#include "stdint.h"
+#include "stdbool.h"
+
+typedef struct {
+    char* tile_src;
+    int8_t tile_dimensions[2];
+    int8_t tile_count[2];
+} src_info_t;
+
+typedef enum {
+    ENTITY_STATE_IDLE,
+    ENTITY_STATE_HAPPY,
+    ENTITY_STATE_WALK_U,
+    ENTITY_STATE_WALK_D,
+    ENTITY_STATE_WALK_L,
+    ENTITY_STATE_WALK_R,
+    ENTITY_STATE_EAT,
+    ENTITY_STATE_PLAY1,
+    ENTITY_STATE_PLAY2
+} entity_state_t;
+
+typedef struct {
+    entity_state_t state;
+    int8_t animation_speed;
+    int8_t* frames;
+    size_t frame_count;
+} animation_state_keyframes_t;
+
+typedef enum {
+    ENTITY_TYPE_GENERAL,
+    ENTITY_TYPE_PET,
+    ENTITY_TYPE_TOY,
+    ENTITY_TYPE_FRIEND,
+} entity_type_t;
+
+typedef enum {
+    ANIMATION_PULSE,
+    ANIMATION_SHAKE
+} entity_animation_t;
+
+typedef enum {
+    ACTION_NONE,
+    ACTION_SCENE_TRANSITION,
+    ACTION_RUN
+} entity_action_t;
+
+typedef enum {
+    TRANSITION_NONE,
+    TRANSITION_SLIDE
+} transition_type_t;
+
+typedef struct {
+    transition_type_t transition_type;
+    int8_t scene_destination;
+    int8_t completion_sound;
+} entity_event_transition_t;
+
+typedef struct {
+    int8_t duration;
+} entity_event_run_t;
+
+typedef struct {
+    entity_action_t action;
+    entity_animation_t animation;
+    union {
+        entity_event_transition_t transition;
+        entity_event_run_t run;
+    } data;
+} entity_click_t;
+
+typedef struct {
+    entity_click_t click;
+    src_info_t src_info;
+    entity_type_t type;
+    char* name;
+    animation_state_keyframes_t* state_frames;
+    int8_t speed;
+    int8_t state_frame_count;
+    bool blocking;//blocks pathing
+    bool has_click;
+} manifest_entity_t;
+
+typedef struct {
+    char* name;
+    char* src;
+} manifest_scene_t;
+
+typedef struct {
+    //toys, pets, and friends will likely not be animated (or be very basic animations) so can all draw from the same spritesheet src easily
+    //there is an option to override and have individual spritesheet inside each entity
+    src_info_t friends_src_info;
+    src_info_t toys_src_info;
+    src_info_t pet_src_info;
+
+    manifest_scene_t* scenes;
+    int8_t scene_count;
+
+    manifest_entity_t *entities;
+    size_t entity_count;
+} manifest_data_t;

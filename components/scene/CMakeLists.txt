@@ -1,0 +1,13 @@
+idf_component_register(
+    SRCS
+        "scene.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        datafiles
+        game_state
+        sprite_manager
+        lvgl
+    PRIV_REQUIRES
+        event_bus
+)

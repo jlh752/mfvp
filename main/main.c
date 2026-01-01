@@ -10,6 +10,7 @@
 #include "lvgl_port.h"
 #include "touch.h"
 #include "storage.h"
+#include "scene.h"
 
 static const char *TAG = "main";
 
@@ -95,8 +96,10 @@ void app_main()
     };
     ESP_ERROR_CHECK(nfc_init(&nfc_cfg));
 
-    static ui_listener_ctx_t ui_ctx;
+    ui_listener_ctx_t ui_ctx;
     event_bus_register(ui_listener_create(&ui_ctx));
+
+    init_scene_manager();
 
     while (1) {
         lvgl_port_task();

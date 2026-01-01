@@ -1,0 +1,10 @@
+idf_component_register(
+    SRCS
+        "datafiles.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        cbor
+    PRIV_REQUIRES
+        lvgl_fs
+)

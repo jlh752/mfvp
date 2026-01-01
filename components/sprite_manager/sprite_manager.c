@@ -1,11 +1,22 @@
 #include "sprite_manager.h"
 #include <stdlib.h>
+#include <string.h>
+#include "sys/queue.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "lvgl_fs.h"
 #include "lvgl.h"
 
 static const char *TAG = "sprite_mgr";
+
+typedef struct asset_node {
+    char name[32];
+    sprite_asset_t *asset;
+    uint32_t ref_count;
+    SLIST_ENTRY(asset_node) next;
+} asset_node_t;
+
+static SLIST_HEAD(asset_list_head, asset_node) cache_head = SLIST_HEAD_INITIALIZER(cache_head);
 
 sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)
 {
@@ -47,6 +58,34 @@ sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)
              asset->desc.header.cf);
 
     return asset;
+}
+
+sprite_asset_t* sprite_get_asset(const char* lvgl_path) 
+{
+    asset_node_t *node;
+    
+    //try cache
+    SLIST_FOREACH(node, &cache_head, next) {
+        if (strcmp(node->name, lvgl_path) == 0) {
+            ESP_LOGI(TAG, "Cache hit for: %s", lvgl_path);
+            node->ref_count++;
+            return node->asset;
+        }
+    }
+
+    //cache miss
+    sprite_asset_t *new_asset = sprite_load_to_psram(lvgl_path);
+    if (!new_asset) return NULL;
+
+    //cache
+    asset_node_t *new_node = malloc(sizeof(asset_node_t));
+    strncpy(new_node->name, lvgl_path, sizeof(new_node->name) - 1);
+    new_node->asset = new_asset;
+    new_node->ref_count = 1;
+
+    SLIST_INSERT_HEAD(&cache_head, new_node, next);
+    
+    return new_asset;
 }
 
 lv_obj_t* sprite_create_tile(lv_obj_t* parent, sprite_asset_t* asset, uint16_t tile_w, uint16_t tile_h, uint16_t index) {

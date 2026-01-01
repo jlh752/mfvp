@@ -24,43 +24,9 @@ static lv_color_t *buf_1 = NULL;
 static lv_color_t *buf_2 = NULL;
 
 static esp_timer_handle_t tick_timer;
-
-static void lvgl_flush_cb(lv_disp_drv_t *drv,
-                          const lv_area_t *area,
-                          lv_color_t *color_map)
-{
-    esp_lcd_panel_handle_t panel =
-        (esp_lcd_panel_handle_t)drv->user_data;
-
-    esp_lcd_panel_draw_bitmap(
-        panel,
-        area->x1,
-        area->y1,
-        area->x2 + 1,
-        area->y2 + 1,
-        color_map
-    );
-
-    lv_disp_flush_ready(drv);
-}
-
-static void lvgl_touch_cb(lv_indev_drv_t *drv, lv_indev_data_t *data)
-{
-    touch_event_t p;
-
-    if (touch_read(&p) && p.pressed) {
-        data->point.x = p.x;
-        data->point.y = p.y;
-        data->state = LV_INDEV_STATE_PR;
-    } else {
-        data->state = LV_INDEV_STATE_REL;
-    }
-}
-
-static void lvgl_tick_cb(void *arg)
-{
-    lv_tick_inc(LVGL_TICK_PERIOD_MS);
-}
+static void lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map);
+static void lvgl_touch_cb(lv_indev_drv_t *drv, lv_indev_data_t *data);
+static void lvgl_tick_cb(void *arg);
 
 esp_err_t lvgl_port_init(void)
 {
@@ -130,4 +96,39 @@ esp_err_t lvgl_port_init(void)
 void lvgl_port_task(void)
 {
     lv_timer_handler();
+}
+
+static void lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map)
+{
+    esp_lcd_panel_handle_t panel =
+        (esp_lcd_panel_handle_t)drv->user_data;
+
+    esp_lcd_panel_draw_bitmap(
+        panel,
+        area->x1,
+        area->y1,
+        area->x2 + 1,
+        area->y2 + 1,
+        color_map
+    );
+
+    lv_disp_flush_ready(drv);
+}
+
+static void lvgl_touch_cb(lv_indev_drv_t *drv, lv_indev_data_t *data)
+{
+    touch_event_t p;
+
+    if (touch_read(&p) && p.pressed) {
+        data->point.x = p.x;
+        data->point.y = p.y;
+        data->state = LV_INDEV_STATE_PR;
+    } else {
+        data->state = LV_INDEV_STATE_REL;
+    }
+}
+
+static void lvgl_tick_cb(void *arg)
+{
+    lv_tick_inc(LVGL_TICK_PERIOD_MS);
 }

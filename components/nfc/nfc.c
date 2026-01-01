@@ -23,6 +23,48 @@ static pn532_io_t pn532_io;
 static bool tag_present = false;
 static bool tag_read = false;
 
+static bool parse_ndef_text(const uint8_t *data, size_t len, char *out, size_t out_len);
+static void nfc_task(void *arg);
+
+esp_err_t nfc_init(const nfc_config_t *cfg)
+{
+    ESP_LOGI(TAG, "Initializing PN532 (I2C)");
+
+    esp_err_t err = pn532_new_driver_i2c(
+            cfg->sda_gpio,
+            cfg->scl_gpio,
+            cfg->rst_gpio,
+            cfg->irq_gpio,
+            cfg->i2c_port,
+            &pn532_io);
+
+    if(err != ESP_OK){
+        ESP_LOGE(TAG, "PN532 driver init failed");
+        return err;
+    }
+
+    do {
+        err = pn532_init(&pn532_io);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "PN532 init failed, retrying...");
+            pn532_release(&pn532_io);
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        }
+    } while (err != ESP_OK);
+
+    xTaskCreatePinnedToCore(
+        nfc_task,
+        "nfc_task",
+        4096,
+        NULL,
+        5,
+        NULL,
+        1);
+
+    return ESP_OK;
+}
+
+
 //parse ndef file format to return text content
 static bool parse_ndef_text(const uint8_t *data, size_t len, char *out, size_t out_len)
 {
@@ -124,42 +166,4 @@ static void nfc_task(void *arg)
     delay:
         vTaskDelay(pdMS_TO_TICKS(100));
     }
-}
-
-esp_err_t nfc_init(const nfc_config_t *cfg)
-{
-    ESP_LOGI(TAG, "Initializing PN532 (I2C)");
-
-    esp_err_t err = pn532_new_driver_i2c(
-            cfg->sda_gpio,
-            cfg->scl_gpio,
-            cfg->rst_gpio,
-            cfg->irq_gpio,
-            cfg->i2c_port,
-            &pn532_io);
-
-    if(err != ESP_OK){
-        ESP_LOGE(TAG, "PN532 driver init failed");
-        return err;
-    }
-
-    do {
-        err = pn532_init(&pn532_io);
-        if (err != ESP_OK) {
-            ESP_LOGW(TAG, "PN532 init failed, retrying...");
-            pn532_release(&pn532_io);
-            vTaskDelay(pdMS_TO_TICKS(1000));
-        }
-    } while (err != ESP_OK);
-
-    xTaskCreatePinnedToCore(
-        nfc_task,
-        "nfc_task",
-        4096,
-        NULL,
-        5,
-        NULL,
-        1);
-
-    return ESP_OK;
 }

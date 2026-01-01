@@ -9,135 +9,11 @@
 
 static const char *TAG = "DATAFILES";
 
-static char* cbor_dup_string(CborValue *value) {
-    if (!cbor_value_is_text_string(value)) return NULL;
-    size_t len;
-    cbor_value_get_string_length(value, &len);
-    char *str = malloc(len + 1);
-    if (str) {
-        cbor_value_copy_text_string(value, str, &len, NULL);
-        str[len] = '\0';
-    }
-    return str;
-}
-
-static void parse_src_info(CborValue *map, src_info_t *src) {
-    CborValue val, arr;
-    
-    if (cbor_value_map_find_value(map, "tile_src", &val) == CborNoError) {
-        src->tile_src = cbor_dup_string(&val);
-    }
-
-    if (cbor_value_map_find_value(map, "tile_dimensions", &val) == CborNoError && cbor_value_is_array(&val)) {
-        cbor_value_enter_container(&val, &arr);
-        for (int i = 0; i < 2 && !cbor_value_at_end(&arr); i++) {
-            int dim;
-            cbor_value_get_int(&arr, &dim);
-            src->tile_dimensions[i] = (int8_t)dim;
-            cbor_value_advance(&arr);
-        }
-    }
-
-    if (cbor_value_map_find_value(map, "tile_count", &val) == CborNoError && cbor_value_is_array(&val)) {
-        cbor_value_enter_container(&val, &arr);
-        for (int i = 0; i < 2 && !cbor_value_at_end(&arr); i++) {
-            int count;
-            cbor_value_get_int(&arr, &count);
-            src->tile_count[i] = (int8_t)count;
-            cbor_value_advance(&arr);
-        }
-    }
-}
-
-static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *anim) {
-    CborValue val, arr;
-
-    if (cbor_value_map_find_value(map, "state", &val) == CborNoError) {
-        cbor_value_get_int(&val, (int*)&anim->state);
-    }
-
-    if (cbor_value_map_find_value(map, "anim_speed", &val) == CborNoError) {
-        int speed;
-        cbor_value_get_int(&val, &speed);
-        anim->animation_speed = (int8_t)speed;
-    }
-
-    if (cbor_value_map_find_value(map, "frames", &val) == CborNoError && cbor_value_is_array(&val)) {
-        cbor_value_get_array_length(&val, &anim->frame_count);
-        anim->frames = malloc(sizeof(int8_t) * anim->frame_count);
-        
-        cbor_value_enter_container(&val, &arr);
-        for (int i = 0; i < anim->frame_count; i++) {
-            int frame;
-            cbor_value_get_int(&arr, &frame);
-            anim->frames[i] = (int8_t)frame;
-            cbor_value_advance(&arr);
-        }
-    }
-}
-
-static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
-    CborValue val;
-
-    if (cbor_value_map_find_value(entity_map, "type", &val) == CborNoError) 
-        cbor_value_get_int(&val, (int*)&entity->type);
-    
-    if (cbor_value_map_find_value(entity_map, "name", &val) == CborNoError)
-        entity->name = cbor_dup_string(&val);
-
-    if (cbor_value_map_find_value(entity_map, "speed", &val) == CborNoError) {
-        int speed;
-        cbor_value_get_int(&val, &speed);
-        entity->speed = (int8_t)speed;
-    }
-
-    if (cbor_value_map_find_value(entity_map, "blocking", &val) == CborNoError)
-        cbor_value_get_boolean(&val, &entity->blocking);
-
-    if (cbor_value_map_find_value(entity_map, "click", &val) == CborNoError && cbor_value_is_map(&val)) {
-        entity->has_click = true;
-        CborValue click_val;
-        if (cbor_value_map_find_value(&val, "action", &click_val) == CborNoError)
-            cbor_value_get_int(&click_val, (int*)&entity->click.action);
-        if (cbor_value_map_find_value(&val, "anim", &click_val) == CborNoError)
-            cbor_value_get_int(&click_val, (int*)&entity->click.animation);
-        
-        switch(entity->click.action) {
-            case ACTION_SCENE_TRANSITION:
-                if (cbor_value_map_find_value(&val, "transition_type", &click_val) == CborNoError)
-                    cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.transition_type);
-                if (cbor_value_map_find_value(&val, "scene_destination", &click_val) == CborNoError)
-                    cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.scene_destination);
-                if (cbor_value_map_find_value(&val, "completion_sound", &click_val) == CborNoError)
-                    cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.completion_sound);
-                break;
-            case ACTION_RUN:
-                if (cbor_value_map_find_value(&val, "duration", &click_val) == CborNoError)
-                    cbor_value_get_int(&click_val, (int*)&entity->click.data.run.duration);
-                break;
-            default:
-                break;
-        }
-    }
-
-    if (cbor_value_map_find_value(entity_map, "state_frames", &val) == CborNoError && cbor_value_is_array(&val)) {
-        size_t count;
-        cbor_value_get_array_length(&val, &count);
-        entity->state_frame_count = (int8_t)count;
-        entity->state_frames = malloc(sizeof(animation_state_keyframes_t) * count);
-
-        CborValue anim_it;
-        cbor_value_enter_container(&val, &anim_it);
-        for (int i = 0; i < count; i++) {
-            parse_animation_frames(&anim_it, &entity->state_frames[i]);
-            cbor_value_advance(&anim_it);
-        }
-    }
-
-    if (cbor_value_map_find_value(entity_map, "src_info", &val) == CborNoError && cbor_value_is_map(&val)) {
-        parse_src_info(&val, &entity->src_info);
-    }
-}
+static void free_entity(manifest_entity_t *entity);
+static char* cbor_dup_string(CborValue *value);
+static void parse_src_info(CborValue *map, src_info_t *src);
+static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *anim);
+static void parse_entity(CborValue *entity_map, manifest_entity_t *entity);
 
 esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
     memset(&manifest, 0, sizeof(manifest_data_t));
@@ -274,29 +150,7 @@ esp_err_t scene_load(const char* path, scene_definition_t* scene) {
     return ESP_OK;
 }
 
-void free_entity(manifest_entity_t *entity) {
-    if (entity == NULL) return;
 
-    if (entity->name) {
-        free(entity->name);
-        entity->name = NULL;
-    }
-
-    if (entity->src_info.tile_src) {
-        free(entity->src_info.tile_src);
-        entity->src_info.tile_src = NULL;
-    }
-
-    if (entity->state_frames) {
-        for (int j = 0; j < entity->state_frame_count; j++) {
-            if (entity->state_frames[j].frames) {
-                free(entity->state_frames[j].frames);
-            }
-        }
-        free(entity->state_frames);
-        entity->state_frames = NULL;
-    }
-}
 
 void manifest_free(manifest_data_t* manifest) {
     if (manifest == NULL) return;
@@ -348,5 +202,159 @@ void scene_free(scene_definition_t* scene) {
         }
         free(scene->entities);
         scene->entities = NULL;
+    }
+}
+
+static void free_entity(manifest_entity_t *entity) {
+    if (entity == NULL) return;
+
+    if (entity->name) {
+        free(entity->name);
+        entity->name = NULL;
+    }
+
+    if (entity->src_info.tile_src) {
+        free(entity->src_info.tile_src);
+        entity->src_info.tile_src = NULL;
+    }
+
+    if (entity->state_frames) {
+        for (int j = 0; j < entity->state_frame_count; j++) {
+            if (entity->state_frames[j].frames) {
+                free(entity->state_frames[j].frames);
+            }
+        }
+        free(entity->state_frames);
+        entity->state_frames = NULL;
+    }
+}
+
+static char* cbor_dup_string(CborValue *value) {
+    if (!cbor_value_is_text_string(value)) return NULL;
+    size_t len;
+    cbor_value_get_string_length(value, &len);
+    char *str = malloc(len + 1);
+    if (str) {
+        cbor_value_copy_text_string(value, str, &len, NULL);
+        str[len] = '\0';
+    }
+    return str;
+}
+
+static void parse_src_info(CborValue *map, src_info_t *src) {
+    CborValue val, arr;
+    
+    if (cbor_value_map_find_value(map, "tile_src", &val) == CborNoError) {
+        src->tile_src = cbor_dup_string(&val);
+    }
+
+    if (cbor_value_map_find_value(map, "tile_dimensions", &val) == CborNoError && cbor_value_is_array(&val)) {
+        cbor_value_enter_container(&val, &arr);
+        for (int i = 0; i < 2 && !cbor_value_at_end(&arr); i++) {
+            int dim;
+            cbor_value_get_int(&arr, &dim);
+            src->tile_dimensions[i] = (int8_t)dim;
+            cbor_value_advance(&arr);
+        }
+    }
+
+    if (cbor_value_map_find_value(map, "tile_count", &val) == CborNoError && cbor_value_is_array(&val)) {
+        cbor_value_enter_container(&val, &arr);
+        for (int i = 0; i < 2 && !cbor_value_at_end(&arr); i++) {
+            int count;
+            cbor_value_get_int(&arr, &count);
+            src->tile_count[i] = (int8_t)count;
+            cbor_value_advance(&arr);
+        }
+    }
+}
+
+static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *anim) {
+    CborValue val, arr;
+
+    if (cbor_value_map_find_value(map, "state", &val) == CborNoError) {
+        cbor_value_get_int(&val, (int*)&anim->state);
+    }
+
+    if (cbor_value_map_find_value(map, "anim_speed", &val) == CborNoError) {
+        int speed;
+        cbor_value_get_int(&val, &speed);
+        anim->animation_speed = (int8_t)speed;
+    }
+
+    if (cbor_value_map_find_value(map, "frames", &val) == CborNoError && cbor_value_is_array(&val)) {
+        cbor_value_get_array_length(&val, &anim->frame_count);
+        anim->frames = malloc(sizeof(int8_t) * anim->frame_count);
+        
+        cbor_value_enter_container(&val, &arr);
+        for (int i = 0; i < anim->frame_count; i++) {
+            int frame;
+            cbor_value_get_int(&arr, &frame);
+            anim->frames[i] = (int8_t)frame;
+            cbor_value_advance(&arr);
+        }
+    }
+}
+
+static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
+    CborValue val;
+
+    if (cbor_value_map_find_value(entity_map, "type", &val) == CborNoError) 
+        cbor_value_get_int(&val, (int*)&entity->type);
+    
+    if (cbor_value_map_find_value(entity_map, "name", &val) == CborNoError)
+        entity->name = cbor_dup_string(&val);
+
+    if (cbor_value_map_find_value(entity_map, "speed", &val) == CborNoError) {
+        int speed;
+        cbor_value_get_int(&val, &speed);
+        entity->speed = (int8_t)speed;
+    }
+
+    if (cbor_value_map_find_value(entity_map, "blocking", &val) == CborNoError)
+        cbor_value_get_boolean(&val, &entity->blocking);
+
+    if (cbor_value_map_find_value(entity_map, "click", &val) == CborNoError && cbor_value_is_map(&val)) {
+        entity->has_click = true;
+        CborValue click_val;
+        if (cbor_value_map_find_value(&val, "action", &click_val) == CborNoError)
+            cbor_value_get_int(&click_val, (int*)&entity->click.action);
+        if (cbor_value_map_find_value(&val, "anim", &click_val) == CborNoError)
+            cbor_value_get_int(&click_val, (int*)&entity->click.animation);
+        
+        switch(entity->click.action) {
+            case ACTION_SCENE_TRANSITION:
+                if (cbor_value_map_find_value(&val, "transition_type", &click_val) == CborNoError)
+                    cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.transition_type);
+                if (cbor_value_map_find_value(&val, "scene_destination", &click_val) == CborNoError)
+                    cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.scene_destination);
+                if (cbor_value_map_find_value(&val, "completion_sound", &click_val) == CborNoError)
+                    cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.completion_sound);
+                break;
+            case ACTION_RUN:
+                if (cbor_value_map_find_value(&val, "duration", &click_val) == CborNoError)
+                    cbor_value_get_int(&click_val, (int*)&entity->click.data.run.duration);
+                break;
+            default:
+                break;
+        }
+    }
+
+    if (cbor_value_map_find_value(entity_map, "state_frames", &val) == CborNoError && cbor_value_is_array(&val)) {
+        size_t count;
+        cbor_value_get_array_length(&val, &count);
+        entity->state_frame_count = (int8_t)count;
+        entity->state_frames = malloc(sizeof(animation_state_keyframes_t) * count);
+
+        CborValue anim_it;
+        cbor_value_enter_container(&val, &anim_it);
+        for (int i = 0; i < count; i++) {
+            parse_animation_frames(&anim_it, &entity->state_frames[i]);
+            cbor_value_advance(&anim_it);
+        }
+    }
+
+    if (cbor_value_map_find_value(entity_map, "src_info", &val) == CborNoError && cbor_value_is_map(&val)) {
+        parse_src_info(&val, &entity->src_info);
     }
 }

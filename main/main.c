@@ -33,17 +33,7 @@ static const gpio_num_t NFC_SCL = GPIO_NUM_6;
 static const gpio_num_t NFC_RST = GPIO_NUM_NC;
 static const gpio_num_t NFC_IRQ = GPIO_NUM_21;
 
-void reset_spi_pins()
-{
-    gpio_config_t io_conf = {
-        .pin_bit_mask = (1ULL << TFT_CS) | (1ULL << TOUCH_CS) | (1ULL << SD_MMC_CMD),
-        .mode = GPIO_MODE_OUTPUT,
-        .pull_up_en = GPIO_PULLUP_ENABLE,
-    };
-    gpio_config(&io_conf);
-    gpio_set_level(TFT_CS, 1);
-    gpio_set_level(TOUCH_CS, 1);
-}
+static void reset_spi_pins();
 
 void app_main()
 {
@@ -101,8 +91,22 @@ void app_main()
 
     init_scene_manager();
 
+    game_state_set(GAME_STATE_RUNNING);
+
     while (1) {
         lvgl_port_task();
-        vTaskDelay(pdMS_TO_TICKS(10));  // yield to other tasks
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
+}
+
+static void reset_spi_pins()
+{
+    gpio_config_t io_conf = {
+        .pin_bit_mask = (1ULL << TFT_CS) | (1ULL << TOUCH_CS) | (1ULL << SD_MMC_CMD),
+        .mode = GPIO_MODE_OUTPUT,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+    };
+    gpio_config(&io_conf);
+    gpio_set_level(TFT_CS, 1);
+    gpio_set_level(TOUCH_CS, 1);
 }

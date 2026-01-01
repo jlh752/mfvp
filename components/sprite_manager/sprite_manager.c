@@ -17,48 +17,7 @@ typedef struct asset_node {
 } asset_node_t;
 
 static SLIST_HEAD(asset_list_head, asset_node) cache_head = SLIST_HEAD_INITIALIZER(cache_head);
-
-sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)
-{
-    uint8_t *file_buf = NULL;
-    size_t file_size = 0;
-
-    if (!lvgl_fs_read_file(lvgl_path, &file_buf, &file_size)) {
-        ESP_LOGE(TAG, "Failed to load sprite: %s", lvgl_path);
-        return NULL;
-    }
-
-    uint8_t *psram_buf = heap_caps_malloc(file_size, MALLOC_CAP_SPIRAM);
-    if (!psram_buf) {
-        ESP_LOGE(TAG, "PSRAM alloc failed (%d bytes)", file_size);
-        free(file_buf);
-        return NULL;
-    }
-
-    memcpy(psram_buf, file_buf, file_size);
-    free(file_buf);
-
-    lv_img_header_t *header = (lv_img_header_t *)psram_buf;
-
-    sprite_asset_t *asset = malloc(sizeof(sprite_asset_t));
-    if (!asset) {
-        heap_caps_free(psram_buf);
-        return NULL;
-    }
-
-    asset->buffer = psram_buf;
-    asset->desc.header = *header;
-    asset->desc.data_size = file_size - sizeof(lv_img_header_t);
-    asset->desc.data = psram_buf + sizeof(lv_img_header_t);
-
-    ESP_LOGI(TAG, "Loaded spritesheet %s (%dx%d CF=%d)",
-             lvgl_path,
-             asset->desc.header.w,
-             asset->desc.header.h,
-             asset->desc.header.cf);
-
-    return asset;
-}
+static sprite_asset_t* sprite_load_to_psram(const char* lvgl_path);
 
 sprite_asset_t* sprite_get_asset(const char* lvgl_path) 
 {
@@ -108,4 +67,46 @@ void sprite_free(sprite_asset_t* asset) {
         heap_caps_free(asset->buffer);
         free(asset);
     }
+}
+
+static sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)
+{
+    uint8_t *file_buf = NULL;
+    size_t file_size = 0;
+
+    if (!lvgl_fs_read_file(lvgl_path, &file_buf, &file_size)) {
+        ESP_LOGE(TAG, "Failed to load sprite: %s", lvgl_path);
+        return NULL;
+    }
+
+    uint8_t *psram_buf = heap_caps_malloc(file_size, MALLOC_CAP_SPIRAM);
+    if (!psram_buf) {
+        ESP_LOGE(TAG, "PSRAM alloc failed (%d bytes)", file_size);
+        free(file_buf);
+        return NULL;
+    }
+
+    memcpy(psram_buf, file_buf, file_size);
+    free(file_buf);
+
+    lv_img_header_t *header = (lv_img_header_t *)psram_buf;
+
+    sprite_asset_t *asset = malloc(sizeof(sprite_asset_t));
+    if (!asset) {
+        heap_caps_free(psram_buf);
+        return NULL;
+    }
+
+    asset->buffer = psram_buf;
+    asset->desc.header = *header;
+    asset->desc.data_size = file_size - sizeof(lv_img_header_t);
+    asset->desc.data = psram_buf + sizeof(lv_img_header_t);
+
+    ESP_LOGI(TAG, "Loaded spritesheet %s (%dx%d CF=%d)",
+             lvgl_path,
+             asset->desc.header.w,
+             asset->desc.header.h,
+             asset->desc.header.cf);
+
+    return asset;
 }

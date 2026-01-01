@@ -12,21 +12,7 @@ static event_listener_t listeners[MAX_LISTENERS];
 static size_t listener_count = 0;
 
 static QueueHandle_t event_queue;
-
-static void event_bus_task(void *arg)
-{
-    event_t event;
-
-    while (1) {
-        if (xQueueReceive(event_queue, &event, portMAX_DELAY)) {
-            for (size_t i = 0; i < listener_count; i++) {
-                if (listeners[i].filter.events & event.type) {
-                    listeners[i].on_event(listeners[i].ctx, &event);
-                }
-            }
-        }
-    }
-}
+static void event_bus_task(void *arg);
 
 esp_err_t event_bus_init(void)
 {
@@ -86,4 +72,19 @@ esp_err_t event_bus_post_isr(const event_t *event)
     }
 
     return ESP_OK;
+}
+
+static void event_bus_task(void *arg)
+{
+    event_t event;
+
+    while (1) {
+        if (xQueueReceive(event_queue, &event, portMAX_DELAY)) {
+            for (size_t i = 0; i < listener_count; i++) {
+                if (listeners[i].filter.events & event.type) {
+                    listeners[i].on_event(listeners[i].ctx, &event);
+                }
+            }
+        }
+    }
 }

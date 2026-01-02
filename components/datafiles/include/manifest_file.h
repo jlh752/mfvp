@@ -75,11 +75,12 @@ typedef struct {
 typedef struct {
     entity_click_t click;
     src_info_t src_info;
+    int16_t id;
     entity_type_t type;
     char* name;
     animation_state_keyframes_t* state_frames;
     int8_t speed;
-    int8_t state_frame_count;
+    size_t state_frame_count;
     bool blocking;//blocks pathing
     bool has_click;
 } manifest_entity_t;
@@ -97,7 +98,7 @@ typedef struct {
     src_info_t pet_src_info;
 
     manifest_scene_t* scenes;
-    int8_t scene_count;
+    size_t scene_count;
 
     manifest_entity_t *entities;
     size_t entity_count;

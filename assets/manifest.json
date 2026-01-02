@@ -5,7 +5,45 @@
             "src": "scenes/park.json"
         }
     ],
-    "friends": [],
-    "toys": [],
-    "pets": []
+    "entities": [
+        {
+            "id": 0,
+            "name": "robot",
+            "type": 1,
+            "src_info": {
+                "tile_src": "pets/robot.bin",
+                "tile_dimensions": [32,32],
+                "tile_count": [8,4]
+            },
+            "state_frames": [
+                {
+                    "state": 0,
+                    "anim_speed": 1,
+                    "frames": [0,1]
+                }
+            ],
+            "click": {
+                "action": 0,
+                "animation": 0,
+                "duration": 1
+            },
+            "speed": 1,
+            "blocking": true
+        }
+    ],
+    "pets_src": {
+        "tile_src": "pets.bin",
+        "tile_dimensions": [32,32],
+        "tile_count": [8,4]
+    },
+    "toys_src": {
+        "tile_src": "toys.bin",
+        "tile_dimensions": [32,32],
+        "tile_count": [8,4]
+    },
+    "friends_src": {
+        "tile_src": "friends.bin",
+        "tile_dimensions": [32,32],
+        "tile_count": [8,4]
+    }
 }

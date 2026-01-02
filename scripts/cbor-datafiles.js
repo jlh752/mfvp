@@ -35,7 +35,7 @@ function convertDir(inputDir, outputDir) {
     console.log(`Processing ${file}`);
 
     try {
-      const rawData = fs.readFileSync(inputPath, 'utf8');
+      const rawData = fs.readFileSync(inputPath, 'utf8').replaceAll(".json", ".cbor");
       const jsonData = JSON.parse(rawData);
       const cborBuffer = cbor.encodeCanonical(jsonData);
       fs.writeFileSync(outputPath, cborBuffer);

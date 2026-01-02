@@ -29,12 +29,12 @@ void create_tiletest()
 
     lv_obj_t* layer_bg = lv_obj_create(lv_scr_act());
     lv_obj_clear_flag(layer_bg, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_size(layer_bg, 320, 480);
+    lv_obj_set_size(layer_bg, 480, 320);
     lv_obj_set_style_bg_opa(layer_bg, 0, 0);
 
     for(int x = 0; x < 10; x++) {
         for(int y = 0; y < 15; y++) {
-            lv_obj_t* t = sprite_create_tile(layer_bg, world_tiles, 32, 32, x*y);
+            lv_obj_t* t = sprite_create_tile(layer_bg, world_tiles, 32, 32, x*y % 8*8);
             lv_obj_set_pos(t, x*32, y*32);
         }
     }
@@ -96,6 +96,20 @@ void create_demo_ui()
     lv_anim_set_playback_delay(&a, 100);
     lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
     lv_anim_start(&a);
+}
+
+void create_heartbeat_spinner(void) {
+    lv_obj_t * spinner = lv_spinner_create(lv_scr_act(), 1000, 60);
+    
+    lv_obj_set_size(spinner, 80, 80);
+    lv_obj_align(spinner, LV_ALIGN_TOP_LEFT, 40, 40);
+    
+    lv_obj_set_style_arc_width(spinner, 4, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(spinner, 4, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_color(spinner, lv_palette_main(LV_PALETTE_RED), LV_PART_MAIN);
+    lv_obj_set_style_arc_color(spinner, lv_palette_main(LV_PALETTE_GREEN), LV_PART_INDICATOR);
+    
+    lv_obj_clear_flag(spinner, LV_OBJ_FLAG_CLICKABLE);
 }
 
 static void event_handler(lv_event_t * e)

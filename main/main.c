@@ -73,9 +73,6 @@ void app_main()
 
     ESP_ERROR_CHECK(lvgl_port_init());
 
-    create_tiletest();
-    create_demo_ui();
-    lv_example_btn_1();
 
     nfc_config_t nfc_cfg = {
         .sda_gpio = NFC_SDA,
@@ -90,6 +87,10 @@ void app_main()
     event_bus_register(ui_listener_create(&ui_ctx));
 
     init_scene_manager();
+    //create_tiletest();
+    create_demo_ui();
+    create_heartbeat_spinner();
+    lv_example_btn_1();
 
     game_state_set(GAME_STATE_RUNNING);
 

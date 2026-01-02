@@ -25,6 +25,8 @@ typedef struct {
     int8_t transition_target_scene;
 
     lv_obj_t* bg_layer;
+    lv_obj_t* bg_canvas;
+    lv_color_t* bg_canvas_buf;
     lv_obj_t* entities_layer;
     lv_obj_t* game_objects;//these are not tied to the specific scene, but consists of the player and various things they added via nfc
     lv_obj_t* fg_layer;

@@ -8,15 +8,18 @@
 #include <string.h>
 
 static const char *TAG = "DATAFILES";
+#define FILE_ROOT "S:"
 
 static void free_entity(manifest_entity_t *entity);
 static char* cbor_dup_string(CborValue *value);
+static char* cbor_dup_pathstring(CborValue *value);
 static void parse_src_info(CborValue *map, src_info_t *src);
 static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *anim);
 static void parse_entity(CborValue *entity_map, manifest_entity_t *entity);
+static char *prepend_fileroot_if_missing(const char *path);
 
 esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
-    memset(&manifest, 0, sizeof(manifest_data_t));
+    memset(manifest, 0, sizeof(manifest_data_t));
 
     uint8_t *cbor_buf = NULL;
     size_t cbor_size = 0;
@@ -43,7 +46,7 @@ esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
             cbor_value_map_find_value(&scene_it, "name", &name_val);
             cbor_value_map_find_value(&scene_it, "src", &src_val);
             manifest->scenes[i].name = cbor_dup_string(&name_val);
-            manifest->scenes[i].src = cbor_dup_string(&src_val);
+            manifest->scenes[i].src = cbor_dup_pathstring(&src_val);
             cbor_value_advance(&scene_it);
         }
     }
@@ -60,13 +63,13 @@ esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
         }
     }
 
-    if (cbor_value_map_find_value(&it, "toys_src_info", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
+    if (cbor_value_map_find_value(&it, "toys_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
         parse_src_info(&array_val, &manifest->toys_src_info);
     }
-    if (cbor_value_map_find_value(&it, "pet_src_info", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
+    if (cbor_value_map_find_value(&it, "pet_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
         parse_src_info(&array_val, &manifest->pet_src_info);
     }
-    if (cbor_value_map_find_value(&it, "friends_src_info", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
+    if (cbor_value_map_find_value(&it, "friends_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
         parse_src_info(&array_val, &manifest->friends_src_info);
     }
     
@@ -149,8 +152,6 @@ esp_err_t scene_load(const char* path, scene_definition_t* scene) {
     free(cbor_buf);
     return ESP_OK;
 }
-
-
 
 void manifest_free(manifest_data_t* manifest) {
     if (manifest == NULL) return;
@@ -241,11 +242,29 @@ static char* cbor_dup_string(CborValue *value) {
     return str;
 }
 
+static char* cbor_dup_pathstring(CborValue *value) {
+    if (!cbor_value_is_text_string(value)) return NULL;
+
+    size_t len;
+    cbor_value_get_string_length(value, &len);
+
+    char *tmp = malloc(len + 1);
+    if (!tmp) return NULL;
+
+    cbor_value_copy_text_string(value, tmp, &len, NULL);
+    tmp[len] = '\0';
+
+    char *result = prepend_fileroot_if_missing(tmp);
+    free(tmp);
+
+    return result;
+}
+
 static void parse_src_info(CborValue *map, src_info_t *src) {
     CborValue val, arr;
     
     if (cbor_value_map_find_value(map, "tile_src", &val) == CborNoError) {
-        src->tile_src = cbor_dup_string(&val);
+        src->tile_src = cbor_dup_pathstring(&val);
     }
 
     if (cbor_value_map_find_value(map, "tile_dimensions", &val) == CborNoError && cbor_value_is_array(&val)) {
@@ -280,6 +299,8 @@ static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *
         int speed;
         cbor_value_get_int(&val, &speed);
         anim->animation_speed = (int8_t)speed;
+    }else{
+        anim->animation_speed = 1;
     }
 
     if (cbor_value_map_find_value(map, "frames", &val) == CborNoError && cbor_value_is_array(&val)) {
@@ -298,6 +319,9 @@ static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *
 
 static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
     CborValue val;
+
+    if (cbor_value_map_find_value(entity_map, "id", &val) == CborNoError) 
+        cbor_value_get_int(&val, (int*)&entity->id);
 
     if (cbor_value_map_find_value(entity_map, "type", &val) == CborNoError) 
         cbor_value_get_int(&val, (int*)&entity->type);
@@ -319,7 +343,7 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
         CborValue click_val;
         if (cbor_value_map_find_value(&val, "action", &click_val) == CborNoError)
             cbor_value_get_int(&click_val, (int*)&entity->click.action);
-        if (cbor_value_map_find_value(&val, "anim", &click_val) == CborNoError)
+        if (cbor_value_map_find_value(&val, "animation", &click_val) == CborNoError)
             cbor_value_get_int(&click_val, (int*)&entity->click.animation);
         
         switch(entity->click.action) {
@@ -343,7 +367,7 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
     if (cbor_value_map_find_value(entity_map, "state_frames", &val) == CborNoError && cbor_value_is_array(&val)) {
         size_t count;
         cbor_value_get_array_length(&val, &count);
-        entity->state_frame_count = (int8_t)count;
+        entity->state_frame_count = (size_t)count;
         entity->state_frames = malloc(sizeof(animation_state_keyframes_t) * count);
 
         CborValue anim_it;
@@ -357,4 +381,28 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
     if (cbor_value_map_find_value(entity_map, "src_info", &val) == CborNoError && cbor_value_is_map(&val)) {
         parse_src_info(&val, &entity->src_info);
     }
+}
+
+static char *prepend_fileroot_if_missing(const char *path)
+{
+    if (!path) return NULL;
+
+    size_t root_len = strlen(FILE_ROOT);
+
+    if (strncmp(path, FILE_ROOT, root_len) == 0 &&
+        (path[root_len] == '/' || path[root_len] == '\0')) {
+        return strdup(path);
+    }
+
+    size_t path_len = strlen(path);
+    size_t needs_slash = (path[0] != '/');
+    size_t new_size = root_len + needs_slash + path_len + 1;
+    char *out = malloc(new_size);
+    if (!out) return NULL;
+
+    strcpy(out, FILE_ROOT);
+    if (needs_slash) strcat(out, "/");
+    strcat(out, path);
+    
+    return out;
 }

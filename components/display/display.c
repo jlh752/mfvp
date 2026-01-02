@@ -7,8 +7,8 @@
 #include <esp_lcd_ili9488.h>
 #include "lvgl.h"
 
-#define DISPLAY_HOR_RES 320
-#define DISPLAY_VER_RES 480
+#define DISPLAY_HOR_RES 480
+#define DISPLAY_VER_RES 320
 #define BUFFER_LINES 25
 
 #define SPI_HOST SPI2_HOST

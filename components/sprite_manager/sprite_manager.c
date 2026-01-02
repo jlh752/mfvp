@@ -22,7 +22,7 @@ static sprite_asset_t* sprite_load_to_psram(const char* lvgl_path);
 sprite_asset_t* sprite_get_asset(const char* lvgl_path) 
 {
     asset_node_t *node;
-    
+
     //try cache
     SLIST_FOREACH(node, &cache_head, next) {
         if (strcmp(node->name, lvgl_path) == 0) {
@@ -47,19 +47,65 @@ sprite_asset_t* sprite_get_asset(const char* lvgl_path)
     return new_asset;
 }
 
-lv_obj_t* sprite_create_tile(lv_obj_t* parent, sprite_asset_t* asset, uint16_t tile_w, uint16_t tile_h, uint16_t index) {
+
+lv_obj_t* sprite_create_tile(lv_obj_t* parent, sprite_asset_t* asset, uint16_t tile_w, uint16_t tile_h, uint16_t index)
+{
+    if (!parent || !asset || tile_w == 0 || tile_h == 0) return NULL;
+    if (asset->desc.header.w < tile_w || asset->desc.header.h < tile_h) return NULL;
+
     uint16_t tiles_per_row = asset->desc.header.w / tile_w;
+    uint16_t tiles_per_col = asset->desc.header.h / tile_h;
+    uint16_t max_tiles = tiles_per_row * tiles_per_col;
+
+    if (index >= max_tiles) {
+        ESP_LOGE(TAG, "Tile index %d out of range (max %d)", index, max_tiles - 1);
+        return NULL;
+    }
+
     uint16_t col = index % tiles_per_row;
     uint16_t row = index / tiles_per_row;
 
     lv_obj_t* img = lv_img_create(parent);
     lv_img_set_src(img, &asset->desc);
     lv_obj_set_size(img, tile_w, tile_h);
-    
     lv_img_set_offset_x(img, -(col * tile_w));
     lv_img_set_offset_y(img, -(row * tile_h));
-    
+
     return img;
+}
+
+void canvas_blit_tile(
+    lv_obj_t *canvas, 
+    sprite_asset_t *asset, 
+    uint16_t tile_w, 
+    uint16_t tile_h, 
+    uint16_t tile_index, 
+    int dst_x, 
+    int dst_y
+) {
+    lv_img_dsc_t *canvas_img = lv_canvas_get_img(canvas);
+    
+    const int BPP = 3; //ARGB8565
+
+    uint8_t *canvas_buf = (uint8_t *)canvas_img->data;
+    uint8_t *sheet_buf = (uint8_t *)asset->desc.data;
+    
+    uint16_t sheet_w = asset->desc.header.w;
+    uint16_t canvas_w = canvas_img->header.w;
+    
+    uint16_t tiles_per_row = sheet_w / tile_w;
+    uint16_t src_x = (tile_index % tiles_per_row) * tile_w;
+    uint16_t src_y = (tile_index / tiles_per_row) * tile_h;
+
+    for(int y = 0; y < tile_h; y++) {
+        uint32_t dst_row_start = ((dst_y + y) * canvas_w + dst_x) * BPP;
+        uint32_t src_row_start = ((src_y + y) * sheet_w + src_x) * BPP;
+        
+        uint8_t *dst_ptr = &canvas_buf[dst_row_start];
+        uint8_t *src_ptr = &sheet_buf[src_row_start];
+        
+        memcpy(dst_ptr, src_ptr, tile_w * BPP);
+    }
 }
 
 void sprite_free(sprite_asset_t* asset) {
@@ -89,8 +135,6 @@ static sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)
     memcpy(psram_buf, file_buf, file_size);
     free(file_buf);
 
-    lv_img_header_t *header = (lv_img_header_t *)psram_buf;
-
     sprite_asset_t *asset = malloc(sizeof(sprite_asset_t));
     if (!asset) {
         heap_caps_free(psram_buf);
@@ -98,9 +142,14 @@ static sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)
     }
 
     asset->buffer = psram_buf;
+    lv_img_header_t *header = (lv_img_header_t *)psram_buf;
     asset->desc.header = *header;
-    asset->desc.data_size = file_size - sizeof(lv_img_header_t);
-    asset->desc.data = psram_buf + sizeof(lv_img_header_t);
+
+    // Align data to 4 bytes
+    uintptr_t data_ptr = (uintptr_t)psram_buf + sizeof(lv_img_header_t);
+    data_ptr = (data_ptr + 3) & ~3;
+    asset->desc.data = (const void*)data_ptr;
+    asset->desc.data_size = file_size - (data_ptr - (uintptr_t)psram_buf);
 
     ESP_LOGI(TAG, "Loaded spritesheet %s (%dx%d CF=%d)",
              lvgl_path,

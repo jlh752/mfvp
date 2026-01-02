@@ -6,8 +6,8 @@
 
 #define TAG "touch"
 
-#define DISPLAY_HOR_RES 320
-#define DISPLAY_VER_RES 480
+#define DISPLAY_HOR_RES 480
+#define DISPLAY_VER_RES 320
 
 static esp_lcd_touch_handle_t touch_handle = NULL;
 
@@ -33,13 +33,13 @@ esp_err_t touch_init(touch_cfg_t cfg)
     );
 
     const esp_lcd_touch_config_t tp_cfg = {
-        .x_max = DISPLAY_HOR_RES,
-        .y_max = DISPLAY_VER_RES,
+        .x_max = DISPLAY_VER_RES,
+        .y_max = DISPLAY_HOR_RES,
         .rst_gpio_num = -1,
         .int_gpio_num = cfg.irq_gpio,
         .flags = {
-            .swap_xy = 0,
-            .mirror_x = 0,
+            .swap_xy = 1,
+            .mirror_x = 1,
             .mirror_y = 1,
         },
     };

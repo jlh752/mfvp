@@ -5,6 +5,8 @@
 #include "esp_err.h"
 #include "stdint.h"
 
+#define INVALID_ID -1
+
 esp_err_t manifest_load(const char* path, manifest_data_t* manifest);
 void manifest_free(manifest_data_t *m);
 

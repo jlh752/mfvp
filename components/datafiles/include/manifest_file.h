@@ -18,6 +18,7 @@ typedef enum {
     ENTITY_STATE_WALK_D,
     ENTITY_STATE_WALK_L,
     ENTITY_STATE_WALK_R,
+    ENTITY_STATE_WAVE,
     ENTITY_STATE_EAT,
     ENTITY_STATE_PLAY1,
     ENTITY_STATE_PLAY2
@@ -25,7 +26,7 @@ typedef enum {
 
 typedef struct {
     entity_state_t state;
-    int8_t animation_speed;
+    int8_t animation_speed;//frames per second
     int8_t* frames;
     size_t frame_count;
 } animation_state_keyframes_t;
@@ -38,6 +39,7 @@ typedef enum {
 } entity_type_t;
 
 typedef enum {
+    ANIMATION_NONE,
     ANIMATION_PULSE,
     ANIMATION_SHAKE
 } entity_animation_t;
@@ -81,6 +83,7 @@ typedef struct {
     animation_state_keyframes_t* state_frames;
     int8_t speed;
     size_t state_frame_count;
+    int16_t tile_location;
     bool blocking;//blocks pathing
     bool has_click;
 } manifest_entity_t;

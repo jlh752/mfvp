@@ -33,9 +33,12 @@ static void clear_scene();
 static void populate();
 static void game_loop_task(void *pvParameters);
 static void start_transition_animation(bool fade_out);
-
-
-//todo store entities that need to process in game loop plus their lvgl objet
+static void tile_to_xy(int16_t index, int16_t* x, int16_t* y);
+static void entity_update_graphics(game_entity_t* ent, uint32_t current_msec);
+static void entity_change_state(game_entity_t* entity, entity_state_t state);
+static void update_pet(game_entity_t *pet, uint32_t dt);
+static void update_toy(game_entity_t *toy, uint32_t dt);
+static void update_friend(game_entity_t *friend, uint32_t dt);
 
 esp_err_t init_scene_manager(){
     scene.scene_state = SCENE_STATE_REGULAR;
@@ -45,13 +48,11 @@ esp_err_t init_scene_manager(){
         return ESP_FAIL;
     }
     ESP_LOGI(TAG, "Loaded manifest %d scenes and %d entities", scene.manifest.scene_count, scene.manifest.entity_count);
-    
+
     lv_obj_t* screen = lv_scr_act();
     lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
 
     scene.bg_layer = create_layer(screen);
-    lv_obj_clear_flag(scene.bg_layer, LV_OBJ_FLAG_CLICKABLE);
-
     scene.bg_canvas = lv_canvas_create(scene.bg_layer);
     lv_obj_set_pos(scene.bg_canvas, 0, 0);
 
@@ -63,6 +64,29 @@ esp_err_t init_scene_manager(){
     scene.transition_layer = create_layer(screen);
     lv_obj_set_style_bg_color(scene.transition_layer, lv_color_white(), 0);
     lv_obj_set_style_bg_opa(scene.transition_layer, 0, 0);
+
+    scene.active_pet = INVALID_ID;
+    for(size_t i = 0; i < scene.manifest.entity_count; i++){
+        if(scene.manifest.entities[i].type == ENTITY_TYPE_PET){
+            manifest_entity_t* ent = &scene.manifest.entities[i];
+            scene.active_pet = ent->id;
+            lv_obj_t* ent_obj = sprite_create_tile(scene.entities_layer, 
+                sprite_get_asset(ent->src_info.tile_src),
+                ent->src_info.tile_dimensions[0],
+                ent->src_info.tile_dimensions[1],
+                1
+            );
+            scene.pet.graphics_obj = ent_obj;
+            scene.pet.def = ent;
+            if(ent->state_frame_count > 0)
+                scene.pet.current_animation = &ent->state_frames[0];
+            break;
+        }
+    }
+    if(scene.active_pet == INVALID_ID){
+        ESP_LOGE(TAG, "At least one pet in manifest is required");
+        return ESP_FAIL;
+    }
 
     int8_t current_scene_idx = get_current_scene();
     scene_load(scene.manifest.scenes[current_scene_idx].src, &scene.scene_data);
@@ -111,7 +135,7 @@ static void populate(){
     );
     lv_canvas_fill_bg(scene.bg_canvas, lv_palette_main(LV_PALETTE_GREY), LV_OPA_COVER);
 
-   for (int i = 0; i < scene.scene_data.bg_tile_count; i++) {
+    for (int i = 0; i < scene.scene_data.bg_tile_count; i++) {
         int x = i % tile_count[0];
         int y = i / tile_count[0];
         int tile_idx = scene.scene_data.bg_tiles[i];
@@ -141,18 +165,48 @@ static void populate(){
         }
     }
 
-    for (int i = 0; i < scene.scene_data.entity_count; i++) {
-        manifest_entity_t *ent_def = &scene.scene_data.entities[i];
-        /*lv_obj_t* ent_obj = */sprite_create_tile(scene.entities_layer, 
-            sprite_get_asset(ent_def->src_info.tile_src),
-            ent_def->src_info.tile_dimensions[0],
-            ent_def->src_info.tile_dimensions[1],
-            1
-        );
+    if(scene.previous_scene != INVALID_ID){
+        bool found_transition = false;
+        for(size_t i = 0; i < scene.scene_data.entity_count; i++){
+            manifest_entity_t* ent = &scene.scene_data.entities[i];
+            if(ent->has_click && ent->click.action == ACTION_SCENE_TRANSITION
+                && ent->click.data.transition.scene_destination == scene.previous_scene){
+                    found_transition = true;
+                    int16_t x, y;
+                    tile_to_xy(ent->tile_location, &x, &y);
+                    scene.pet.x = x;
+                    scene.pet.y = y;
+                }
+        }
+        if(!found_transition){
+            int16_t x, y;
+            tile_to_xy(scene.scene_data.pet_start_index, &x, &y);
+            scene.pet.x = x;
+            scene.pet.y = y;
+        }
     }
 
-    //todo automatically place the current pet
-    //place player at transition entity matching previous scene id, or in the scenes start position if not possible
+    scene.entity_count = scene.scene_data.entity_count;
+    scene.entities = heap_caps_malloc(
+        sizeof(game_entity_t)*scene.entity_count,
+        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+
+    for (int i = 0; i < scene.scene_data.entity_count; i++) {
+        manifest_entity_t *ent_def = &scene.scene_data.entities[i];
+        if(ent_def->type != ENTITY_TYPE_PET){//can't spawn in pets via this mechanism
+            lv_obj_t* ent_obj = sprite_create_tile(scene.entities_layer, 
+                sprite_get_asset(ent_def->src_info.tile_src),
+                ent_def->src_info.tile_dimensions[0],
+                ent_def->src_info.tile_dimensions[1],
+                1
+            );
+            scene.entities[i].def = ent_def;
+            scene.entities[i].graphics_obj = ent_obj;
+            if(ent_def->state_frame_count > 0)
+                scene.entities[i].current_animation = &ent_def->state_frames[0];
+        }
+    }
+    
 }
 
 static void clear_scene(){
@@ -160,6 +214,10 @@ static void clear_scene(){
     lv_obj_clean(scene.fg_layer);
     lv_obj_clean(scene.entities_layer);
     
+    free(scene.entities);
+    scene.entities = NULL;
+    scene.entity_count = 0;
+
     //todo - logic around what persists in gameobjects layer
 
     if (scene.scene_tiles) {
@@ -173,7 +231,6 @@ static void transition_midway_callback(){
     scene_load(scene.manifest.scenes[scene.transition_target_scene].src, &scene.scene_data);
     clear_scene();
     populate();
-    //todo begin transition from white to normal
 }
 
 static void transition_finished_callback(){
@@ -185,13 +242,13 @@ static lv_obj_t* create_layer(lv_obj_t* screen){
     lv_obj_t* layer = lv_obj_create(screen);
     lv_obj_clear_flag(layer, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_size(layer, DISPLAY_HOR_RES, DISPLAY_VER_RES);
-    lv_obj_set_style_bg_opa(layer, 0, 0);
-    lv_obj_set_style_pad_left(layer, 0 , 0);
-    lv_obj_set_style_pad_right(layer, 0 , 0);
-    lv_obj_set_style_pad_top(layer, 0 , 0);
-    lv_obj_set_style_pad_bottom(layer, 0 , 0);
-    lv_obj_set_style_border_width(layer, 0, 0);
-    lv_obj_set_style_outline_width(layer, 0, 0);
+    lv_obj_set_style_bg_opa(layer,0,0);
+    lv_obj_set_style_pad_left(layer,0,0);
+    lv_obj_set_style_pad_right(layer,0,0);
+    lv_obj_set_style_pad_top(layer,0,0);
+    lv_obj_set_style_pad_bottom(layer,0,0);
+    lv_obj_set_style_border_width(layer,0,0);
+    lv_obj_set_style_outline_width(layer,0,0);
     return layer;
 }
 
@@ -305,10 +362,82 @@ static void anim_ready_cb(lv_anim_t * a) {
 
 static void game_loop_task(void *pvParameters) {
     TickType_t xLastWakeTime = xTaskGetTickCount();
-    const TickType_t xFrequency = pdMS_TO_TICKS(16);
+    uint32_t last_msec = pdTICKS_TO_MS(xLastWakeTime);
 
     while (1) {
-        //todo entity main loop
-        vTaskDelayUntil(&xLastWakeTime, xFrequency);
+        uint32_t current_msec = pdTICKS_TO_MS(xTaskGetTickCount());
+        uint32_t dt = current_msec - last_msec;
+        last_msec = current_msec;
+
+        update_pet(&scene.pet, dt); 
+        for (int i = 0; i < scene.entity_count; i++) {
+            game_entity_t *ent = &scene.entities[i];
+            
+            switch(ent->def->type) {
+                case ENTITY_TYPE_TOY: update_toy(ent, dt); break;
+                case ENTITY_TYPE_FRIEND: update_friend(ent, dt); break;
+                default: break;
+            }
+        }
+
+        //lv_lock();
+        entity_update_graphics(&scene.pet, current_msec);
+        for (int i = 0; i < scene.entity_count; i++) {
+            entity_update_graphics(&scene.entities[i], current_msec);
+        }
+        //lv_unlock();
+
+        vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(16));
     }
+}
+
+static void entity_update_graphics(game_entity_t* ent, uint32_t current_msec){
+    lv_obj_set_pos(ent->graphics_obj, (int16_t)ent->x, (int16_t)ent->y);
+    bool valid_animation = ent->current_animation && ent->current_animation->animation_speed != 0;
+    if(valid_animation && ent->next_frame_ms < current_msec){
+        void* img_src = lv_img_get_src(ent->graphics_obj);
+        ent->current_frame_idx = (ent->current_frame_idx+1) % ent->current_animation->frame_count;
+        sprite_set_tile_index(ent->graphics_obj, img_src,
+            ent->def->src_info.tile_dimensions[0], ent->def->src_info.tile_dimensions[1],
+            ent->current_animation->frames[ent->current_frame_idx] + 1);
+        ent->next_frame_ms = current_msec + 1000 / ent->current_animation->animation_speed;
+    }
+}
+
+static void entity_change_state(game_entity_t* entity, entity_state_t state){
+    for(int i = 0; i < entity->def->state_frame_count; i++){
+        if(entity->def->state_frames[i].state == state){
+            entity->current_animation = &entity->def->state_frames[i];
+            entity->current_frame_idx = 0;
+            break;
+        }
+    }
+    entity->state = state;
+}
+
+static void update_pet(game_entity_t *pet, uint32_t dt) {
+    // 1. Random walk logic or path following
+    // 2. Check bit-packed walkable_map using (int)pet->x / tile_width
+    // 3. Update animation state based on velocity
+}
+
+static void update_toy(game_entity_t *toy, uint32_t dt) {
+    if (toy->is_held) {
+        
+    } else if (abs(toy->velocity_x) > 0) {
+        
+    } else if (abs(toy->velocity_y) > 0) {
+        
+    }
+}
+
+static void update_friend(game_entity_t *friend, uint32_t dt) {
+    
+}
+
+static void tile_to_xy(int16_t index, int16_t* x, int16_t* y){
+    int16_t index_x = index % scene.scene_data.dimensions[0];
+    *x = index_x * scene.scene_data.src_info.tile_dimensions[0];
+    int16_t current_row = index / scene.scene_data.dimensions[0];
+    *y = current_row * scene.scene_data.src_info.tile_dimensions[1];
 }

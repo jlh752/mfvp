@@ -88,9 +88,9 @@ void app_main()
 
     init_scene_manager();
     //create_tiletest();
-    create_demo_ui();
-    create_heartbeat_spinner();
-    lv_example_btn_1();
+    //create_demo_ui();
+    //create_heartbeat_spinner();
+    //lv_example_btn_1();
 
     game_state_set(GAME_STATE_RUNNING);
 

@@ -74,6 +74,28 @@ lv_obj_t* sprite_create_tile(lv_obj_t* parent, sprite_asset_t* asset, uint16_t t
     return img;
 }
 
+void sprite_set_tile_index(lv_obj_t* tile, sprite_asset_t* asset, uint16_t tile_w, uint16_t tile_h, uint16_t index)
+{
+    if (!tile || !asset || tile_w == 0 || tile_h == 0) return;
+    if (asset->desc.header.w < tile_w || asset->desc.header.h < tile_h) return;
+
+    uint16_t tiles_per_row = asset->desc.header.w / tile_w;
+    uint16_t tiles_per_col = asset->desc.header.h / tile_h;
+    uint16_t max_tiles = tiles_per_row * tiles_per_col;
+
+    if (index >= max_tiles) {
+        ESP_LOGE(TAG, "Tile index %d out of range (max %d)", index, max_tiles - 1);
+        return;
+    }
+
+    uint16_t col = index % tiles_per_row;
+    uint16_t row = index / tiles_per_row;
+
+    lv_obj_set_size(tile, tile_w, tile_h);
+    lv_img_set_offset_x(tile, -(col * tile_w));
+    lv_img_set_offset_y(tile, -(row * tile_h));
+}
+
 void canvas_blit_tile(
     lv_obj_t *canvas, 
     sprite_asset_t *asset, 

@@ -12,14 +12,44 @@
             "type": 1,
             "src_info": {
                 "tile_src": "pets/robot.bin",
-                "tile_dimensions": [32,32],
-                "tile_count": [8,4]
+                "tile_dimensions": [32,48],
+                "tile_count": [8,2]
             },
             "state_frames": [
                 {
                     "state": 0,
+                    "anim_speed": 2,
+                    "frames": [8,9]
+                },
+                {
+                    "state": 1,
+                    "anim_speed": 1,
+                    "frames": [8,10]
+                },
+                {
+                    "state": 2,
+                    "anim_speed": 1,
+                    "frames": [2,3]
+                },
+                {
+                    "state": 3,
                     "anim_speed": 1,
                     "frames": [0,1]
+                },
+                {
+                    "state": 4,
+                    "anim_speed": 1,
+                    "frames": [6,7]
+                },
+                {
+                    "state": 5,
+                    "anim_speed": 1,
+                    "frames": [4,5]
+                },
+                {
+                    "state": 6,
+                    "anim_speed": 1,
+                    "frames": [11,12]
                 }
             ],
             "click": {

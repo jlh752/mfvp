@@ -322,42 +322,67 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
 
     if (cbor_value_map_find_value(entity_map, "id", &val) == CborNoError) 
         cbor_value_get_int(&val, (int*)&entity->id);
+    //todo throw error
 
     if (cbor_value_map_find_value(entity_map, "type", &val) == CborNoError) 
         cbor_value_get_int(&val, (int*)&entity->type);
+    else
+        entity->type = ENTITY_TYPE_GENERAL;
     
     if (cbor_value_map_find_value(entity_map, "name", &val) == CborNoError)
         entity->name = cbor_dup_string(&val);
+
+    //if (cbor_value_map_find_value(entity_map, "tile_location", &val) == CborNoError)
+     //   cbor_value_get_int(&val, (int*)&entity->tile_location);
 
     if (cbor_value_map_find_value(entity_map, "speed", &val) == CborNoError) {
         int speed;
         cbor_value_get_int(&val, &speed);
         entity->speed = (int8_t)speed;
+    }else{
+        entity->speed = 1;
     }
 
     if (cbor_value_map_find_value(entity_map, "blocking", &val) == CborNoError)
         cbor_value_get_boolean(&val, &entity->blocking);
+    else
+        entity->blocking = false;
 
     if (cbor_value_map_find_value(entity_map, "click", &val) == CborNoError && cbor_value_is_map(&val)) {
         entity->has_click = true;
         CborValue click_val;
         if (cbor_value_map_find_value(&val, "action", &click_val) == CborNoError)
             cbor_value_get_int(&click_val, (int*)&entity->click.action);
+        else
+            entity->click.action = ACTION_NONE;
+
         if (cbor_value_map_find_value(&val, "animation", &click_val) == CborNoError)
             cbor_value_get_int(&click_val, (int*)&entity->click.animation);
+        else
+            entity->click.animation = ANIMATION_NONE;
         
         switch(entity->click.action) {
             case ACTION_SCENE_TRANSITION:
                 if (cbor_value_map_find_value(&val, "transition_type", &click_val) == CborNoError)
                     cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.transition_type);
+                else
+                    entity->click.data.transition.transition_type = TRANSITION_NONE;
+
                 if (cbor_value_map_find_value(&val, "scene_destination", &click_val) == CborNoError)
                     cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.scene_destination);
+                else
+                    entity->click.data.transition.scene_destination = INVALID_ID;
+                    
                 if (cbor_value_map_find_value(&val, "completion_sound", &click_val) == CborNoError)
                     cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.completion_sound);
+                else
+                    entity->click.data.transition.completion_sound = INVALID_ID;
                 break;
             case ACTION_RUN:
                 if (cbor_value_map_find_value(&val, "duration", &click_val) == CborNoError)
                     cbor_value_get_int(&click_val, (int*)&entity->click.data.run.duration);
+                else
+                    entity->click.data.run.duration = 5;
                 break;
             default:
                 break;
@@ -403,6 +428,6 @@ static char *prepend_fileroot_if_missing(const char *path)
     strcpy(out, FILE_ROOT);
     if (needs_slash) strcat(out, "/");
     strcat(out, path);
-    
+
     return out;
 }

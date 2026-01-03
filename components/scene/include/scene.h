@@ -18,11 +18,30 @@ typedef enum {
     SCENE_STATE_TRANSITION
 } scene_state_t;
 
+typedef struct game_entity_t game_entity_t; 
+typedef struct game_entity_t {
+    manifest_entity_t *def;
+    lv_obj_t* graphics_obj;
+    float x, y;
+    //float target_x, target_y;
+
+    entity_state_t state;
+    animation_state_keyframes_t* current_animation;
+    int current_frame_idx;
+    uint32_t next_frame_ms;
+    
+    float velocity_x, velocity_y;
+
+    bool is_held;
+    game_entity_t* owner;
+} game_entity_t;
+
 typedef struct {
     manifest_data_t manifest;
     scene_definition_t scene_data;
     scene_state_t scene_state;
     int8_t transition_target_scene;
+    int8_t previous_scene;
 
     lv_obj_t* bg_layer;
     lv_obj_t* bg_canvas;
@@ -33,13 +52,18 @@ typedef struct {
     lv_obj_t* ui_layer;
     lv_obj_t* transition_layer;
 
-    lv_obj_t player;
+    game_entity_t* entities;
+    size_t entity_count;
+
+    game_entity_t pet;
+    int8_t active_pet;
 
     sprite_asset_t* scene_tiles;
 
     bool has_deferred_nfc;
     event_t deferred_nfc;
 } scene_ctx_t;
+
 
 esp_err_t init_scene_manager();
 esp_err_t load_scene(int8_t index);

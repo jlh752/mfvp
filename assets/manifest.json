@@ -23,32 +23,32 @@
                 },
                 {
                     "state": 1,
-                    "anim_speed": 1,
+                    "anim_speed": 3,
                     "frames": [8,10]
                 },
                 {
                     "state": 2,
-                    "anim_speed": 1,
+                    "anim_speed": 5,
                     "frames": [2,3]
                 },
                 {
                     "state": 3,
-                    "anim_speed": 1,
+                    "anim_speed": 5,
                     "frames": [0,1]
                 },
                 {
                     "state": 4,
-                    "anim_speed": 1,
+                    "anim_speed": 5,
                     "frames": [6,7]
                 },
                 {
                     "state": 5,
-                    "anim_speed": 1,
+                    "anim_speed": 5,
                     "frames": [4,5]
                 },
                 {
                     "state": 6,
-                    "anim_speed": 1,
+                    "anim_speed": 3,
                     "frames": [11,12]
                 }
             ],
@@ -57,7 +57,7 @@
                 "animation": 0,
                 "duration": 1
             },
-            "speed": 1,
+            "speed": 2,
             "blocking": true
         }
     ],

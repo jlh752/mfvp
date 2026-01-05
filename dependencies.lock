@@ -64,6 +64,13 @@ dependencies:
       registry_url: https://components.espressif.com/
       type: service
     version: 8.4.0
+  zorxx/neopixel:
+    component_hash: eb2457ac2b7fca04be1834cf3af7a901f72969918a30ce68a1c1b0c160306201
+    dependencies: []
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.0.10
 direct_dependencies:
 - atanisoft/esp_lcd_ili9488
 - atanisoft/esp_lcd_touch_xpt2046
@@ -71,6 +78,7 @@ direct_dependencies:
 - garag/esp-idf-pn532
 - idf
 - lvgl/lvgl
-manifest_hash: 6eb8b849c717fe89de1477e99f4b4b7fda846e0d4b888f1bc832c5616942db45
+- zorxx/neopixel
+manifest_hash: 58662c3142ee472ff1d6fa71a76184947518c3b52af4a5a099b170a81d8d2c46
 target: esp32s3
 version: 2.0.0

@@ -10,6 +10,7 @@
 #include "lvgl_port.h"
 #include "touch.h"
 #include "storage.h"
+#include "ledstrip.h"
 #include "scene.h"
 
 static const char *TAG = "main";
@@ -32,6 +33,8 @@ static const gpio_num_t NFC_SDA = GPIO_NUM_5;
 static const gpio_num_t NFC_SCL = GPIO_NUM_6;
 static const gpio_num_t NFC_RST = GPIO_NUM_NC;
 static const gpio_num_t NFC_IRQ = GPIO_NUM_21;
+
+static const gpio_num_t LED_DATA = GPIO_NUM_18;
 
 static void reset_spi_pins();
 
@@ -73,7 +76,6 @@ void app_main()
 
     ESP_ERROR_CHECK(lvgl_port_init());
 
-
     nfc_config_t nfc_cfg = {
         .sda_gpio = NFC_SDA,
         .scl_gpio = NFC_SCL,
@@ -82,6 +84,8 @@ void app_main()
         .i2c_port = I2C_NUM_0
     };
     ESP_ERROR_CHECK(nfc_init(&nfc_cfg));
+
+    ledstrip_init(LED_DATA);
 
     ui_listener_ctx_t ui_ctx;
     event_bus_register(ui_listener_create(&ui_ctx));

@@ -105,37 +105,11 @@ function generateTilesAndWalkable(scene) {
     }
   }
 
-  const walkableBits = packBits(walkable);
   return {
     fg,
     bg,
-    walkable: walkableBits,
+    walkable: walkable,
     tile_dimensions: [size,size],
     tile_count: [tilesX, tilesY]
   };
-}
-
-function packBits(bitArray) {
-  const packed = [];
-  let currentByte = 0;
-  let bitsRead = 0;
-
-  for (let i = 0; i < bitArray.length; i++) {
-    currentByte = (currentByte << 1) | (bitArray[i] ? 1 : 0);
-    bitsRead++;
-
-    if (bitsRead === 8) {
-      packed.push(currentByte);
-      currentByte = 0;
-      bitsRead = 0;
-    }
-  }
-
-  //padding
-  if (bitsRead > 0) {
-    currentByte = currentByte << (8 - bitsRead);
-    packed.push(currentByte);
-  }
-
-  return packed;
 }

@@ -5,3 +5,4 @@ dependencies:
   garag/esp-idf-pn532: ^0.2.0
   atanisoft/esp_lcd_touch_xpt2046: ^1.0.6
   espressif/cbor: '*'
+  zorxx/neopixel: '*'

@@ -41,9 +41,8 @@ esp_err_t touch_init(touch_cfg_t cfg)
             .swap_xy = 1,
             .mirror_x = 1,
             .mirror_y = 1,
-        },
+        }
     };
-
     ESP_ERROR_CHECK(
         esp_lcd_touch_new_spi_xpt2046(tp_io_handle, &tp_cfg, &touch_handle)
     );
@@ -52,7 +51,13 @@ esp_err_t touch_init(touch_cfg_t cfg)
 
     return ESP_OK;
 }
-
+#define TOUCH_X_MIN 29
+#define TOUCH_X_MAX 450
+#define TOUCH_Y_MIN 23
+#define TOUCH_Y_MAX 310
+static int32_t map(int32_t x, int32_t in_min, int32_t in_max, int32_t out_min, int32_t out_max) {
+    return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+}
 bool touch_read(touch_event_t *point)
 {
     uint16_t x[1];
@@ -66,8 +71,14 @@ bool touch_read(touch_event_t *point)
         strength, &count, 1);
 
     if (pressed && count > 0) {
-        point->x = x[0];
-        point->y = y[0];
+        int32_t cal_x = map(x[0], TOUCH_X_MIN, TOUCH_X_MAX, 0, DISPLAY_HOR_RES);
+        int32_t cal_y = map(y[0], TOUCH_Y_MIN, TOUCH_Y_MAX, 0, DISPLAY_VER_RES);
+        if(cal_x < 0) cal_x = 0;
+        if(cal_x > DISPLAY_HOR_RES) cal_x = DISPLAY_HOR_RES-1;
+        if(cal_y < 0) cal_y = 0;
+        if(cal_y > DISPLAY_VER_RES) cal_y = DISPLAY_VER_RES-1;
+        point->x = cal_x;
+        point->y = cal_y;
         point->pressed = true;
 
         event_t e = {.type = EVENT_TYPE_TOUCH};

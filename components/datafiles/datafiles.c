@@ -129,12 +129,19 @@ esp_err_t scene_load(const char* path, scene_definition_t* scene) {
         }
     }
 
-    if (cbor_value_map_find_value(&it, "walkable", &val) == CborNoError) {
-        if (cbor_value_is_byte_string(&val)) {
-            cbor_value_get_string_length(&val, &scene->walkable_len);
-            scene->walkable_map = malloc(scene->walkable_len);
-            cbor_value_copy_byte_string(&val, scene->walkable_map, &scene->walkable_len, NULL);
+    if (cbor_value_map_find_value(&it, "walkable", &val) == CborNoError && cbor_value_is_array(&val)) {
+        cbor_value_get_array_length(&val, &scene->walkable_len);
+        scene->walkable_map = calloc(scene->walkable_len, sizeof(int8_t));
+        cbor_value_enter_container(&val, &arr);
+        for (int i = 0; i < scene->walkable_len; i++) {
+            int byte;
+            cbor_value_get_int(&arr, &byte);//ESP_LOGE(TAG, "%d %d", i, byte);
+            scene->walkable_map[i] = (int8_t)byte;
+            cbor_value_advance(&arr);
         }
+    }else{
+        ESP_LOGE(TAG, "Walkable required");
+        return ESP_ERR_INVALID_ARG;
     }
 
     if (cbor_value_map_find_value(&it, "entities", &val) == CborNoError && cbor_value_is_array(&val)) {

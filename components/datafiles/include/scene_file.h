@@ -11,7 +11,7 @@ typedef struct {
     int8_t* fg_tiles;
     size_t fg_tile_count;
 
-    uint8_t* walkable_map;//this is a bit packed list of tile index walkability
+    uint8_t* walkable_map;
     size_t walkable_len;
 
     manifest_entity_t* entities;

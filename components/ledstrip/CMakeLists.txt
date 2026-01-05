@@ -1,0 +1,11 @@
+idf_component_register(
+    SRCS
+        "ledstrip.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        neopixel
+    PRIV_REQUIRES
+        event_bus
+        esp_timer
+)

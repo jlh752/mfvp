@@ -116,14 +116,23 @@ static void lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t 
 
     lv_disp_flush_ready(drv);
 }
-
+#define TOUCH_X_MIN 29
+#define TOUCH_X_MAX 450
+#define TOUCH_Y_MIN 23
+#define TOUCH_Y_MAX 310
+static int32_t map(int32_t x, int32_t in_min, int32_t in_max, int32_t out_min, int32_t out_max) {
+    return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+}
 static void lvgl_touch_cb(lv_indev_drv_t *drv, lv_indev_data_t *data)
 {
     touch_event_t p;
 
     if (touch_read(&p) && p.pressed) {
-        data->point.x = p.x;
-        data->point.y = p.y;
+        int32_t cal_x = map(p.x, TOUCH_X_MIN, TOUCH_X_MAX, 0, drv->disp->driver->hor_res);
+        int32_t cal_y = map(p.y, TOUCH_Y_MIN, TOUCH_Y_MAX, 0, drv->disp->driver->ver_res);
+
+        data->point.x = (lv_coord_t)LV_CLAMP(0, cal_x, drv->disp->driver->hor_res - 1);
+        data->point.y = (lv_coord_t)LV_CLAMP(0, cal_y, drv->disp->driver->ver_res - 1);
         data->state = LV_INDEV_STATE_PR;
     } else {
         data->state = LV_INDEV_STATE_REL;
@@ -133,4 +142,4 @@ static void lvgl_touch_cb(lv_indev_drv_t *drv, lv_indev_data_t *data)
 static void lvgl_tick_cb(void *arg)
 {
     lv_tick_inc(LVGL_TICK_PERIOD_MS);
-}
+}//450 310, 29/23

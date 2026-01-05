@@ -13,17 +13,31 @@
 #include "lvgl.h"
 #include "sprite_manager.h"
 
+#define MAX_PATH_LENGTH 64
+
 typedef enum {
     SCENE_STATE_REGULAR,
     SCENE_STATE_TRANSITION
 } scene_state_t;
+
+typedef struct {
+    int16_t x, y;
+} coord_t;
+
+typedef struct {
+    coord_t steps[MAX_PATH_LENGTH];
+    int16_t count;
+    int16_t current_index;
+    bool active;
+} path_data_t;
 
 typedef struct game_entity_t game_entity_t; 
 typedef struct game_entity_t {
     manifest_entity_t *def;
     lv_obj_t* graphics_obj;
     float x, y;
-    //float target_x, target_y;
+
+    path_data_t path;
 
     entity_state_t state;
     animation_state_keyframes_t* current_animation;
@@ -62,6 +76,8 @@ typedef struct {
 
     bool has_deferred_nfc;
     event_t deferred_nfc;
+
+    bool need_rerun_zorder;
 } scene_ctx_t;
 
 

@@ -1,0 +1,231 @@
+#include "ledstrip.h"
+#include "neopixel.h"
+#include "esp_log.h"
+#include "esp_check.h"
+#include "driver/gpio.h"
+#include "freertos/FreeRTOS.h"
+#include "esp_timer.h"
+#include <string.h>
+#include <math.h>
+#include <stdlib.h>
+
+#define LED_COUNT 30
+static const char *TAG = "ledstrip";
+
+typedef struct {
+    led_anim_type_t anim;
+    led_anim_priority_t priority;
+    uint32_t duration_ms;
+    uint32_t elapsed_ms;
+    uint32_t anim_id;
+    float speed;
+    bool active;
+} led_anim_state_t;
+
+static tNeopixelContext neopixel;
+static led_anim_state_t state;
+
+static void ledstrip_task(void);
+static void set_all_rgb(uint8_t r, uint8_t g, uint8_t b);
+static void set_pixel_hsv(int index, uint16_t h, uint8_t s, uint8_t v);
+
+static void anim_idle_breathe(uint32_t t, uint32_t d);
+static void anim_success(uint32_t t, uint32_t d);
+static void anim_denied(uint32_t t, uint32_t d);
+static void anim_warning(uint32_t t, uint32_t d);
+static void anim_party(uint32_t t, uint32_t d);
+static void anim_sleep(uint32_t t, uint32_t d);
+static void anim_wake(uint32_t t, uint32_t d);
+static void anim_fire(uint32_t t, uint32_t d);
+static void anim_plasma(uint32_t t, uint32_t d);
+
+esp_err_t ledstrip_init(gpio_num_t gpio)
+{
+    neopixel = neopixel_Init(LED_COUNT, gpio);
+    memset(&state, 0, sizeof(state));
+    xTaskCreate((TaskFunction_t)ledstrip_task, "ledstrip", 4096, NULL, 5, NULL);
+ledstrip_play(LED_ANIM_PARTY,
+    100000,
+    LED_PRIORITY_NORMAL,
+    0, 1);
+    ESP_LOGI(TAG, "Ledstrip initialized");
+/*LED_ANIM_IDLE_BREATHE,
+    LED_ANIM_SUCCESS,
+    LED_ANIM_DENIED,
+    LED_ANIM_WARNING,
+    LED_ANIM_PARTY,
+    LED_ANIM_SLEEP,
+    LED_ANIM_WAKE,
+    LED_ANIM_FIRE,
+    LED_ANIM_PLASMA,*/
+    return ESP_OK;
+}
+
+void ledstrip_play(led_anim_type_t anim, uint32_t duration_ms,
+    led_anim_priority_t priority, uint32_t anim_id, float speed){
+    if (state.active && state.priority > priority) {
+        return;
+    }
+
+    state = (led_anim_state_t){
+        .anim = anim,
+        .priority = priority,
+        .duration_ms = duration_ms,
+        .elapsed_ms = 0,
+        .anim_id = anim_id,
+        .speed = speed,
+        .active = true
+    };
+}
+void ledstrip_stop(void){
+    state.active = false;
+    set_all_rgb(0,0,0);
+}
+
+//need to handle time carefully to keep it in sync
+static void ledstrip_task(void)
+{
+    int64_t last_time = esp_timer_get_time();
+    uint32_t taskDelay = 4;
+    while (1) {
+        if (!state.active) {
+            vTaskDelay(100);
+            last_time = esp_timer_get_time();
+            continue;
+        }
+
+        int64_t now = esp_timer_get_time();
+        uint32_t delta_ms = (uint32_t)((now - last_time) / 1000);
+        if (delta_ms > 0) {
+            state.elapsed_ms += delta_ms;
+            last_time = now;
+
+            uint32_t t = state.elapsed_ms;
+            uint32_t d = state.duration_ms;
+            if (t >= d) {
+                if (state.anim == LED_ANIM_IDLE_BREATHE) {
+                    state.elapsed_ms = 0;
+                } else {
+                    state.active = false;
+                    set_all_rgb(0,0,0);
+                    continue;
+                }
+            }
+
+            uint32_t virtual_t = (uint32_t)(state.elapsed_ms * state.speed);
+            switch (state.anim) {
+                case LED_ANIM_IDLE_BREATHE: anim_idle_breathe(virtual_t, d); break;
+                case LED_ANIM_SUCCESS:      anim_success(virtual_t, d);      break;
+                case LED_ANIM_DENIED:       anim_denied(virtual_t, d);       break;
+                case LED_ANIM_WARNING:      anim_warning(virtual_t, d);      break;
+                case LED_ANIM_PARTY:        anim_party(virtual_t, d);        break;
+                case LED_ANIM_SLEEP:        anim_sleep(virtual_t, d);        break;
+                case LED_ANIM_WAKE:         anim_wake(virtual_t, d);         break;
+                case LED_ANIM_FIRE:   anim_fire(virtual_t, d);   break;
+                case LED_ANIM_PLASMA: anim_plasma(virtual_t, d); break;
+                default: break;
+            }
+        }
+
+        vTaskDelay(taskDelay);
+    }
+}
+
+static void set_all_rgb(uint8_t r, uint8_t g, uint8_t b) {
+    for (int i = 0; i < LED_COUNT; ++i) {
+        tNeopixel pixel[] = {{ i, NP_RGB(r, g, b) }};
+        neopixel_SetPixel(neopixel, pixel, 1);
+    }
+}
+
+static void set_pixel_hsv(int index, uint16_t h, uint8_t s, uint8_t v) {
+    float fH = h / 60.0f;
+    float fS = s / 255.0f;
+    float fV = v / 255.0f;
+    float c = fV * fS;
+    float x = c * (1 - fabsf(fmodf(fH, 2) - 1));
+    float m = fV - c;
+    float r = 0, g = 0, b = 0;
+
+    if (fH < 1)      { r = c; g = x; }
+    else if (fH < 2) { r = x; g = c; }
+    else if (fH < 3) { g = c; b = x; }
+    else if (fH < 4) { g = x; b = c; }
+    else if (fH < 5) { r = x; b = c; }
+    else             { r = c; b = x; }
+
+    tNeopixel pixel[] = {{ index, NP_RGB((uint8_t)((r + m) * 255), (uint8_t)((g + m) * 255), (uint8_t)((b + m) * 255)) }};
+    neopixel_SetPixel(neopixel, pixel, 1);
+}
+
+static void anim_idle_breathe(uint32_t t, uint32_t d) {
+    float progress = (float)t / d;
+    float ebb = (sinf((progress * 2 * M_PI) - (M_PI / 2)) + 1) * 0.5f;
+    set_all_rgb(0, 0, (uint8_t)(10 + ebb * 40)); 
+}
+
+static void anim_success(uint32_t t, uint32_t d) {
+    float progress = (float)t / (float)d;
+
+    uint8_t val = (progress < 0.2f) ? 150 : (progress > 0.8f) ? 0 : 80;
+    set_all_rgb(0, val, 0);
+}
+
+static void anim_denied(uint32_t t, uint32_t d) {
+    bool on = (t / 100) % 2;
+    if (on) set_all_rgb(150, 0, 0);
+    else set_all_rgb(0, 0, 0);
+}
+
+static void anim_warning(uint32_t t, uint32_t d) {
+    float progress = (float)t / d;
+    uint8_t br = (uint8_t)(50 + sinf(progress * M_PI * 4) * 40);
+    set_all_rgb(br, (uint8_t)(br * 0.6f), 0);
+}
+
+static void anim_party(uint32_t t, uint32_t d) {
+    for (int i = 0; i < LED_COUNT; i++) {
+        uint16_t hue = (uint16_t)(t / 4 + i * 12) % 360;
+        set_pixel_hsv(i, hue, 255, 100);
+    }
+}
+
+static void anim_sleep(uint32_t t, uint32_t d) {
+    float progress = (float)t / d;
+    uint8_t br = (uint8_t)(30 * (1.0f - progress));
+    set_all_rgb(br, br / 4, 0);
+}
+
+static void anim_wake(uint32_t t, uint32_t d) {
+    float progress = (float)t / d;
+    uint8_t r = (uint8_t)(progress * 150);
+    uint8_t g = (uint8_t)(progress * 80);
+    set_all_rgb(r, g, 0);
+}
+
+static void anim_fire(uint32_t t, uint32_t d) {
+    for (int i = 0; i < LED_COUNT; i++) {
+        uint8_t flicker = (uint8_t)(rand() % 50);
+        uint16_t hue = 0 + (rand() % 20);
+        uint8_t sat = 255;
+        uint8_t val = 40 + flicker;
+
+        set_pixel_hsv(i, hue, sat, val);
+    }
+}
+
+static void anim_plasma(uint32_t t, uint32_t d) {
+    float time_factor = (float)t / d;
+    
+    for (int i = 0; i < LED_COUNT; i++) {
+        float x = (float)i / LED_COUNT;
+        
+        float v1 = sinf(x * 10.0f + time_factor);
+        float v2 = sinf(10.0f * (x * sinf(time_factor / 2.0f) + cosf(time_factor / 3.0f)));
+        float v3 = sinf(10.0f * (x + time_factor));
+        
+        float result = (v1 + v2 + v3) / 3.0f;
+        uint16_t hue = (uint16_t)(180 + (result * 90)); 
+        set_pixel_hsv(i, hue % 360, 255, 20);
+    }
+}

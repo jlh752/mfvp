@@ -1,8 +1,10 @@
 #include "datafiles.h"
-#include "esp_log.h"
-#include "esp_err.h"
+#include "manifest_file.h"
+#include "scene_file.h"
 #include "lvgl_fs.h"
 
+#include "esp_log.h"
+#include "esp_err.h"
 #include "cbor.h"
 #include "esp_heap_caps.h"
 #include <string.h>
@@ -16,7 +18,7 @@ static char* cbor_dup_pathstring(CborValue *value);
 static void parse_src_info(CborValue *map, src_info_t *src);
 static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *anim);
 static void parse_entity(CborValue *entity_map, manifest_entity_t *entity);
-static char *prepend_fileroot_if_missing(const char *path);
+static char* prepend_fileroot_if_missing(const char *path);
 
 esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
     memset(manifest, 0, sizeof(manifest_data_t));

@@ -1,0 +1,137 @@
+
+#include "esp_log.h"
+#include "esp_heap_caps.h"
+
+#include "scene_internal.h"
+#include "scene_types.h"
+#include "scene_pathfinding.h"
+
+static const char *TAG = "pathfinding";
+
+typedef struct {
+    uint16_t g_score;
+    uint16_t f_score;
+    int16_t parent_idx;
+    bool closed;
+    bool open;
+} a_star_node_t;
+
+static uint16_t get_heuristic(int16_t x1, int16_t y1, int16_t x2, int16_t y2);
+static bool is_tile_walkable(int n_idx) ;
+static void debug_dump_walkable_map();
+
+bool find_path(game_entity_t *entity, int16_t target_tile_x, int16_t target_tile_y) {
+    scene_definition_t *s = &scene.scene_data;
+    int16_t map_w = s->dimensions[0];
+    int16_t map_h = s->dimensions[1];
+    int total_tiles = map_w * map_h;
+
+    int16_t start_x = (int)entity->x / s->src_info.tile_dimensions[0];
+    int16_t start_y = (int)entity->y / s->src_info.tile_dimensions[1];
+
+    a_star_node_t *nodes = heap_caps_calloc(total_tiles, sizeof(a_star_node_t), MALLOC_CAP_SPIRAM);
+    if (!nodes) return false;
+
+    for (int i = 0; i < total_tiles; i++) nodes[i].parent_idx = -1;
+
+    int start_idx = start_y * map_w + start_x;
+    nodes[start_idx].g_score = 0;
+    nodes[start_idx].f_score = get_heuristic(start_x, start_y, target_tile_x, target_tile_y);
+    nodes[start_idx].open = true;
+
+    bool found = false;
+    while (true) {
+        int current_idx = -1;
+        uint16_t lowest_f = 0xFFFF;
+        for (int i = 0; i < total_tiles; i++) {
+            if (nodes[i].open && nodes[i].f_score < lowest_f) {
+                lowest_f = nodes[i].f_score;
+                current_idx = i;
+            }
+        }
+
+        if (current_idx == -1) break;//no path possible
+
+        int16_t curr_x = current_idx % map_w;
+        int16_t curr_y = current_idx / map_w;
+
+        if (curr_x == target_tile_x && curr_y == target_tile_y) {
+            found = true;
+            break;
+        }
+
+        nodes[current_idx].open = false;
+        nodes[current_idx].closed = true;
+
+        int16_t dx[] = {0, 0, -1, 1};
+        int16_t dy[] = {-1, 1, 0, 0};
+        for (int i = 0; i < 4; i++) {
+            int16_t nx = curr_x + dx[i];
+            int16_t ny = curr_y + dy[i];
+            int n_idx = ny * map_w + nx;
+
+            if (nx < 0 || nx >= map_w || ny < 0 || ny >= map_h) continue;
+            
+            bool walkable = is_tile_walkable(n_idx);
+            if (!walkable || nodes[n_idx].closed) continue;
+
+            uint16_t tentative_g = nodes[current_idx].g_score + 1;
+
+            if (!nodes[n_idx].open || tentative_g < nodes[n_idx].g_score) {
+                nodes[n_idx].parent_idx = current_idx;
+                nodes[n_idx].g_score = tentative_g;
+                nodes[n_idx].f_score = tentative_g + get_heuristic(nx, ny, target_tile_x, target_tile_y);
+                nodes[n_idx].open = true;
+            }
+        }
+    }
+
+    if (found) {
+        //create path
+        entity->path.count = 0;
+        int curr = target_tile_y * map_w + target_tile_x;
+        while (curr != -1 && entity->path.count < MAX_PATH_LENGTH) {
+            entity->path.steps[entity->path.count].x = (curr % map_w) * s->src_info.tile_dimensions[0];
+            entity->path.steps[entity->path.count].y = (curr / map_w) * s->src_info.tile_dimensions[1];
+            entity->path.count++;
+            curr = nodes[curr].parent_idx;
+        }
+        //reverse
+        for (int i = 0; i < entity->path.count / 2; i++) {
+            coord_t temp = entity->path.steps[i];
+            entity->path.steps[i] = entity->path.steps[entity->path.count - 1 - i];
+            entity->path.steps[entity->path.count - 1 - i] = temp;
+        }
+        entity->path.current_index = 0;
+        entity->path.active = true;
+    }
+
+    heap_caps_free(nodes);
+    return found;
+}
+
+static uint16_t get_heuristic(int16_t x1, int16_t y1, int16_t x2, int16_t y2) {
+    return abs(x1 - x2) + abs(y1 - y2);
+}
+
+static bool is_tile_walkable(int n_idx) {
+    return scene.scene_data.walkable_map[n_idx] == 1;
+}
+
+static void debug_dump_walkable_map() {
+    scene_definition_t *s = &scene.scene_data;
+    int16_t map_w = s->dimensions[0];
+    int16_t map_h = s->dimensions[1];
+
+    ESP_LOGI(TAG, "Dumping Walkable Map (%dx%d):", map_w, map_h);
+    char row_str[map_w + 1]; 
+
+    for (int y = 0; y < map_h; y++) {
+        for (int x = 0; x < map_w; x++) {
+            int tile_idx = y * map_w + x;
+            row_str[x] = is_tile_walkable(tile_idx) ? '0' : 'X';
+        }
+        row_str[map_w] = '\0';
+        ESP_LOGI(TAG, "[%02d] %s", y, row_str);
+    }
+}

@@ -19,7 +19,11 @@ typedef enum {
     EVENT_TYPE_STARTCUTSCENE,
     EVENT_TYPE_ENDCUTSCENE,
     EVENT_TYPE_OPENMENU,
-    EVENT_TYPE_CLOSEMENU
+    EVENT_TYPE_CLOSEMENU,
+
+    EVENT_TYPE_MOVE_REQUEST,
+    EVENT_TYPE_MOVE_ACCEPTED,
+    EVENT_TYPE_MOVE_REJECTED
 } event_type_t;
 
 typedef struct {
@@ -31,6 +35,11 @@ typedef struct {
     uint16_t y;
     bool pressed;
 } touch_event_t;
+
+typedef struct {
+    uint16_t x;
+    uint16_t y;
+} move_request_event_t;
 
 typedef struct {
     int gpio;
@@ -49,6 +58,7 @@ typedef struct {
         touch_event_t touch;
         button_event_t button;
         ui_event_t ui;
+        move_request_event_t move_request;
     } data;
 } event_t;
 

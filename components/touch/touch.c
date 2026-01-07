@@ -1,5 +1,7 @@
 #include "touch.h"
 #include "driver/gpio.h"
+#include "lvgl.h"
+#include "stdbool.h"
 #include "esp_log.h"
 #include "esp_lcd_panel_io.h"
 #include "event_bus.h"
@@ -13,7 +15,7 @@ static esp_lcd_touch_handle_t touch_handle = NULL;
 
 esp_err_t touch_init(touch_cfg_t cfg)
 {
-    ESP_LOGI(TAG, "Initializing XPT2046 touch");
+        ESP_LOGI(TAG, "Initializing XPT2046 touch");
 
     const esp_lcd_panel_io_spi_config_t tp_io_config = {
         .cs_gpio_num = cfg.cs_gpio,
@@ -55,10 +57,12 @@ esp_err_t touch_init(touch_cfg_t cfg)
 #define TOUCH_X_MAX 450
 #define TOUCH_Y_MIN 23
 #define TOUCH_Y_MAX 310
+
 static int32_t map(int32_t x, int32_t in_min, int32_t in_max, int32_t out_min, int32_t out_max) {
     return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
 }
-bool touch_read(touch_event_t *point)
+
+bool touch_read(touch_event_t *point, bool allow_event)
 {
     uint16_t x[1];
     uint16_t y[1];
@@ -67,25 +71,21 @@ bool touch_read(touch_event_t *point)
 
     esp_lcd_touch_read_data(touch_handle);
 
-    bool pressed = esp_lcd_touch_get_coordinates(touch_handle, x, y,
-        strength, &count, 1);
-
+    bool pressed = esp_lcd_touch_get_coordinates(touch_handle, x, y, strength, &count, 1);
     if (pressed && count > 0) {
-        int32_t cal_x = map(x[0], TOUCH_X_MIN, TOUCH_X_MAX, 0, DISPLAY_HOR_RES);
-        int32_t cal_y = map(y[0], TOUCH_Y_MIN, TOUCH_Y_MAX, 0, DISPLAY_VER_RES);
-        if(cal_x < 0) cal_x = 0;
-        if(cal_x > DISPLAY_HOR_RES) cal_x = DISPLAY_HOR_RES-1;
-        if(cal_y < 0) cal_y = 0;
-        if(cal_y > DISPLAY_VER_RES) cal_y = DISPLAY_VER_RES-1;
-        point->x = cal_x;
-        point->y = cal_y;
+        int32_t cal_x = map(x[0], TOUCH_X_MIN, TOUCH_X_MAX, 0, DISPLAY_HOR_RES - 1);
+        int32_t cal_y = map(y[0], TOUCH_Y_MIN, TOUCH_Y_MAX, 0, DISPLAY_VER_RES - 1);
+        point->x = (lv_coord_t)LV_CLAMP(0, cal_x, DISPLAY_HOR_RES - 1);
+        point->y = (lv_coord_t)LV_CLAMP(0, cal_y, DISPLAY_VER_RES - 1);
         point->pressed = true;
 
-        event_t e = {.type = EVENT_TYPE_TOUCH};
-        e.data.touch.x = point->x;
-        e.data.touch.y = point->y;
-        e.data.touch.pressed = point->pressed;
-        event_bus_post(&e);
+        if(allow_event){
+            event_t e = {.type = EVENT_TYPE_TOUCH};
+            e.data.touch.x = point->x;
+            e.data.touch.y = point->y;
+            e.data.touch.pressed = point->pressed;
+            event_bus_post(&e);
+        }
     } else {
         point->pressed = false;
     }

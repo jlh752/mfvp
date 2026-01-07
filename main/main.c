@@ -1,5 +1,6 @@
 
 #include "sdkconfig.h"
+#include "esp_log.h"
 
 #include "nfc.h"
 #include "event_bus.h"
@@ -8,6 +9,7 @@
 #include "hw_spi.h"
 #include "display.h"
 #include "lvgl_port.h"
+#include "game_state.h"
 #include "touch.h"
 #include "storage.h"
 #include "ledstrip.h"
@@ -94,9 +96,11 @@ void app_main()
     //create_tiletest();
     //create_demo_ui();
     //create_heartbeat_spinner();
-    //lv_example_btn_1();
+    lv_example_btn_1();
 
     game_state_set(GAME_STATE_RUNNING);
+
+    ESP_LOGI(TAG, "spinning up main task...");
 
     while (1) {
         lvgl_port_task();

@@ -6,6 +6,7 @@ idf_component_register(
     PRIV_REQUIRES
         esp_lcd
         driver
+        lvgl
     REQUIRES
         event_bus
         atanisoft__esp_lcd_touch_xpt2046

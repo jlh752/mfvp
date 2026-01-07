@@ -6,7 +6,9 @@
 #include "esp_heap_caps.h"
 #include "esp_lcd_panel_ops.h"
 #include "esp_log.h"
+#include "esp_check.h"
 #include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
 
 #include "lvgl.h"
 #include "lvgl_fs.h"
@@ -27,15 +29,48 @@ static esp_timer_handle_t tick_timer;
 static void lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map);
 static void lvgl_touch_cb(lv_indev_drv_t *drv, lv_indev_data_t *data);
 static void lvgl_tick_cb(void *arg);
+static esp_err_t init_lvgl_disp();
+static void init_lvgl_touch();
+static void init_lvgl_tick();
 
+SemaphoreHandle_t lvgl_mux;
 esp_err_t lvgl_port_init(void)
 {
     ESP_LOGI(TAG, "Initializing LVGL");
 
     lv_init();
+    lvgl_mux = xSemaphoreCreateMutex();
 
     lvgl_fs_register('S');
 
+    ESP_RETURN_ON_ERROR(init_lvgl_disp(), TAG, "graphics buffer alloaction failed");
+    init_lvgl_touch();
+    init_lvgl_tick();
+
+    ESP_LOGI(TAG, "LVGL initialized successfully");
+    return ESP_OK;
+}
+
+static void init_lvgl_touch(){
+    lv_indev_drv_init(&indev_drv);
+    indev_drv.type = LV_INDEV_TYPE_POINTER;
+    indev_drv.read_cb = lvgl_touch_cb;
+    lv_indev_drv_register(&indev_drv);
+}
+
+static void lvgl_touch_cb(lv_indev_drv_t *drv, lv_indev_data_t *data)
+{
+    touch_event_t p;
+    if (touch_read(&p, false) && p.pressed) {
+        data->point.x = p.x;
+        data->point.y = p.y;
+        data->state = LV_INDEV_STATE_PR;
+    } else {
+        data->state = LV_INDEV_STATE_REL;
+    }
+}
+
+static esp_err_t init_lvgl_disp(){
     const display_info_t *info = display_get_info();
     ESP_LOGI(TAG, "screeen h (%d) v %d", info->hor_res, info->ver_res);
     esp_lcd_panel_handle_t panel = display_get_panel();
@@ -55,7 +90,6 @@ esp_err_t lvgl_port_init(void)
     );
 
     if (!buf_1 || !buf_2) {
-        ESP_LOGE(TAG, "LVGL buffer allocation failed");
         return ESP_ERR_NO_MEM;
     }
 
@@ -70,11 +104,10 @@ esp_err_t lvgl_port_init(void)
 
     lv_disp_drv_register(&disp_drv);
 
-    lv_indev_drv_init(&indev_drv);
-    indev_drv.type = LV_INDEV_TYPE_POINTER;
-    indev_drv.read_cb = lvgl_touch_cb;
-    lv_indev_drv_register(&indev_drv);
+    return ESP_OK;
+}
 
+static void init_lvgl_tick(){
     const esp_timer_create_args_t timer_args = {
         .callback = lvgl_tick_cb,
         .name = "lvgl_tick"
@@ -90,14 +123,15 @@ esp_err_t lvgl_port_init(void)
             LVGL_TICK_PERIOD_MS * 1000
         )
     );
-
-    ESP_LOGI(TAG, "LVGL initialized successfully");
-    return ESP_OK;
 }
 
 void lvgl_port_task(void)
 {
-    lv_timer_handler();
+    if (xSemaphoreTake(lvgl_mux, portMAX_DELAY)) {
+        lv_timer_handler();
+        xSemaphoreGive(lvgl_mux);
+    }
+    vTaskDelay(pdMS_TO_TICKS(5));
 }
 
 static void lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map)
@@ -116,30 +150,8 @@ static void lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t 
 
     lv_disp_flush_ready(drv);
 }
-#define TOUCH_X_MIN 29
-#define TOUCH_X_MAX 450
-#define TOUCH_Y_MIN 23
-#define TOUCH_Y_MAX 310
-static int32_t map(int32_t x, int32_t in_min, int32_t in_max, int32_t out_min, int32_t out_max) {
-    return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
-}
-static void lvgl_touch_cb(lv_indev_drv_t *drv, lv_indev_data_t *data)
-{
-    touch_event_t p;
-
-    if (touch_read(&p) && p.pressed) {
-        int32_t cal_x = map(p.x, TOUCH_X_MIN, TOUCH_X_MAX, 0, drv->disp->driver->hor_res);
-        int32_t cal_y = map(p.y, TOUCH_Y_MIN, TOUCH_Y_MAX, 0, drv->disp->driver->ver_res);
-
-        data->point.x = (lv_coord_t)LV_CLAMP(0, cal_x, drv->disp->driver->hor_res - 1);
-        data->point.y = (lv_coord_t)LV_CLAMP(0, cal_y, drv->disp->driver->ver_res - 1);
-        data->state = LV_INDEV_STATE_PR;
-    } else {
-        data->state = LV_INDEV_STATE_REL;
-    }
-}
 
 static void lvgl_tick_cb(void *arg)
 {
     lv_tick_inc(LVGL_TICK_PERIOD_MS);
-}//450 310, 29/23
+}

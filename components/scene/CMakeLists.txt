@@ -1,6 +1,11 @@
 idf_component_register(
     SRCS
         "scene.c"
+        "scene_entities.c"
+        "scene_events.c"
+        "scene_loop.c"
+        "scene_pathfinding.c"
+        "scene_render.c"
     INCLUDE_DIRS
         "include"
     REQUIRES
@@ -10,4 +15,5 @@ idf_component_register(
         lvgl
     PRIV_REQUIRES
         event_bus
+        lvgl_port
 )

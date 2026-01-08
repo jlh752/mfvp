@@ -9,6 +9,8 @@
 #include "lvgl.h"
 
 #define MAX_PATH_LENGTH 64
+#define MAX_ENTITIES 64
+#define PET_ENTITY_ID 0
 
 typedef enum {
     SCENE_STATE_REGULAR,
@@ -28,8 +30,11 @@ typedef struct {
 
 typedef struct game_entity_t game_entity_t; 
 typedef struct game_entity_t {
+    uint32_t instance_id;
+    bool active;
+
     manifest_entity_t *def;
-    lv_obj_t* graphics_obj;
+    //lv_obj_t* graphics_obj;
     float x, y;
 
     path_data_t path;
@@ -44,6 +49,11 @@ typedef struct game_entity_t {
     bool is_held;
     game_entity_t* owner;
 } game_entity_t;
+
+typedef struct {
+    lv_obj_t* graphics_obj;
+    uint32_t instance_id;
+} ui_slot_t;
 
 typedef struct {
     manifest_data_t manifest;
@@ -61,10 +71,13 @@ typedef struct {
     lv_obj_t* ui_layer;
     lv_obj_t* transition_layer;
 
-    game_entity_t* entities;
-    size_t entity_count;
+    uint32_t next_instance_id;
+    game_entity_t entities[MAX_ENTITIES];
+    ui_slot_t ui_registry[MAX_ENTITIES];
+    //game_entity_t* entities;
+    //size_t entity_count;
 
-    game_entity_t pet;
+    //game_entity_t pet;
     int8_t active_pet;
 
     sprite_asset_t* scene_tiles;
@@ -74,3 +87,20 @@ typedef struct {
 
     bool need_rerun_zorder;
 } scene_ctx_t;
+
+typedef enum {
+    UI_CMD_UPDATE_POS,
+    UI_CMD_CHANGE_ANIM,
+    UI_CMD_SPAWN_ENTITY,
+    UI_CMD_DESTROY_ALL
+} ui_cmd_type_t;
+
+typedef struct {
+    ui_cmd_type_t type;
+    uint32_t entity_instance_id;
+    union {
+        struct { int16_t x, y; } pos;
+        int state;
+        // ... other data
+    } data;
+} ui_command_t;

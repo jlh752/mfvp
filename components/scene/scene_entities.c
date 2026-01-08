@@ -17,18 +17,18 @@ static const char *TAG = "scene_entities";
 static void update_pet_entity(game_entity_t *pet, uint32_t dt);
 static void update_toy_entity(game_entity_t *toy, uint32_t dt);
 static void update_friend_entity(game_entity_t *friend, uint32_t dt);
-static void populate_pet();
 static void tile_to_xy(int16_t index, int16_t* x, int16_t* y);
 static void game_bg_touch_cb(lv_event_t* e);
 
 void update_entities(uint32_t dt){
-    update_pet_entity(&scene.pet, dt); 
-    for (int i = 0; i < scene.entity_count; i++) {
-        game_entity_t *ent = &scene.entities[i];
-        
-        switch(ent->def->type) {
-            case ENTITY_TYPE_TOY: update_toy_entity(ent, dt); break;
-            case ENTITY_TYPE_FRIEND: update_friend_entity(ent, dt); break;
+    for (int i = 0; i < MAX_ENTITIES; i++) {
+        game_entity_t *slot = &scene.entities[i];
+        if (!slot->active) continue;
+
+        switch(slot->def->type) {
+            case ENTITY_TYPE_PET: update_pet_entity(slot, dt); break;
+            case ENTITY_TYPE_TOY: update_toy_entity(slot, dt); break;
+            case ENTITY_TYPE_FRIEND: update_friend_entity(slot, dt); break;
             default: break;
         }
     }
@@ -49,14 +49,30 @@ void change_entity_state(game_entity_t* entity, entity_state_t state){
     }
 }
 
-void spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y){
-    /* game_entity_t entity;
-    entity.def = ent_def;
-    entity.x = x;
-    entity.y = y;
-    entity_init_graphics(&entity);
-    return entity; */
-    //todo need to create instance, expand entity storage in scene, and add
+
+int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y) {
+    for (int i = PET_ENTITY_ID+1; i < MAX_ENTITIES; i++) {
+        if (!scene.entities[i].active) {
+            
+            scene.entities[i].active = true;
+            scene.entities[i].def = ent_def;
+            scene.entities[i].x = (float)x;
+            scene.entities[i].y = (float)y;
+            scene.entities[i].state = ENTITY_STATE_IDLE;
+            scene.entities[i].instance_id = ++scene.next_instance_id;//realistically not gonna overflow
+
+            if(ent_def->state_frame_count > 0)
+                scene.entities[i].current_animation = &ent_def->state_frames[0];
+            scene.entities[i].path.active = false;
+
+            ESP_LOGI(TAG, "Entity %s spawned in slot %d", ent_def->name, i);
+            
+            return i;
+        }
+    }
+
+    ESP_LOGW(TAG, "Failed to spawn entity: No empty slots available!");
+    return -1;
 }
 
 void bind_bg_layer_touch(){
@@ -82,8 +98,9 @@ esp_err_t init_pet_entity(){
         if(scene.manifest.entities[i].type == ENTITY_TYPE_PET){
             manifest_entity_t* ent = &scene.manifest.entities[i];
             scene.active_pet = ent->id;
-            scene.pet.def = ent;
-            entity_init_graphics(&scene.pet);
+            scene.entities[PET_ENTITY_ID].def = ent;
+            scene.entities[PET_ENTITY_ID].active = true;
+            scene.entities[PET_ENTITY_ID].instance_id = ++scene.next_instance_id;
             break;
         }
     }
@@ -94,34 +111,16 @@ esp_err_t init_pet_entity(){
     return ESP_OK;
 }
 
+//todo initialize entity func
+
 void scene_entities_populate(){
-    scene.entity_count = scene.scene_data.entity_count;
-    scene.entities = heap_caps_malloc(
-        sizeof(game_entity_t)*scene.entity_count,
-        MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-
-    for (int i = 0; i < scene.scene_data.entity_count; i++) {
-        manifest_entity_t *ent_def = &scene.scene_data.entities[i];
-        if(ent_def->type != ENTITY_TYPE_PET){//can't spawn in pets via this mechanism
-            sprite_asset_t* sprite = sprite_get_asset(ent_def->src_info.tile_src);
-            lv_obj_t* ent_obj = sprite_create_tile(scene.entities_layer, 
-                sprite,
-                ent_def->src_info.tile_dimensions[0],
-                ent_def->src_info.tile_dimensions[1],
-                1
-            );
-            scene.entities[i].def = ent_def;
-            scene.entities[i].graphics_obj = ent_obj;
-            if(ent_def->state_frame_count > 0)
-                scene.entities[i].current_animation = &ent_def->state_frames[0];
-        }
-    }
-
-    populate_pet();
-}
-
-static void populate_pet(){
-    if(scene.previous_scene != INVALID_ID){
+    //spawn the pet in the correct spot
+    scene.entities[PET_ENTITY_ID].active = true;
+    scene.entities[PET_ENTITY_ID].state = ENTITY_STATE_IDLE;
+    if(scene.entities[PET_ENTITY_ID].def->state_frame_count > 0)
+        scene.entities[PET_ENTITY_ID].current_animation = &scene.entities[PET_ENTITY_ID].def->state_frames[0];
+    
+        if(scene.previous_scene != INVALID_ID){
         bool found_transition = false;
         for(size_t i = 0; i < scene.scene_data.entity_count; i++){
             manifest_entity_t* ent = &scene.scene_data.entities[i];
@@ -130,18 +129,31 @@ static void populate_pet(){
                     found_transition = true;
                     int16_t x, y;
                     tile_to_xy(ent->tile_location, &x, &y);
-                    scene.pet.x = x;
-                    scene.pet.y = y;
+                    scene.entities[PET_ENTITY_ID].x = x;
+                    scene.entities[PET_ENTITY_ID].y = y;
                 }
         }
         if(!found_transition){
             int16_t x, y;
             tile_to_xy(scene.scene_data.pet_start_index, &x, &y);
-            scene.pet.x = x;
-            scene.pet.y = y;
+            scene.entities[PET_ENTITY_ID].x = x;
+            scene.entities[PET_ENTITY_ID].y = y;
         }
     }
     //todo pet wander
+
+    for(int i = PET_ENTITY_ID+1; i < MAX_ENTITIES; i++) {
+        scene.entities[i].active = false; 
+    }
+
+    for(int i = 0; i < scene.scene_data.entity_count; i++) {
+        scene.entities[i].active = false;
+        manifest_entity_t *ent_def = &scene.scene_data.entities[i];
+        if (ent_def->type == ENTITY_TYPE_PET) continue;//can't spawn in pets via this mechanism
+        int16_t x, y;
+        tile_to_xy(ent_def->tile_location, &x, &y);
+        spawn_entity(ent_def, x, y);
+}
 }
 
 static void update_pet_entity(game_entity_t *pet, uint32_t dt) {

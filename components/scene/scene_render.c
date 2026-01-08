@@ -23,11 +23,10 @@ static const char *TAG = "scene_render";
 
 static void clear_styles(lv_obj_t* obj);
 static lv_obj_t* create_layer(lv_obj_t* screen);
-static void clear_scene();
 static int entity_y_comparator(const void *a, const void *b);
-static void anim_ready_cb(lv_anim_t * a);
+static void transition_midway_callback(lv_anim_t * a);
 static void transition_finished_callback();
-static void transition_midway_callback();
+static void anim_opa_cb(void * var, int32_t v);
 
 void scene_render_init(){
     lv_obj_t* screen = lv_scr_act();
@@ -47,6 +46,8 @@ void scene_render_init(){
     scene.transition_layer = create_layer(screen);
     lv_obj_set_style_bg_color(scene.transition_layer, lv_color_white(), 0);
     lv_obj_set_style_bg_opa(scene.transition_layer, 0, 0);
+
+    ESP_LOGI(TAG, "scene rendering init");
 }
 
 static void clear_styles(lv_obj_t* obj){
@@ -114,7 +115,7 @@ void populate_graphics(){
     }
 }
 
-void entity_init_graphics(game_entity_t* ent){
+lv_obj_t* entity_init_graphics(game_entity_t* ent){
     sprite_asset_t* sprite = sprite_get_asset(ent->def->src_info.tile_src);
     lv_obj_t* ent_obj = sprite_create_tile(scene.entities_layer, 
         sprite,
@@ -122,23 +123,23 @@ void entity_init_graphics(game_entity_t* ent){
         ent->def->src_info.tile_dimensions[1],
         1
     );
-    ent->graphics_obj = ent_obj;
     if(ent->def->state_frame_count > 0)
         ent->current_animation = &ent->def->state_frames[0];
-    lv_obj_set_pos(ent->graphics_obj, ent->x, ent->y);
+    lv_obj_set_pos(ent_obj, ent->x, ent->y);
+    return ent_obj;
 }
 
-void entity_update_graphics(game_entity_t* ent, uint32_t current_msec){
+void entity_update_graphics(game_entity_t* ent, lv_obj_t* graphics_obj, uint32_t current_msec){
     int16_t offset_y = scene.scene_data.src_info.tile_dimensions[1] - ent->def->src_info.tile_dimensions[1];
     int16_t offset_x = (scene.scene_data.src_info.tile_dimensions[0] - ent->def->src_info.tile_dimensions[0]) / 2;
-    lv_obj_set_pos(ent->graphics_obj, (int16_t)ent->x + offset_x, (int16_t)ent->y + offset_y);
+    lv_obj_set_pos(graphics_obj, (int16_t)ent->x + offset_x, (int16_t)ent->y + offset_y);
 
     //using manual animation rather than lv_animimg due to tiling
     bool valid_animation = ent->current_animation && ent->current_animation->animation_speed != 0;
     if(valid_animation && ent->next_frame_ms < current_msec){
-        void* img_src = lv_img_get_src(ent->graphics_obj);
+        void* img_src = (void*)lv_img_get_src(graphics_obj);
         ent->current_frame_idx = (ent->current_frame_idx+1) % ent->current_animation->frame_count;
-        sprite_set_tile_index(ent->graphics_obj, img_src,
+        sprite_set_tile_index(graphics_obj, img_src,
             ent->def->src_info.tile_dimensions[0], ent->def->src_info.tile_dimensions[1],
             ent->current_animation->frames[ent->current_frame_idx]);
         ent->next_frame_ms = current_msec + 1000 / ent->current_animation->animation_speed;
@@ -153,27 +154,55 @@ void start_transition_animation(bool fade_out) {
     
     if (fade_out) {
         lv_anim_set_values(&a, 0, 255);
-        lv_anim_set_ready_cb(&a, anim_ready_cb); 
+        lv_anim_set_ready_cb(&a, transition_midway_callback); 
     } else {
         lv_anim_set_values(&a, 255, 0);
+        lv_anim_set_ready_cb(&a, transition_finished_callback); 
     }
     
-    lv_anim_set_exec_cb(&a, (lv_anim_exec_xcb_t)lv_obj_set_style_bg_opa);
+    lv_anim_set_exec_cb(&a, (lv_anim_exec_xcb_t)anim_opa_cb);
     lv_anim_start(&a);
 }
 
-static void transition_midway_callback(){
-    scene_free(&scene.scene_data);
+static void transition_midway_callback(lv_anim_t * a) {
+    sprite_asset_t* old_scene_tiles = scene.scene_tiles;
+    for(int i = 1; i < MAX_ENTITIES; i++) {
+        scene.entities[i].active = false;
+    }
+
     scene_load(scene.manifest.scenes[scene.transition_target_scene].src, &scene.scene_data);
-    clear_scene();
+
+    scene.scene_tiles = sprite_get_asset(scene.scene_data.src_info.tile_src);
+    if (old_scene_tiles) {
+        sprite_free(old_scene_tiles);//not guaranteed to free if using same tileset
+    }
+    
+    if (scene.scene_tiles) {
+        sprite_free(scene.scene_tiles);
+        scene.scene_tiles = NULL;
+    }
+
+    scene_free(&scene.scene_data);
+
+    for(int i = 0; i < MAX_ENTITIES; i++) {
+        if(scene.ui_registry[i].graphics_obj) {
+            lv_obj_del(scene.ui_registry[i].graphics_obj);
+            scene.ui_registry[i].graphics_obj = NULL;
+            //todo free spritesheet
+        }
+    }
+    lv_obj_clean(scene.bg_layer);
+    lv_obj_clean(scene.fg_layer);
+    lv_obj_clean(scene.entities_layer);
+
+    if (scene.bg_canvas_buf) {
+        heap_caps_free(scene.bg_canvas_buf);
+        scene.bg_canvas_buf = NULL;
+    }
     populate_graphics();
     scene_entities_populate();
-}
-
-static void anim_ready_cb(lv_anim_t * a) {
-    transition_midway_callback();
+    
     start_transition_animation(false);
-    transition_finished_callback();
 }
 
 static void transition_finished_callback(){
@@ -181,23 +210,30 @@ static void transition_finished_callback(){
     game_state_set(GAME_STATE_RUNNING);//reenable interactions
 }
 
-static void clear_scene(){
-    ESP_LOGI(TAG, "Clear scene");
-    //todo free bg canvas
-    lv_obj_clean(scene.bg_layer);
-    lv_obj_clean(scene.fg_layer);
-    lv_obj_clean(scene.entities_layer);
-    
-    free(scene.entities);
-    scene.entities = NULL;
-    scene.entity_count = 0;
+void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
+    ui_slot_t* u_slot = &scene.ui_registry[slot_idx];
 
-    //todo - logic around what persists in gameobjects layer
-
-    if (scene.scene_tiles) {
-        sprite_free(scene.scene_tiles);
-        scene.scene_tiles = NULL;
+    if (u_slot->graphics_obj) {
+        lv_obj_del(u_slot->graphics_obj);
+        u_slot->graphics_obj = NULL;
     }
+
+    sprite_asset_t* asset = sprite_get_asset(ent->def->src_info.tile_src);
+    if (!asset) return;
+
+    u_slot->graphics_obj = sprite_create_tile(
+        scene.entities_layer, 
+        asset,
+        ent->def->src_info.tile_dimensions[0],
+        ent->def->src_info.tile_dimensions[1],
+        0
+    );
+
+    u_slot->instance_id = ent->instance_id;
+    
+    lv_obj_set_pos(u_slot->graphics_obj, (int16_t)ent->x, (int16_t)ent->y);
+    
+    ESP_LOGI("UI", "Spawned UI for entity %s in slot %d", ent->def->name, slot_idx);
 }
 
 static lv_obj_t* create_layer(lv_obj_t* screen){
@@ -211,33 +247,29 @@ static lv_obj_t* create_layer(lv_obj_t* screen){
 }
 
 static int entity_y_comparator(const void *a, const void *b) {
-    game_entity_t *ent_a = *(game_entity_t **)a;
-    game_entity_t *ent_b = *(game_entity_t **)b;
-
-    float feet_a = ent_a->y + scene.scene_data.src_info.tile_dimensions[1];
-    float feet_b = ent_b->y + scene.scene_data.src_info.tile_dimensions[1];
+    game_entity_t ent_a = scene.entities[*(int*)a], ent_b = scene.entities[*(int*)b];
+    float feet_a = ent_a.y + ent_a.def->src_info.tile_dimensions[1];
+    float feet_b = ent_b.y + ent_b.def->src_info.tile_dimensions[1];
 
     if(feet_a == feet_b)
-        return (ent_a->x < ent_b->x) ? -1 : (ent_a->x > ent_b->x);
+        return (ent_a.x < ent_b.x) ? -1 : (ent_a.x > ent_b.x);
     return (feet_a < feet_b) ? -1 : (feet_a > feet_b);
 }
 
 void update_z_order() {
-    int total_count = scene.entity_count + 1;
-    game_entity_t **sort_list = heap_caps_malloc(total_count * sizeof(game_entity_t*), MALLOC_CAP_SPIRAM);
-    
-    sort_list[0] = &scene.pet;
-    for (int i = 0; i < scene.entity_count; i++) {
-        sort_list[i + 1] = &scene.entities[i];
+    int sort_indices[MAX_ENTITIES];
+    int count = 0;
+    for(int i = 0; i < MAX_ENTITIES; i++) {
+        if(scene.entities[i].active && scene.ui_registry[i].graphics_obj) {
+            sort_indices[count++] = i;
+        }
     }
 
-    qsort(sort_list, total_count, sizeof(game_entity_t*), entity_y_comparator);
+    qsort(sort_indices, count, sizeof(int), entity_y_comparator);
 
-    for (int i = 0; i < total_count; i++) {
-        lv_obj_move_to_index(sort_list[i]->graphics_obj, i);
+    for(int i = 0; i < count; i++) {
+        lv_obj_move_to_index(scene.ui_registry[sort_indices[i]].graphics_obj, i);
     }
-
-    heap_caps_free(sort_list);
 }
 
 static void anim_opa_cb(void * var, int32_t v)

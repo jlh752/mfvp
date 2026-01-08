@@ -1,5 +1,6 @@
 #include "esp_log.h"
 #include "esp_err.h"
+#include "esp_heap_caps.h"
 
 #include "scene.h"
 #include "scene_internal.h"
@@ -28,6 +29,9 @@ esp_err_t init_scene_manager(){
         return ESP_FAIL;
     }
     ESP_LOGI(TAG, "Loaded manifest %d scenes and %d entities", scene.manifest.scene_count, scene.manifest.entity_count);
+
+    //memset(&scene.entities, 0, sizeof(game_entity_t)*MAX_ENTITIES);
+    //memset(&scene.ui_registry, 0, sizeof(ui_slot_t)*MAX_ENTITIES);
 
     scene_render_init();
     bind_bg_layer_touch();

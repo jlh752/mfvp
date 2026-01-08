@@ -12,7 +12,7 @@
 
 static const char *TAG = "scene_events";
 
-static void process_nfc(event_t* event) {
+static void process_nfc(const event_t* event) {
     uint32_t nfc_id = event->data.ui.value;
     
     for (size_t i = 0; i < scene.manifest.entity_count; i++) {
@@ -74,7 +74,7 @@ static void on_event(void *ctx, const event_t *event)
             int16_t target_tile_x = event->data.move_request.x / tile_w;
             int16_t target_tile_y = event->data.move_request.y / tile_h;
 
-            bool path_found = find_path(&scene.pet, target_tile_x, target_tile_y);
+            bool path_found = find_path(&scene.entities[PET_ENTITY_ID], target_tile_x, target_tile_y);
         
             if (path_found) {
                 ESP_LOGI(TAG, "Path found! Pet moving to tile [%d, %d]", target_tile_x, target_tile_y);

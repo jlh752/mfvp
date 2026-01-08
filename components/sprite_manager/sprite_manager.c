@@ -131,10 +131,29 @@ void canvas_blit_tile(
 }
 
 void sprite_free(sprite_asset_t* asset) {
-    if (asset) {
-        heap_caps_free(asset->buffer);
-        free(asset);
+    if (!asset) return;
+
+    asset_node_t *node, *tmp;
+    SLIST_FOREACH_SAFE(node, &cache_head, next, tmp) {
+        if (node->asset == asset) {
+            node->ref_count--;
+            
+            if (node->ref_count == 0) {
+                ESP_LOGI(TAG, "Ref count 0. Evicting from cache: %s", node->name);
+                
+                SLIST_REMOVE(&cache_head, node, asset_node, next);
+                
+                heap_caps_free(asset->buffer);
+                free(asset);
+                free(node);
+            }
+            return;
+        }
     }
+    
+    ESP_LOGW(TAG, "Asset freed that wasn't found in cache registry.");
+    heap_caps_free(asset->buffer);
+    free(asset);
 }
 
 static sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)

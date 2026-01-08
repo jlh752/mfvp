@@ -7,6 +7,7 @@
 #include "scene_entities.h"
 #include "scene_render.h"
 #include "lvgl_port.h"
+#include "game_state.h"
 
 static TaskHandle_t xGameLoopTaskHandle = NULL;
 
@@ -20,22 +21,55 @@ static void game_loop_task(void *pvParameters) {
     uint32_t last_msec = pdTICKS_TO_MS(xLastWakeTime);
 
     while (1) {
-        uint32_t current_msec = pdTICKS_TO_MS(xTaskGetTickCount());
-        uint32_t dt = current_msec - last_msec;
-        last_msec = current_msec;
+        if (scene.scene_state != SCENE_STATE_TRANSITION 
+          && (game_state_get() == GAME_STATE_RUNNING || game_state_get() == GAME_STATE_CUTSCENE)) {
+            uint32_t current_msec = pdTICKS_TO_MS(xTaskGetTickCount());
+            uint32_t dt = current_msec - last_msec;
+            last_msec = current_msec;
 
-        update_entities(dt);
-        if (xSemaphoreTake(lvgl_mux, pdMS_TO_TICKS(10))) {
-            if(scene.need_rerun_zorder){
-                update_z_order();
-                scene.need_rerun_zorder = false;
+            update_entities(dt);
+
+            if (xSemaphoreTake(lvgl_mux, pdMS_TO_TICKS(10))) {
+                
+                //respond to changes in the game objects by manipulating the graphics objects
+                for (int i = 0; i < MAX_ENTITIES; i++) {
+                    game_entity_t *l_slot = &scene.entities[i];
+                    ui_slot_t *u_slot = &scene.ui_registry[i];
+
+                    if(l_slot->active){
+                        //cleanup old
+                        if(u_slot->instance_id != l_slot->instance_id){
+                            lv_obj_del(u_slot->graphics_obj);
+                            u_slot->graphics_obj = NULL;
+                            //todo free sprite
+                        }
+                        
+                        //new
+                        if (l_slot->active && u_slot->graphics_obj == NULL) {
+                            create_ui_for_entity(i, l_slot);
+                        }else{
+                            entity_update_graphics(l_slot, u_slot->graphics_obj, current_msec);
+                        }
+                    } else{
+                        //cleanup removed
+                        if (u_slot->graphics_obj != NULL) {
+                            lv_obj_del(u_slot->graphics_obj);
+                            u_slot->graphics_obj = NULL;
+                            //todo free sprite
+                        }
+                    }
+                }
+
+                if(scene.need_rerun_zorder) {
+                    update_z_order(); 
+                    scene.need_rerun_zorder = false;
+                }
+
+                xSemaphoreGive(lvgl_mux);
+            }else {
+                //wait a bit
+                vTaskDelay(pdMS_TO_TICKS(20));
             }
-            entity_update_graphics(&scene.pet, current_msec);
-            for (int i = 0; i < scene.entity_count; i++) {
-                entity_update_graphics(&scene.entities[i], current_msec);
-            }
-            
-            xSemaphoreGive(lvgl_mux);
         }
 
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(16));

@@ -1,21 +1,26 @@
-const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
+const { IMAGES_SRC, IMAGES_DIST } = require('./paths');
 
-const inputDir = path.join(__dirname, '../images');
-const outputDir = path.join(__dirname, '../build_images');
+module.exports = function buildImages() {
+  fs.mkdirSync(IMAGES_DIST, { recursive: true });
 
-if (!fs.existsSync(outputDir)) {
-  fs.mkdirSync(outputDir);
-}
+  for (const file of fs.readdirSync(IMAGES_SRC)) {
+    const ext = path.extname(file).toLowerCase();
+    if (!['.png', '.jpg', '.bmp'].includes(ext)) continue;
 
-fs.readdirSync(inputDir).forEach(file => {
-  const ext = path.extname(file).toLowerCase();
-  if (['.png', '.jpg', '.bmp'].includes(ext)) {
-    const inputPath = path.join(inputDir, file);
-    const outputPath = path.join(outputDir, path.basename(file, ext) + '.bin');
+    const input = path.join(IMAGES_SRC, file);
+    const output = path.join(
+      IMAGES_DIST,
+      path.basename(file, ext) + '.bin'
+    );
 
-    console.log(`Converting ${file} -> ${outputPath}`);
-    execSync(`npx lv_img_conv "${inputPath}" -f -c CF_TRUE_COLOR_ALPHA -t bin --binary-format ARGB8565 -o "${outputPath}"`, { stdio: 'inherit' });
+    execSync(
+      `npx lv_img_conv "${input}" -f -c CF_TRUE_COLOR_ALPHA -t bin --binary-format ARGB8565 -o "${output}"`,
+      { stdio: 'inherit' }
+    );
   }
-});
+
+  console.log('Images converted');
+};

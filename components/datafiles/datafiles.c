@@ -17,7 +17,7 @@ static char* cbor_dup_string(CborValue *value);
 static char* cbor_dup_pathstring(CborValue *value);
 static void parse_src_info(CborValue *map, src_info_t *src);
 static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *anim);
-static void parse_entity(CborValue *entity_map, manifest_entity_t *entity);
+static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manifest_data_t* manifest);
 static char* prepend_fileroot_if_missing(const char *path);
 
 esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
@@ -36,6 +36,17 @@ esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
     }
 
     CborValue array_val;
+
+    //parse these first so we can link these into entities that don't have their own src
+    if (cbor_value_map_find_value(&it, "toys_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
+        parse_src_info(&array_val, &manifest->toys_src_info);
+    }
+    if (cbor_value_map_find_value(&it, "pet_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
+        parse_src_info(&array_val, &manifest->pet_src_info);
+    }
+    if (cbor_value_map_find_value(&it, "friends_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
+        parse_src_info(&array_val, &manifest->friends_src_info);
+    }
 
     if (cbor_value_map_find_value(&it, "scenes", &array_val) == CborNoError && cbor_value_is_array(&array_val)) {
         cbor_value_get_array_length(&array_val, (size_t*)&manifest->scene_count);
@@ -60,27 +71,17 @@ esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
         CborValue entity_it;
         cbor_value_enter_container(&array_val, &entity_it);
         for (int i = 0; i < manifest->entity_count; i++) {
-            parse_entity(&entity_it, &manifest->entities[i]);
+            parse_entity(&entity_it, &manifest->entities[i], manifest);
             cbor_value_advance(&entity_it);
         }
     }
 
-    if (cbor_value_map_find_value(&it, "toys_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
-        parse_src_info(&array_val, &manifest->toys_src_info);
-    }
-    if (cbor_value_map_find_value(&it, "pet_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
-        parse_src_info(&array_val, &manifest->pet_src_info);
-    }
-    if (cbor_value_map_find_value(&it, "friends_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
-        parse_src_info(&array_val, &manifest->friends_src_info);
-    }
-    
     free(cbor_buf); 
     ESP_LOGI(TAG, "Manifest loaded: %d scenes, %d entities", manifest->scene_count, manifest->entity_count);
     return ESP_OK;
 }
 
-esp_err_t scene_load(const char* path, scene_definition_t* scene) {
+esp_err_t scene_load(const char* path, scene_definition_t* scene, manifest_data_t* manifest) {
     uint8_t *cbor_buf = NULL;
     size_t cbor_size = 0;
 
@@ -137,7 +138,7 @@ esp_err_t scene_load(const char* path, scene_definition_t* scene) {
         cbor_value_enter_container(&val, &arr);
         for (int i = 0; i < scene->walkable_len; i++) {
             int byte;
-            cbor_value_get_int(&arr, &byte);//ESP_LOGE(TAG, "%d %d", i, byte);
+            cbor_value_get_int(&arr, &byte);
             scene->walkable_map[i] = (int8_t)byte;
             cbor_value_advance(&arr);
         }
@@ -153,7 +154,7 @@ esp_err_t scene_load(const char* path, scene_definition_t* scene) {
         CborValue ent_it;
         cbor_value_enter_container(&val, &ent_it);
         for (int i = 0; i < scene->entity_count; i++) {
-            parse_entity(&ent_it, &scene->entities[i]);
+            parse_entity(&ent_it, &scene->entities[i], manifest);
             cbor_value_advance(&ent_it);
         }
     }
@@ -326,12 +327,11 @@ static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *
     }
 }
 
-static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
+static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manifest_data_t* manifest) {
     CborValue val;
 
     if (cbor_value_map_find_value(entity_map, "id", &val) == CborNoError) 
         cbor_value_get_int(&val, (int*)&entity->id);
-    //todo throw error
 
     if (cbor_value_map_find_value(entity_map, "type", &val) == CborNoError) 
         cbor_value_get_int(&val, (int*)&entity->type);
@@ -340,9 +340,6 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
     
     if (cbor_value_map_find_value(entity_map, "name", &val) == CborNoError)
         entity->name = cbor_dup_string(&val);
-
-    //if (cbor_value_map_find_value(entity_map, "tile_location", &val) == CborNoError)
-     //   cbor_value_get_int(&val, (int*)&entity->tile_location);
 
     if (cbor_value_map_find_value(entity_map, "speed", &val) == CborNoError) {
         int speed;
@@ -414,6 +411,22 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity) {
 
     if (cbor_value_map_find_value(entity_map, "src_info", &val) == CborNoError && cbor_value_is_map(&val)) {
         parse_src_info(&val, &entity->src_info);
+    }else{
+        switch(entity->type){
+            case ENTITY_TYPE_FRIEND:
+                entity->src_info = manifest->friends_src_info;
+                break;
+            case ENTITY_TYPE_PET:
+                entity->src_info = manifest->pet_src_info;
+                break;
+            case ENTITY_TYPE_TOY:
+                entity->src_info = manifest->toys_src_info;
+                break;
+            default: break;
+        }
+        if (entity->src_info.tile_src != NULL) {
+            entity->src_info.tile_src = strdup(entity->src_info.tile_src);
+        }
     }
 }
 

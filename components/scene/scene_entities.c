@@ -111,7 +111,7 @@ esp_err_t init_pet_entity(){
     return ESP_OK;
 }
 
-//todo initialize entity func
+//todo initialize entity func to remove duplicate logic
 
 void scene_entities_populate(){
     //spawn the pet in the correct spot
@@ -120,7 +120,7 @@ void scene_entities_populate(){
     if(scene.entities[PET_ENTITY_ID].def->state_frame_count > 0)
         scene.entities[PET_ENTITY_ID].current_animation = &scene.entities[PET_ENTITY_ID].def->state_frames[0];
     
-        if(scene.previous_scene != INVALID_ID){
+    if(scene.previous_scene != INVALID_ID){
         bool found_transition = false;
         for(size_t i = 0; i < scene.scene_data.entity_count; i++){
             manifest_entity_t* ent = &scene.scene_data.entities[i];

@@ -41,7 +41,12 @@ static void game_loop_task(void *pvParameters) {
                         if(u_slot->instance_id != l_slot->instance_id){
                             lv_obj_del(u_slot->graphics_obj);
                             u_slot->graphics_obj = NULL;
-                            //todo free sprite
+
+                            if(u_slot->asset_ptr) { 
+                                sprite_free(u_slot->asset_ptr);
+                                u_slot->asset_ptr = NULL;
+                            }
+                            u_slot->instance_id = 0;
                         }
                         
                         //new
@@ -55,7 +60,12 @@ static void game_loop_task(void *pvParameters) {
                         if (u_slot->graphics_obj != NULL) {
                             lv_obj_del(u_slot->graphics_obj);
                             u_slot->graphics_obj = NULL;
-                            //todo free sprite
+                            
+                            if(u_slot->asset_ptr) { 
+                                sprite_free(u_slot->asset_ptr);
+                                u_slot->asset_ptr = NULL;
+                            }
+                            u_slot->instance_id = 0;
                         }
                     }
                 }

@@ -51,8 +51,9 @@ typedef struct game_entity_t {
 } game_entity_t;
 
 typedef struct {
-    lv_obj_t* graphics_obj;
     uint32_t instance_id;
+    lv_obj_t* graphics_obj;
+    sprite_asset_t* asset_ptr;
 } ui_slot_t;
 
 typedef struct {
@@ -87,20 +88,3 @@ typedef struct {
 
     bool need_rerun_zorder;
 } scene_ctx_t;
-
-typedef enum {
-    UI_CMD_UPDATE_POS,
-    UI_CMD_CHANGE_ANIM,
-    UI_CMD_SPAWN_ENTITY,
-    UI_CMD_DESTROY_ALL
-} ui_cmd_type_t;
-
-typedef struct {
-    ui_cmd_type_t type;
-    uint32_t entity_instance_id;
-    union {
-        struct { int16_t x, y; } pos;
-        int state;
-        // ... other data
-    } data;
-} ui_command_t;

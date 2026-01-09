@@ -170,30 +170,38 @@ static void transition_midway_callback(lv_anim_t * a) {
         scene.entities[i].active = false;
     }
 
-    scene_load(scene.manifest.scenes[scene.transition_target_scene].src, &scene.scene_data);
+    scene_definition_t next_scene_data;
+    memset(&next_scene_data, 0, sizeof(scene_definition_t));
 
-    scene.scene_tiles = sprite_get_asset(scene.scene_data.src_info.tile_src);
-    if (old_scene_tiles) {
-        sprite_free(old_scene_tiles);//not guaranteed to free if using same tileset
-    }
-    
-    if (scene.scene_tiles) {
-        sprite_free(scene.scene_tiles);
-        scene.scene_tiles = NULL;
+    if (scene_load(scene.manifest.scenes[scene.transition_target_scene].src, &next_scene_data, &scene.manifest) != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to load next scene!");
+        return;
     }
 
-    scene_free(&scene.scene_data);
+    sprite_asset_t* next_tileset = sprite_get_asset(next_scene_data.src_info.tile_src);
 
     for(int i = 0; i < MAX_ENTITIES; i++) {
         if(scene.ui_registry[i].graphics_obj) {
             lv_obj_del(scene.ui_registry[i].graphics_obj);
             scene.ui_registry[i].graphics_obj = NULL;
-            //todo free spritesheet
+            
+            if(scene.ui_registry[i].asset_ptr) {
+                sprite_free(scene.ui_registry[i].asset_ptr);
+                scene.ui_registry[i].asset_ptr = NULL;
+            }
         }
     }
+
     lv_obj_clean(scene.bg_layer);
     lv_obj_clean(scene.fg_layer);
     lv_obj_clean(scene.entities_layer);
+
+    if(scene.scene_tiles) sprite_free(scene.scene_tiles);
+
+    scene_free(&scene.scene_data);
+
+    scene.scene_data = next_scene_data;
+    scene.scene_tiles = next_tileset;
 
     if (scene.bg_canvas_buf) {
         heap_caps_free(scene.bg_canvas_buf);
@@ -218,17 +226,16 @@ void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
         u_slot->graphics_obj = NULL;
     }
 
-    sprite_asset_t* asset = sprite_get_asset(ent->def->src_info.tile_src);
-    if (!asset) return;
+    u_slot->asset_ptr = sprite_get_asset(ent->def->src_info.tile_src);
+    if (!u_slot->asset_ptr) return;
 
     u_slot->graphics_obj = sprite_create_tile(
         scene.entities_layer, 
-        asset,
+        u_slot->asset_ptr,
         ent->def->src_info.tile_dimensions[0],
         ent->def->src_info.tile_dimensions[1],
         0
     );
-
     u_slot->instance_id = ent->instance_id;
     
     lv_obj_set_pos(u_slot->graphics_obj, (int16_t)ent->x, (int16_t)ent->y);

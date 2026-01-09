@@ -30,15 +30,12 @@ esp_err_t init_scene_manager(){
     }
     ESP_LOGI(TAG, "Loaded manifest %d scenes and %d entities", scene.manifest.scene_count, scene.manifest.entity_count);
 
-    //memset(&scene.entities, 0, sizeof(game_entity_t)*MAX_ENTITIES);
-    //memset(&scene.ui_registry, 0, sizeof(ui_slot_t)*MAX_ENTITIES);
-
     scene_render_init();
     bind_bg_layer_touch();
     init_pet_entity();
 
     int8_t current_scene_idx = get_current_scene();
-    scene_load(scene.manifest.scenes[current_scene_idx].src, &scene.scene_data);
+    scene_load(scene.manifest.scenes[current_scene_idx].src, &scene.scene_data, &scene.manifest);
     scene_entities_populate();
     populate_graphics();
 

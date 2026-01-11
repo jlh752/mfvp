@@ -10,7 +10,7 @@
 
 #define MAX_PATH_LENGTH 64
 #define MAX_ENTITIES 64
-#define PET_ENTITY_ID 0
+#define PET_ENTITY_IND 0
 
 typedef enum {
     SCENE_STATE_REGULAR,
@@ -28,9 +28,15 @@ typedef struct {
     bool active;
 } path_data_t;
 
+typedef struct {
+    bool active;
+    entity_state_t after_state;
+    uint32_t end_time_ms;
+} timed_state_t;
+
 typedef struct game_entity_t game_entity_t; 
 typedef struct game_entity_t {
-    uint32_t instance_id;
+    uint16_t instance_id;
     bool active;
 
     manifest_entity_t *def;
@@ -45,13 +51,14 @@ typedef struct game_entity_t {
     uint32_t next_frame_ms;
     
     float velocity_x, velocity_y;
+    timed_state_t timed_state;
 
     bool is_held;
     game_entity_t* owner;
 } game_entity_t;
 
 typedef struct {
-    uint32_t instance_id;
+    uint16_t instance_id;
     lv_obj_t* graphics_obj;
     sprite_asset_t* asset_ptr;
 } ui_slot_t;
@@ -72,7 +79,7 @@ typedef struct {
     lv_obj_t* ui_layer;
     lv_obj_t* transition_layer;
 
-    uint32_t next_instance_id;
+    uint16_t next_instance_id;
     game_entity_t entities[MAX_ENTITIES];
     ui_slot_t ui_registry[MAX_ENTITIES];
     //game_entity_t* entities;

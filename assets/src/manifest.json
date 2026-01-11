@@ -7,11 +7,11 @@
     ],
     "entities": [
         {
-            "id": 0,
+            "id": 1,
             "name": "robot",
             "type": 1,
             "src_info": {
-                "tile_src": "pets/robot.bin",
+                "tile_src": "images/robot.bin",
                 "tile_dimensions": [32,48],
                 "tile_count": [8,2]
             },
@@ -53,26 +53,30 @@
                 }
             ],
             "click": {
-                "action": 0,
+                "action": 3,
                 "animation": 0,
-                "duration": 1
+                "animate":{
+                    "state": 6,
+                    "duration": 2500,
+                    "after_state": 0
+                }
             },
             "speed": 2,
             "blocking": true
         }
     ],
     "pets_src": {
-        "tile_src": "pets.bin",
+        "tile_src": "images/pets.bin",
         "tile_dimensions": [32,32],
         "tile_count": [8,4]
     },
     "toys_src": {
-        "tile_src": "toys.bin",
+        "tile_src": "images/toys.bin",
         "tile_dimensions": [32,32],
         "tile_count": [8,4]
     },
     "friends_src": {
-        "tile_src": "friends.bin",
+        "tile_src": "images/friends.bin",
         "tile_dimensions": [32,32],
         "tile_count": [8,4]
     }

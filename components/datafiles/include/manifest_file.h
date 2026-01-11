@@ -34,7 +34,7 @@ typedef enum {
     ENTITY_TYPE_GENERAL,
     ENTITY_TYPE_PET,
     ENTITY_TYPE_TOY,
-    ENTITY_TYPE_FRIEND,
+    ENTITY_TYPE_FRIEND
 } entity_type_t;
 
 typedef enum {
@@ -46,7 +46,8 @@ typedef enum {
 typedef enum {
     ACTION_NONE,
     ACTION_SCENE_TRANSITION,
-    ACTION_RUN
+    ACTION_RUN,
+    ACTION_ANIMATE
 } entity_action_t;
 
 typedef enum {
@@ -65,11 +66,19 @@ typedef struct {
 } entity_event_run_t;
 
 typedef struct {
+    entity_state_t state;
+    int16_t duration;
+    entity_state_t after_state;
+} entity_event_animate_t;
+
+typedef struct {
     entity_action_t action;
     entity_animation_t animation;
+    int16_t sound;
     union {
         entity_event_transition_t transition;
         entity_event_run_t run;
+        entity_event_animate_t animate;
     } data;
 } entity_click_t;
 
@@ -85,6 +94,7 @@ typedef struct {
     int16_t tile_location;
     bool blocking;//blocks pathing
     bool has_click;
+    entity_animation_t passive_animation;
 } manifest_entity_t;
 
 typedef struct {

@@ -27,6 +27,7 @@ static int entity_y_comparator(const void *a, const void *b);
 static void transition_midway_callback(lv_anim_t * a);
 static void transition_finished_callback();
 static void anim_opa_cb(void * var, int32_t v);
+static void entity_click_cb(lv_event_t *e);
 
 void scene_render_init(){
     lv_obj_t* screen = lv_scr_act();
@@ -39,6 +40,7 @@ void scene_render_init(){
     lv_obj_add_flag(scene.bg_layer, LV_OBJ_FLAG_CLICKABLE);
 
     scene.entities_layer = create_layer(screen);
+    lv_obj_add_flag(scene.bg_layer, LV_OBJ_FLAG_CLICKABLE);
     scene.game_objects = create_layer(screen);
     scene.fg_layer = create_layer(screen);
     scene.ui_layer = create_layer(screen);
@@ -115,25 +117,25 @@ void populate_graphics(){
     }
 }
 
-lv_obj_t* entity_init_graphics(game_entity_t* ent){
-    sprite_asset_t* sprite = sprite_get_asset(ent->def->src_info.tile_src);
-    lv_obj_t* ent_obj = sprite_create_tile(scene.entities_layer, 
-        sprite,
-        ent->def->src_info.tile_dimensions[0],
-        ent->def->src_info.tile_dimensions[1],
-        1
-    );
-    if(ent->def->state_frame_count > 0)
-        ent->current_animation = &ent->def->state_frames[0];
-    lv_obj_set_pos(ent_obj, ent->x, ent->y);
-    return ent_obj;
+static void entity_click_cb(lv_event_t *e)
+{
+    uint16_t *instance_id = lv_event_get_user_data(e);
+    if (!instance_id) return;
+
+    event_t ev = {
+        .type = EVENT_TYPE_ENTITY_CLICK
+    };
+
+    ev.data.ui.target = *instance_id;
+    //ev.data.ui.value = 0; // optional (button, tile index, etc.)
+
+    event_bus_post(&ev);
 }
 
 void entity_update_graphics(game_entity_t* ent, lv_obj_t* graphics_obj, uint32_t current_msec){
     int16_t offset_y = scene.scene_data.src_info.tile_dimensions[1] - ent->def->src_info.tile_dimensions[1];
     int16_t offset_x = (scene.scene_data.src_info.tile_dimensions[0] - ent->def->src_info.tile_dimensions[0]) / 2;
     lv_obj_set_pos(graphics_obj, (int16_t)ent->x + offset_x, (int16_t)ent->y + offset_y);
-
     //using manual animation rather than lv_animimg due to tiling
     bool valid_animation = ent->current_animation && ent->current_animation->animation_speed != 0;
     if(valid_animation && ent->next_frame_ms < current_msec){
@@ -165,7 +167,6 @@ void start_transition_animation(bool fade_out) {
 }
 
 static void transition_midway_callback(lv_anim_t * a) {
-    sprite_asset_t* old_scene_tiles = scene.scene_tiles;
     for(int i = 1; i < MAX_ENTITIES; i++) {
         scene.entities[i].active = false;
     }
@@ -208,7 +209,9 @@ static void transition_midway_callback(lv_anim_t * a) {
         scene.bg_canvas_buf = NULL;
     }
     populate_graphics();
-    scene_entities_populate();
+
+    //inform logic side
+    event_bus_post(&(event_t){ .type = EVENT_TYPE_SCENE_TRANSITION_MIDWAY });
     
     start_transition_animation(false);
 }
@@ -239,8 +242,17 @@ void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
     u_slot->instance_id = ent->instance_id;
     
     lv_obj_set_pos(u_slot->graphics_obj, (int16_t)ent->x, (int16_t)ent->y);
+
+    lv_obj_clear_flag(u_slot->graphics_obj, LV_OBJ_FLAG_SCROLLABLE);
+    if(ent->def->has_click){
+        lv_obj_set_ext_click_area(u_slot->graphics_obj, 10);
+        lv_obj_add_event_cb(u_slot->graphics_obj, entity_click_cb, LV_EVENT_CLICKED, &ent->instance_id);
+        lv_obj_add_flag(u_slot->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
+    }else{
+        lv_obj_clear_flag(u_slot->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
+    }
     
-    ESP_LOGI("UI", "Spawned UI for entity %s in slot %d", ent->def->name, slot_idx);
+    ESP_LOGI(TAG, "Spawned UI for entity %s in slot %d", ent->def->name, slot_idx);
 }
 
 static lv_obj_t* create_layer(lv_obj_t* screen){
@@ -327,3 +339,16 @@ void play_move_fx(int16_t x, int16_t y)
     lv_anim_set_path_cb(&a_fade, lv_anim_path_ease_in);
     lv_anim_start(&a_fade);
 }
+/* static void start_pulse_anim(lv_obj_t* obj)
+{
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, obj);
+    lv_anim_set_exec_cb(&a, (lv_anim_exec_xcb_t)lv_obj_set_style_opa);
+    lv_anim_set_values(&a, LV_OPA_100, LV_OPA_COVER);
+    lv_anim_set_time(&a, 700);
+    lv_anim_set_playback_time(&a, 700);
+    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+    lv_anim_start(&a);
+}
+ */

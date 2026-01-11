@@ -59,12 +59,13 @@ static void on_event(void *ctx, const event_t *event)
                     scene.has_deferred_nfc = false;
                 }
             break;
-            case EVENT_TYPE_MOVE_ACCEPTED:
-                play_move_fx(
-                    event->data.move_request.x,
-                    event->data.move_request.y
-                );
-                break;
+        case EVENT_TYPE_MOVE_ACCEPTED:
+            game_entity_t* accept_ent = find_entity(event->data.move_request.instance_id);
+            if(accept_ent){
+                accept_ent->timed_state.active = false;
+            }
+            play_move_fx(event->data.move_request.x, event->data.move_request.y);
+            break;
         case EVENT_TYPE_MOVE_REQUEST:
             ESP_LOGI(TAG, "move request x:%d y:%d",
                 event->data.move_request.x, event->data.move_request.y);
@@ -73,21 +74,29 @@ static void on_event(void *ctx, const event_t *event)
 
             int16_t target_tile_x = event->data.move_request.x / tile_w;
             int16_t target_tile_y = event->data.move_request.y / tile_h;
-
-            bool path_found = find_path(&scene.entities[PET_ENTITY_ID], target_tile_x, target_tile_y);
-        
-            if (path_found) {
-                ESP_LOGI(TAG, "Path found! Pet moving to tile [%d, %d]", target_tile_x, target_tile_y);
-                event_t ev = {.type = EVENT_TYPE_MOVE_ACCEPTED};
-                ev.data.move_request.x = target_tile_x;
-                ev.data.move_request.y = target_tile_y;
-                event_bus_post(&ev);
-            } else {
-                ESP_LOGW(TAG, "Target tile [%d, %d] is unreachable or unwalkable", target_tile_x, target_tile_y);
-                event_bus_post(&(event_t){ .type = EVENT_TYPE_MOVE_REJECTED });
+            game_entity_t* target_ent = find_entity(event->data.move_request.instance_id);
+            
+            if(target_ent){
+                bool path_found = find_path(target_ent, target_tile_x, target_tile_y);
+                if (path_found) {
+                    ESP_LOGI(TAG, "Path found! Moving to tile [%d, %d]", target_tile_x, target_tile_y);
+                    event_t ev = {.type = EVENT_TYPE_MOVE_ACCEPTED};
+                    ev.data.move_request.x = target_tile_x;
+                    ev.data.move_request.y = target_tile_y;
+                    ev.data.move_request.instance_id = event->data.move_request.instance_id;
+                    event_bus_post(&ev);
+                } else {
+                    ESP_LOGW(TAG, "Target tile [%d, %d] is unreachable or unwalkable", target_tile_x, target_tile_y);
+                    event_bus_post(&(event_t){ .type = EVENT_TYPE_MOVE_REJECTED });
+                }
             }
             break;
-
+        case EVENT_TYPE_ENTITY_CLICK:
+            process_entity_click(event);
+            break;
+        case EVENT_TYPE_SCENE_TRANSITION_MIDWAY:
+            scene_entities_populate();
+            break;
         default:
             break;
     }
@@ -107,7 +116,8 @@ const event_listener_t *scene_events_create_listener()
         | EVENT_MASK(EVENT_TYPE_ENDCUTSCENE)
         | EVENT_MASK(EVENT_TYPE_CLOSEMENU)
         | EVENT_MASK(EVENT_TYPE_UNPAUSE)
-        | EVENT_MASK(EVENT_TYPE_MOVE_ACCEPTED);
+        | EVENT_MASK(EVENT_TYPE_MOVE_ACCEPTED)
+        | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_MIDWAY);
 
     listener.filter.states = 0;
 

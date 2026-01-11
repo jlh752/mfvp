@@ -1,9 +1,12 @@
 #pragma once
 #include "manifest_file.h"
+#include "lvgl.h"
 
 typedef struct {
     src_info_t src_info;
     int16_t dimensions[2];
+    lv_color_t theme_col_1;
+    lv_color_t theme_col_2;
     
     int8_t* bg_tiles;
     size_t bg_tile_count;

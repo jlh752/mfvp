@@ -1,5 +1,6 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_log.h"
 
 #include "scene_internal.h"
 #include "scene_types.h"
@@ -27,7 +28,7 @@ static void game_loop_task(void *pvParameters) {
             uint32_t dt = current_msec - last_msec;
             last_msec = current_msec;
 
-            update_entities(dt);
+            update_entities(dt, current_msec);
 
             if (xSemaphoreTake(lvgl_mux, pdMS_TO_TICKS(10))) {
                 
@@ -35,10 +36,9 @@ static void game_loop_task(void *pvParameters) {
                 for (int i = 0; i < MAX_ENTITIES; i++) {
                     game_entity_t *l_slot = &scene.entities[i];
                     ui_slot_t *u_slot = &scene.ui_registry[i];
-
                     if(l_slot->active){
                         //cleanup old
-                        if(u_slot->instance_id != l_slot->instance_id){
+                        if(u_slot->instance_id != l_slot->instance_id && u_slot->instance_id != 0){
                             lv_obj_del(u_slot->graphics_obj);
                             u_slot->graphics_obj = NULL;
 
@@ -60,7 +60,7 @@ static void game_loop_task(void *pvParameters) {
                         if (u_slot->graphics_obj != NULL) {
                             lv_obj_del(u_slot->graphics_obj);
                             u_slot->graphics_obj = NULL;
-                            
+
                             if(u_slot->asset_ptr) { 
                                 sprite_free(u_slot->asset_ptr);
                                 u_slot->asset_ptr = NULL;

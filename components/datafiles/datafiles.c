@@ -19,6 +19,7 @@ static void parse_src_info(CborValue *map, src_info_t *src);
 static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *anim);
 static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manifest_data_t* manifest);
 static char* prepend_fileroot_if_missing(const char *path);
+static bool hex_to_lv_color(const char *hex, size_t len, lv_color_t *out);
 
 esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
     memset(manifest, 0, sizeof(manifest_data_t));
@@ -96,6 +97,30 @@ esp_err_t scene_load(const char* path, scene_definition_t* scene, manifest_data_
     if (cbor_value_map_find_value(&it, "src_info", &val) == CborNoError) {
         parse_src_info(&val, &scene->src_info);
     }
+
+    if (cbor_value_map_find_value(&it, "theme_col_1", &val) == CborNoError && cbor_value_is_text_string(&val)) {
+        char hex[8];
+        size_t len = sizeof(hex) - 1;
+
+        if (cbor_value_copy_text_string(&val, hex, &len, NULL) == CborNoError) {
+            hex[len] = '\0';
+            if (!hex_to_lv_color(hex, len, &scene->theme_col_1)) {
+                scene->theme_col_1 = lv_color_black();
+            }
+        }
+    }else scene->theme_col_1 = lv_color_black();
+
+    if (cbor_value_map_find_value(&it, "theme_col_2", &val) == CborNoError && cbor_value_is_text_string(&val)) {
+        char hex[8];
+        size_t len = sizeof(hex) - 1;
+
+        if (cbor_value_copy_text_string(&val, hex, &len, NULL) == CborNoError) {
+            hex[len] = '\0';
+            if (!hex_to_lv_color(hex, len, &scene->theme_col_2)) {
+                scene->theme_col_2 = lv_color_black();
+            }
+        }
+    }else scene->theme_col_2 = lv_color_white();
 
     if (cbor_value_map_find_value(&it, "pet_start", &val) == CborNoError) {
         int start;
@@ -301,11 +326,11 @@ static void parse_src_info(CborValue *map, src_info_t *src) {
 static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *anim) {
     CborValue val, arr;
 
-    if (cbor_value_map_find_value(map, "state", &val) == CborNoError) {
+    if (cbor_value_map_find_value(map, "state", &val) == CborNoError && cbor_value_is_integer(&val)) {
         cbor_value_get_int(&val, (int*)&anim->state);
     }
 
-    if (cbor_value_map_find_value(map, "anim_speed", &val) == CborNoError) {
+    if (cbor_value_map_find_value(map, "anim_speed", &val) == CborNoError && cbor_value_is_integer(&val)) {
         int speed;
         cbor_value_get_int(&val, &speed);
         anim->animation_speed = (int8_t)speed;
@@ -330,10 +355,10 @@ static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *
 static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manifest_data_t* manifest) {
     CborValue val;
 
-    if (cbor_value_map_find_value(entity_map, "id", &val) == CborNoError) 
+    if (cbor_value_map_find_value(entity_map, "id", &val) == CborNoError && cbor_value_is_integer(&val)) 
         cbor_value_get_int(&val, (int*)&entity->id);
 
-    if (cbor_value_map_find_value(entity_map, "type", &val) == CborNoError) 
+    if (cbor_value_map_find_value(entity_map, "type", &val) == CborNoError && cbor_value_is_integer(&val)) 
         cbor_value_get_int(&val, (int*)&entity->type);
     else
         entity->type = ENTITY_TYPE_GENERAL;
@@ -341,7 +366,7 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
     if (cbor_value_map_find_value(entity_map, "name", &val) == CborNoError)
         entity->name = cbor_dup_string(&val);
 
-    if (cbor_value_map_find_value(entity_map, "speed", &val) == CborNoError) {
+    if (cbor_value_map_find_value(entity_map, "speed", &val) == CborNoError && cbor_value_is_integer(&val)) {
         int speed;
         cbor_value_get_int(&val, &speed);
         entity->speed = (int8_t)speed;
@@ -349,51 +374,88 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
         entity->speed = 1;
     }
 
-    if (cbor_value_map_find_value(entity_map, "blocking", &val) == CborNoError)
+    if (cbor_value_map_find_value(entity_map, "tile_location", &val) == CborNoError && cbor_value_is_integer(&val)) 
+        cbor_value_get_int(&val, (int*)&entity->tile_location);
+    else
+        entity->tile_location = 0;
+
+    if (cbor_value_map_find_value(entity_map, "blocking", &val) == CborNoError && cbor_value_is_boolean(&val))
         cbor_value_get_boolean(&val, &entity->blocking);
     else
         entity->blocking = false;
 
     if (cbor_value_map_find_value(entity_map, "click", &val) == CborNoError && cbor_value_is_map(&val)) {
         entity->has_click = true;
-        CborValue click_val;
-        if (cbor_value_map_find_value(&val, "action", &click_val) == CborNoError)
+        CborValue click_val, subclick_val;
+        if (cbor_value_map_find_value(&val, "action", &click_val) == CborNoError && cbor_value_is_integer(&click_val))
             cbor_value_get_int(&click_val, (int*)&entity->click.action);
         else
             entity->click.action = ACTION_NONE;
 
-        if (cbor_value_map_find_value(&val, "animation", &click_val) == CborNoError)
+        if (cbor_value_map_find_value(&val, "animation", &click_val) == CborNoError && cbor_value_is_integer(&click_val))
             cbor_value_get_int(&click_val, (int*)&entity->click.animation);
         else
             entity->click.animation = ANIMATION_NONE;
+
+        if (cbor_value_map_find_value(&val, "sound", &click_val) == CborNoError && cbor_value_is_integer(&click_val))
+            cbor_value_get_int(&click_val, (int*)&entity->click.sound);
+        else
+            entity->click.sound = 0;
         
         switch(entity->click.action) {
             case ACTION_SCENE_TRANSITION:
-                if (cbor_value_map_find_value(&val, "transition_type", &click_val) == CborNoError)
-                    cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.transition_type);
-                else
-                    entity->click.data.transition.transition_type = TRANSITION_NONE;
+                if (cbor_value_map_find_value(&val, "transition", &click_val) == CborNoError && cbor_value_is_map(&click_val)) {
+                    if (cbor_value_map_find_value(&click_val, "transition_type", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.transition.transition_type);
+                    else
+                        entity->click.data.transition.transition_type = TRANSITION_NONE;
 
-                if (cbor_value_map_find_value(&val, "scene_destination", &click_val) == CborNoError)
-                    cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.scene_destination);
-                else
-                    entity->click.data.transition.scene_destination = INVALID_ID;
-                    
-                if (cbor_value_map_find_value(&val, "completion_sound", &click_val) == CborNoError)
-                    cbor_value_get_int(&click_val, (int*)&entity->click.data.transition.completion_sound);
-                else
-                    entity->click.data.transition.completion_sound = INVALID_ID;
+                    if (cbor_value_map_find_value(&click_val, "scene_destination", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.transition.scene_destination);
+                    else
+                        entity->click.data.transition.scene_destination = INVALID_ID;
+                        
+                    if (cbor_value_map_find_value(&click_val, "completion_sound", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.transition.completion_sound);
+                    else
+                        entity->click.data.transition.completion_sound = INVALID_ID;
+                }
                 break;
             case ACTION_RUN:
-                if (cbor_value_map_find_value(&val, "duration", &click_val) == CborNoError)
-                    cbor_value_get_int(&click_val, (int*)&entity->click.data.run.duration);
-                else
-                    entity->click.data.run.duration = 5;
+                if (cbor_value_map_find_value(&val, "run", &click_val) == CborNoError && cbor_value_is_map(&click_val)) {
+                    if (cbor_value_map_find_value(&click_val, "duration", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.run.duration);
+                    else
+                        entity->click.data.run.duration = 5;
+                }
+                break;
+            case ACTION_ANIMATE:
+                if (cbor_value_map_find_value(&val, "animate", &click_val) == CborNoError && cbor_value_is_map(&click_val)) {
+                    if (cbor_value_map_find_value(&click_val, "state", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.animate.state);
+                    else
+                        entity->click.data.animate.state = ENTITY_STATE_IDLE;
+
+                    if (cbor_value_map_find_value(&click_val, "duration", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.animate.duration);
+                    else
+                        entity->click.data.animate.duration = 1000;
+                        
+                    if (cbor_value_map_find_value(&click_val, "after_state", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.animate.after_state);
+                    else
+                        entity->click.data.animate.after_state = ENTITY_STATE_IDLE;
+                }
                 break;
             default:
                 break;
         }
     }
+
+    if (cbor_value_map_find_value(&val, "passive_animation", &val) == CborNoError && cbor_value_is_integer(&val))
+            cbor_value_get_int(&val, (int*)&entity->passive_animation);
+        else
+            entity->passive_animation = ANIMATION_NONE;
 
     if (cbor_value_map_find_value(entity_map, "state_frames", &val) == CborNoError && cbor_value_is_array(&val)) {
         size_t count;
@@ -422,7 +484,8 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
             case ENTITY_TYPE_TOY:
                 entity->src_info = manifest->toys_src_info;
                 break;
-            default: break;
+            default:
+            break;
         }
         if (entity->src_info.tile_src != NULL) {
             entity->src_info.tile_src = strdup(entity->src_info.tile_src);
@@ -452,4 +515,31 @@ static char *prepend_fileroot_if_missing(const char *path)
     strcat(out, path);
 
     return out;
+}
+
+static bool hex_to_lv_color(const char *hex, size_t len, lv_color_t *out)
+{
+    if (!hex || !out) return false;
+
+    if (len == 7 && hex[0] == '#') {
+        hex++;
+        len--;
+    }
+
+    if (len != 6) return false;
+
+    char buf[3];
+    buf[2] = '\0';
+
+    buf[0] = hex[0]; buf[1] = hex[1];
+    uint8_t r = (uint8_t) strtoul(buf, NULL, 16);
+
+    buf[0] = hex[2]; buf[1] = hex[3];
+    uint8_t g = (uint8_t) strtoul(buf, NULL, 16);
+
+    buf[0] = hex[4]; buf[1] = hex[5];
+    uint8_t b = (uint8_t) strtoul(buf, NULL, 16);
+
+    *out = lv_color_make(r, g, b);
+    return true;
 }

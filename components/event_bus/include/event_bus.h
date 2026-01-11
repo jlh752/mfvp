@@ -23,7 +23,10 @@ typedef enum {
 
     EVENT_TYPE_MOVE_REQUEST,
     EVENT_TYPE_MOVE_ACCEPTED,
-    EVENT_TYPE_MOVE_REJECTED
+    EVENT_TYPE_MOVE_REJECTED,
+
+    EVENT_TYPE_ENTITY_CLICK,
+    EVENT_TYPE_SCENE_TRANSITION_MIDWAY
 } event_type_t;
 
 typedef struct {
@@ -39,6 +42,7 @@ typedef struct {
 typedef struct {
     uint16_t x;
     uint16_t y;
+    uint16_t instance_id;
 } move_request_event_t;
 
 typedef struct {

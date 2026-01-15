@@ -34,6 +34,21 @@ typedef struct {
     uint32_t end_time_ms;
 } timed_state_t;
 
+typedef enum {
+    TRANSITION_PHASE_NONE,
+    TRANSITION_PHASE_PATHING,
+    TRANSITION_PHASE_EXITING
+} entity_transition_phase_t;
+
+typedef struct {
+    bool active;
+    entity_transition_phase_t phase;
+    entity_event_transition_t def;
+    int16_t exit_dir_x;
+    int16_t exit_dir_y;
+    int32_t init_ms;
+} entity_scene_transition_t;
+
 typedef struct game_entity_t game_entity_t; 
 typedef struct game_entity_t {
     uint16_t instance_id;
@@ -52,6 +67,8 @@ typedef struct game_entity_t {
     
     float velocity_x, velocity_y;
     timed_state_t timed_state;
+
+    entity_scene_transition_t scene_transition;
 
     bool is_held;
     game_entity_t* owner;

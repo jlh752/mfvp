@@ -9,20 +9,24 @@
 #include "scene_types.h"
 #include "scene_entities.h"
 #include "scene_render.h"
+#include "scene_pathfinding.h"
 #include "game_state.h"
 #include "datafiles.h"
 
 #define PLAYER_WAVE_DURATION_MS 3000
+#define PLAYER_TRANSITION_TIMEOUT 2000
 
 static const char *TAG = "scene_entities";
 
-static void update_pet_entity(game_entity_t *pet, uint32_t dt);
-static void update_toy_entity(game_entity_t *toy, uint32_t dt);
-static void update_friend_entity(game_entity_t *friend, uint32_t dt);
+static void update_pet_entity(game_entity_t *pet, uint32_t dt, uint32_t now_ms);
+static void update_toy_entity(game_entity_t *toy, uint32_t dt, uint32_t now_ms);
+static void update_friend_entity(game_entity_t *friend, uint32_t dt, uint32_t now_ms);
 static void tile_to_xy(int16_t index, int16_t* x, int16_t* y);
 static void game_bg_touch_cb(lv_event_t* e);
 static void cancel_entity_path(game_entity_t *ent);
 static animation_state_keyframes_t* find_state_keyframes(game_entity_t* entity, entity_state_t state);
+static void check_scene_transition(game_entity_t *ent);
+static bool is_entity_offscreen(game_entity_t *ent);
 
 void update_entities(uint32_t dt, uint32_t now_ms){
     for (int i = 0; i < MAX_ENTITIES; i++) {
@@ -30,9 +34,9 @@ void update_entities(uint32_t dt, uint32_t now_ms){
         if (!slot->active) continue;
         update_timed_state(slot, now_ms);
         switch(slot->def->type) {
-            case ENTITY_TYPE_PET: update_pet_entity(slot, dt); break;
-            case ENTITY_TYPE_TOY: update_toy_entity(slot, dt); break;
-            case ENTITY_TYPE_FRIEND: update_friend_entity(slot, dt); break;
+            case ENTITY_TYPE_PET: update_pet_entity(slot, dt, now_ms); break;
+            case ENTITY_TYPE_TOY: update_toy_entity(slot, dt, now_ms); break;
+            case ENTITY_TYPE_FRIEND: update_friend_entity(slot, dt, now_ms); break;
             default: break;
         }
     }
@@ -48,7 +52,6 @@ static animation_state_keyframes_t* find_state_keyframes(game_entity_t* entity, 
 }
 
 void change_entity_state(game_entity_t* entity, entity_state_t state){
-    //ESP_LOGI(TAG, "STATE %d %d", entity->state, state);
     if(entity->state != state){
         animation_state_keyframes_t* frames = find_state_keyframes(entity, state);
         if(frames){
@@ -107,12 +110,10 @@ void process_entity_click(const event_t *event)
 {
     int16_t instance_id = event->data.ui.target;
     game_entity_t *ent = find_entity(instance_id);
-
     if (!ent || !ent->def || !ent->def->has_click)
         return;
 
     const entity_click_t *click = &ent->def->click;
-
     switch (click->action) {
         case ACTION_ANIMATE:
             cancel_entity_path(ent);
@@ -121,6 +122,29 @@ void process_entity_click(const event_t *event)
             ent->timed_state.after_state = click->data.animate.after_state;
 
             ent->timed_state.end_time_ms = lv_tick_get() + (click->data.animate.duration);
+            break;
+        case ACTION_SCENE_TRANSITION: 
+            game_entity_t *pet = &scene.entities[PET_ENTITY_IND];
+
+            cancel_entity_path(pet);
+
+            int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
+            int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
+
+            int16_t target_tile_x = ent->x / tile_w;
+            int16_t target_tile_y = ent->y / tile_h;
+            if (!find_path(pet, target_tile_x, target_tile_y)) {
+                ESP_LOGW(TAG, "No path to scene trigger");
+                return;
+            }
+
+            pet->scene_transition.active = true;
+            pet->scene_transition.phase = TRANSITION_PHASE_PATHING;
+            pet->scene_transition.init_ms = 0;
+            pet->scene_transition.def.scene_destination = ent->def->click.data.transition.scene_destination;
+            pet->scene_transition.def.transition_type = ent->def->click.data.transition.transition_type;
+            pet->scene_transition.def.completion_sound = ent->def->click.data.transition.completion_sound;
+
             break;
         default:
             break;
@@ -145,9 +169,10 @@ void update_timed_state(game_entity_t* ent, uint32_t now_ms)
 
 game_entity_t* find_entity(int16_t instance_id){
     for (size_t i = 0; i < MAX_ENTITIES; i++) {
+        if(scene.entities[i].active)
         if (scene.entities[i].active &&
             scene.entities[i].def &&
-            scene.entities[i].def->id == instance_id) {
+            scene.entities[i].instance_id == instance_id) {
             return &scene.entities[i];
             break;
         }
@@ -173,6 +198,9 @@ void scene_entities_populate(){
     }
 
     scene.entities[PET_ENTITY_IND].active = true;
+    scene.entities[PET_ENTITY_IND].path.active = false;
+    scene.entities[PET_ENTITY_IND].velocity_x = 0;
+    scene.entities[PET_ENTITY_IND].velocity_y = 0;
     scene.entities[PET_ENTITY_IND].instance_id = ++scene.next_instance_id;
     scene.entities[PET_ENTITY_IND].state = ENTITY_STATE_IDLE;
     if(scene.entities[PET_ENTITY_IND].def->state_frame_count > 0)
@@ -180,7 +208,7 @@ void scene_entities_populate(){
     
     if(scene.previous_scene != INVALID_ID){
         bool found_transition = false;
-        for(size_t i = 0; i < scene.scene_data.entity_count; i++){continue;
+        for(size_t i = 0; i < scene.scene_data.entity_count; i++){
             manifest_entity_t* ent = &scene.scene_data.entities[i];
             if(ent->has_click && ent->click.action == ACTION_SCENE_TRANSITION
                 && ent->click.data.transition.scene_destination == scene.previous_scene){
@@ -191,6 +219,7 @@ void scene_entities_populate(){
                     scene.entities[PET_ENTITY_IND].y = y;
                 }
         }
+        ESP_LOGI(TAG, "found %d", found_transition ? 1 : 0);
         if(!found_transition){
             int16_t x, y;
             tile_to_xy(scene.scene_data.pet_start_index, &x, &y);
@@ -214,11 +243,40 @@ void scene_entities_populate(){
     }
 }
 
-static void update_pet_entity(game_entity_t *pet, uint32_t dt) {
-    if (!pet->path.active) return;
+static void update_pet_entity(game_entity_t *pet, uint32_t dt, uint32_t now_ms) {
+
+    check_scene_transition(pet);
+
+    if (pet->scene_transition.active){
+        if(pet->scene_transition.init_ms == 0)
+            pet->scene_transition.init_ms = now_ms;
+        uint32_t ms_elapsed_start = now_ms - pet->scene_transition.init_ms;
+        if(pet->scene_transition.phase == TRANSITION_PHASE_EXITING
+            && (is_entity_offscreen(pet) || ms_elapsed_start > PLAYER_TRANSITION_TIMEOUT)) {
+            event_bus_post(&(event_t){
+                .type = EVENT_TYPE_SCENE_TRANSITION,
+                .data.scene_transition.scene_destination = pet->scene_transition.def.scene_destination,
+                .data.scene_transition.transition_type = pet->scene_transition.def.transition_type,
+                .data.scene_transition.completion_sound = pet->scene_transition.def.completion_sound
+            });
+            pet->scene_transition.active = false;
+        }
+    }
+        
+
+    float speed = scene.scene_data.src_info.tile_dimensions[0] * (float)pet->def->speed * (dt / 1000.0f);
+    if (!pet->path.active){
+        if(pet->velocity_x > 0)
+            pet->x += speed*pet->velocity_x;
+        if(pet->velocity_y > 0)
+            pet->y += speed*pet->velocity_y;
+        return;
+    }
+
+    pet->velocity_x = 0;
+    pet->velocity_y = 0;
 
     coord_t target = pet->path.steps[pet->path.current_index];
-    float speed = scene.scene_data.src_info.tile_dimensions[0] * (float)pet->def->speed * (dt / 1000.0f);
 
     if (target.x > pet->x) change_entity_state(pet, ENTITY_STATE_WALK_R);
     else if (target.x < pet->x) change_entity_state(pet, ENTITY_STATE_WALK_L);
@@ -235,12 +293,57 @@ static void update_pet_entity(game_entity_t *pet, uint32_t dt) {
         pet->path.current_index++;
         if (pet->path.current_index >= pet->path.count) {
             pet->path.active = false;
-            change_entity_state(pet, ENTITY_STATE_IDLE);
+            if(pet->scene_transition.phase == TRANSITION_PHASE_PATHING){
+                pet->scene_transition.exit_dir_x = 0;
+                pet->scene_transition.exit_dir_y = 0;
+                switch(pet->state){
+                    case ENTITY_STATE_WALK_D:
+                        pet->scene_transition.exit_dir_y = 1;
+                        break;
+                    case ENTITY_STATE_WALK_U:
+                        pet->scene_transition.exit_dir_y = -1;
+                        break;
+                    case ENTITY_STATE_WALK_R:
+                        pet->scene_transition.exit_dir_x = 1;
+                        break;
+                    case ENTITY_STATE_WALK_L:
+                        pet->scene_transition.exit_dir_x = -1;
+                        break;
+                    default:
+                    break;
+                }
+            }else{
+                change_entity_state(pet, ENTITY_STATE_IDLE);
+            }
         }
     }
 }
 
-static void update_toy_entity(game_entity_t *toy, uint32_t dt) {
+static void check_scene_transition(game_entity_t *ent)
+{
+    if (!ent->scene_transition.active)
+        return;
+    if (ent->scene_transition.phase == TRANSITION_PHASE_PATHING &&
+        !ent->path.active) {
+        ent->scene_transition.phase = TRANSITION_PHASE_EXITING;
+
+        ent->velocity_x = ent->scene_transition.exit_dir_x * ent->def->speed;
+        ent->velocity_y = ent->scene_transition.exit_dir_y * ent->def->speed;
+    }
+}
+
+static bool is_entity_offscreen(game_entity_t *ent)
+{
+    int16_t tw = scene.scene_data.src_info.tile_dimensions[0];
+    int16_t th = scene.scene_data.src_info.tile_dimensions[1];
+    int16_t w = scene.scene_data.dimensions[0]*tw;
+    int16_t h = scene.scene_data.dimensions[1]*th;
+
+    return ent->x < -tw/2 || ent->y < -th/2 ||
+           ent->x > w + tw/2 || ent->y > h + th/2;
+}
+
+static void update_toy_entity(game_entity_t *toy, uint32_t dt, uint32_t now_ms) {
     if (toy->is_held) {
         
     } else if (fabs(toy->velocity_x) > 0) {
@@ -250,7 +353,7 @@ static void update_toy_entity(game_entity_t *toy, uint32_t dt) {
     }
 }
 
-static void update_friend_entity(game_entity_t *friend, uint32_t dt) {
+static void update_friend_entity(game_entity_t *friend, uint32_t dt, uint32_t now_ms) {
     
 }
 

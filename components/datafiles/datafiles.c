@@ -363,7 +363,7 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
     else
         entity->type = ENTITY_TYPE_GENERAL;
     
-    if (cbor_value_map_find_value(entity_map, "name", &val) == CborNoError)
+    if (cbor_value_map_find_value(entity_map, "name", &val) == CborNoError && cbor_value_is_text_string(&val))
         entity->name = cbor_dup_string(&val);
 
     if (cbor_value_map_find_value(entity_map, "speed", &val) == CborNoError && cbor_value_is_integer(&val)) {
@@ -452,7 +452,7 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
         }
     }
 
-    if (cbor_value_map_find_value(&val, "passive_animation", &val) == CborNoError && cbor_value_is_integer(&val))
+    if (cbor_value_map_find_value(entity_map, "passive_animation", &val) == CborNoError && cbor_value_is_integer(&val))
             cbor_value_get_int(&val, (int*)&entity->passive_animation);
         else
             entity->passive_animation = ANIMATION_NONE;

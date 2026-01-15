@@ -36,7 +36,7 @@ esp_err_t init_scene_manager(){
     int8_t current_scene_idx = get_current_scene();
     scene_load(scene.manifest.scenes[current_scene_idx].src, &scene.scene_data, &scene.manifest);
     scene_entities_populate();
-    populate_graphics();
+    populate_environment_graphics();
 
     event_bus_register(scene_events_create_listener());
 
@@ -46,12 +46,13 @@ esp_err_t init_scene_manager(){
 }
 
 esp_err_t load_scene(int8_t scene_index){
-    if(scene.manifest.scene_count >= scene_index){
+    if(scene.manifest.scene_count <= scene_index){
         return ESP_ERR_NOT_FOUND;
     }
 
     scene.scene_state = SCENE_STATE_TRANSITION;
     game_state_set(GAME_STATE_CUTSCENE);//disable interactions
+    ESP_LOGI(TAG, "load_Scene %d", scene_index);
     scene.transition_target_scene = scene_index;
 
     start_transition_animation(true);

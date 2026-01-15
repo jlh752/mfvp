@@ -12,6 +12,8 @@
 
 static TaskHandle_t xGameLoopTaskHandle = NULL;
 
+static const char *TAG = "scene_loop";
+
 static void game_loop_task(void *pvParameters);
 void init_game_loop(){
     xTaskCreatePinnedToCore(game_loop_task, "game_loop", 4096, NULL, 5, &xGameLoopTaskHandle, 1);
@@ -30,42 +32,43 @@ static void game_loop_task(void *pvParameters) {
 
             update_entities(dt, current_msec);
 
-            if (xSemaphoreTake(lvgl_mux, pdMS_TO_TICKS(10))) {
-                
+            if (xSemaphoreTake(lvgl_mux, pdMS_TO_TICKS(16))) {
                 //respond to changes in the game objects by manipulating the graphics objects
                 for (int i = 0; i < MAX_ENTITIES; i++) {
-                    game_entity_t *l_slot = &scene.entities[i];
-                    ui_slot_t *u_slot = &scene.ui_registry[i];
-                    if(l_slot->active){
+                    game_entity_t* ent = &scene.entities[i];
+                    ui_slot_t* ent_ui = &scene.ui_registry[i];
+                    if(ent->active){
                         //cleanup old
-                        if(u_slot->instance_id != l_slot->instance_id && u_slot->instance_id != 0){
-                            lv_obj_del(u_slot->graphics_obj);
-                            u_slot->graphics_obj = NULL;
-
-                            if(u_slot->asset_ptr) { 
-                                sprite_free(u_slot->asset_ptr);
-                                u_slot->asset_ptr = NULL;
+                        if(ent_ui->instance_id != ent->instance_id && ent_ui->instance_id != 0){
+                            if(ent_ui->graphics_obj != NULL){
+                                lv_obj_del(ent_ui->graphics_obj);
+                                ent_ui->graphics_obj = NULL;
                             }
-                            u_slot->instance_id = 0;
+
+                            if(ent_ui->asset_ptr) { 
+                                sprite_free(ent_ui->asset_ptr);
+                                ent_ui->asset_ptr = NULL;
+                            }
+                            ent_ui->instance_id = 0;
                         }
                         
                         //new
-                        if (l_slot->active && u_slot->graphics_obj == NULL) {
-                            create_ui_for_entity(i, l_slot);
+                        if (ent->active && ent_ui->graphics_obj == NULL) {
+                            create_ui_for_entity(i, ent);
                         }else{
-                            entity_update_graphics(l_slot, u_slot->graphics_obj, current_msec);
+                            entity_update_graphics(ent, ent_ui->graphics_obj, current_msec);
                         }
                     } else{
                         //cleanup removed
-                        if (u_slot->graphics_obj != NULL) {
-                            lv_obj_del(u_slot->graphics_obj);
-                            u_slot->graphics_obj = NULL;
+                        if (ent_ui->graphics_obj != NULL) {
+                            lv_obj_del(ent_ui->graphics_obj);
+                            ent_ui->graphics_obj = NULL;
 
-                            if(u_slot->asset_ptr) { 
-                                sprite_free(u_slot->asset_ptr);
-                                u_slot->asset_ptr = NULL;
+                            if(ent_ui->asset_ptr) { 
+                                sprite_free(ent_ui->asset_ptr);
+                                ent_ui->asset_ptr = NULL;
                             }
-                            u_slot->instance_id = 0;
+                            ent_ui->instance_id = 0;
                         }
                     }
                 }
@@ -78,7 +81,7 @@ static void game_loop_task(void *pvParameters) {
                 xSemaphoreGive(lvgl_mux);
             }else {
                 //wait a bit
-                vTaskDelay(pdMS_TO_TICKS(20));
+                vTaskDelay(pdMS_TO_TICKS(16));
             }
         }
 

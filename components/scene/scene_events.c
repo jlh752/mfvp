@@ -1,6 +1,7 @@
 #include "stdint.h"
 #include "stdbool.h"
 #include "esp_log.h"
+#include "scene.h"
 #include "scene_entities.h"
 #include "scene_render.h"
 #include "scene_internal.h"
@@ -75,7 +76,7 @@ static void on_event(void *ctx, const event_t *event)
             int16_t target_tile_x = event->data.move_request.x / tile_w;
             int16_t target_tile_y = event->data.move_request.y / tile_h;
             game_entity_t* target_ent = find_entity(event->data.move_request.instance_id);
-            
+
             if(target_ent){
                 bool path_found = find_path(target_ent, target_tile_x, target_tile_y);
                 if (path_found) {
@@ -92,10 +93,15 @@ static void on_event(void *ctx, const event_t *event)
             }
             break;
         case EVENT_TYPE_ENTITY_CLICK:
+        ESP_LOGI(TAG, "EVENT entity %d %d", event->type, event->data.ui.target);
             process_entity_click(event);
             break;
         case EVENT_TYPE_SCENE_TRANSITION_MIDWAY:
             scene_entities_populate();
+            break;
+        case EVENT_TYPE_SCENE_TRANSITION:
+            ESP_LOGI(TAG, "event %d!", event->data.scene_transition.scene_destination);
+            load_scene(event->data.scene_transition.scene_destination);
             break;
         default:
             break;

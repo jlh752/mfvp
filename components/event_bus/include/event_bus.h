@@ -3,6 +3,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "esp_err.h"
+#include "manifest_file.h"
 
 #define EVENT_MASK(type) (1ULL << ((type) - 1))
 
@@ -17,7 +18,7 @@ typedef enum {
     EVENT_TYPE_PAUSE,
     EVENT_TYPE_UNPAUSE,
     EVENT_TYPE_STARTCUTSCENE,
-    EVENT_TYPE_ENDCUTSCENE,
+    EVENT_TYPE_ENDCUTSCENE,//10
     EVENT_TYPE_OPENMENU,
     EVENT_TYPE_CLOSEMENU,
 
@@ -26,6 +27,7 @@ typedef enum {
     EVENT_TYPE_MOVE_REJECTED,
 
     EVENT_TYPE_ENTITY_CLICK,
+    EVENT_TYPE_SCENE_TRANSITION,
     EVENT_TYPE_SCENE_TRANSITION_MIDWAY
 } event_type_t;
 
@@ -63,6 +65,7 @@ typedef struct {
         button_event_t button;
         ui_event_t ui;
         move_request_event_t move_request;
+        entity_event_transition_t scene_transition;
     } data;
 } event_t;
 

@@ -3,6 +3,10 @@
         {
             "name": "Park",
             "src": "scenes/park.json"
+        },
+        {
+            "name": "Garden",
+            "src": "scenes/garden.json"
         }
     ],
     "entities": [

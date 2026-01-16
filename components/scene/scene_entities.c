@@ -4,6 +4,7 @@
 #include "stdint.h"
 #include "math.h"
 #include "lvgl.h"
+#include "stdlib.h"
 
 #include "scene_internal.h"
 #include "scene_types.h"
@@ -27,6 +28,7 @@ static void cancel_entity_path(game_entity_t *ent);
 static animation_state_keyframes_t* find_state_keyframes(game_entity_t* entity, entity_state_t state);
 static void check_scene_transition(game_entity_t *ent);
 static bool is_entity_offscreen(game_entity_t *ent);
+static void populate_walkable_lookup();
 
 void update_entities(uint32_t dt, uint32_t now_ms){
     for (int i = 0; i < MAX_ENTITIES; i++) {
@@ -63,6 +65,13 @@ void change_entity_state(game_entity_t* entity, entity_state_t state){
     }
 }
 
+int spawn_entity_random(manifest_entity_t* ent_def) {
+    int16_t x, y;
+    int rand_walkable_index = rand() % scene.walkable_count;
+    int walkable_index = scene.walkable_indexes[rand_walkable_index];
+    tile_to_xy(walkable_index, &x, &y);
+    return spawn_entity(ent_def, x, y);
+}
 
 int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y) {
     for (int i = PET_ENTITY_IND+1; i < MAX_ENTITIES; i++) {
@@ -165,8 +174,6 @@ void update_timed_state(game_entity_t* ent, uint32_t now_ms)
     }
 }
 
-//todo initialize entity func to remove duplicate logic
-
 game_entity_t* find_entity(int16_t instance_id){
     for (size_t i = 0; i < MAX_ENTITIES; i++) {
         if(scene.entities[i].active)
@@ -179,8 +186,29 @@ game_entity_t* find_entity(int16_t instance_id){
     }
     return NULL;
 }
+static void populate_walkable_lookup(){
+    if(scene.walkable_indexes){
+        free(scene.walkable_indexes);
+        scene.walkable_indexes = NULL;
+        scene.walkable_count = 0;
+    }
 
+    int16_t walkable_count = 0;
+    for(int i = 0; i < scene.scene_data.walkable_len; i++){
+        if(scene.scene_data.walkable_map[i] == 1)
+            walkable_count++;
+    }
+    scene.walkable_indexes = malloc(sizeof(int16_t) * walkable_count);
+    scene.walkable_count = walkable_count;
+    for(int i = 0, j = 0; i < scene.scene_data.walkable_len; i++){
+        if(scene.scene_data.walkable_map[i] == 1){
+            scene.walkable_indexes[j++] = i;
+        }
+    }
+}
 void scene_entities_populate(){
+    populate_walkable_lookup();
+
     //spawn the pet in the correct spot
     scene.active_pet = INVALID_ID;
     //todo pull and store in gamedata
@@ -268,8 +296,10 @@ static void update_pet_entity(game_entity_t *pet, uint32_t dt, uint32_t now_ms) 
     if (!pet->path.active){
         if(pet->velocity_x > 0)
             pet->x += speed*pet->velocity_x;
-        if(pet->velocity_y > 0)
+        if(pet->velocity_y > 0){
             pet->y += speed*pet->velocity_y;
+            scene.need_rerun_zorder = true;
+        }
         return;
     }
 
@@ -287,7 +317,7 @@ static void update_pet_entity(game_entity_t *pet, uint32_t dt, uint32_t now_ms) 
     else pet->x += (target.x > pet->x) ? speed : -speed;
 
     if (fabs(pet->y - target.y) < speed) pet->y = target.y;
-    else pet->y += (target.y > pet->y) ? speed : -speed;
+    else {pet->y += (target.y > pet->y) ? speed : -speed;scene.need_rerun_zorder = true;}
 
     if (pet->x == target.x && pet->y == target.y) {
         pet->path.current_index++;

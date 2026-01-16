@@ -203,6 +203,12 @@ static void transition_midway_callback(lv_anim_t * a) {
 
     if(scene.scene_tiles) sprite_free(scene.scene_tiles);
 
+    if(scene.walkable_indexes){
+        free(scene.walkable_indexes);
+        scene.walkable_indexes = NULL;
+        scene.walkable_count = 0;
+    }
+
     scene_free(&scene.scene_data);
 
     scene.scene_data = next_scene_data;

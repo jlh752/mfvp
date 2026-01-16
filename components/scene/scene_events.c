@@ -14,15 +14,22 @@
 static const char *TAG = "scene_events";
 
 static void process_nfc(const event_t* event) {
-    uint32_t nfc_id = event->data.ui.value;
-    
+    const char* nfc_name = event->data.nfc.text;
+    ESP_LOGI(TAG, "process_nfc: %s", nfc_name);
+    bool found = false;
     for (size_t i = 0; i < scene.manifest.entity_count; i++) {
-        if (scene.manifest.entities[i].id == nfc_id) {
+        if(scene.manifest.entities[i].type == ENTITY_TYPE_PET)
+            continue;
+        if (strcmp(scene.manifest.entities[i].name, nfc_name) == 0) {
             manifest_entity_t *ent = &scene.manifest.entities[i];
-            spawn_entity(ent, 100, 100);
+            spawn_entity_random(ent);
             ESP_LOGI(TAG, "Spawned NFC Entity: %s", ent->name);
+            found = true;
             break;
         }
+    }
+    if(!found){
+        ESP_LOGW(TAG, "unable to match nfc with entity: %s", nfc_name);
     }
 }
 

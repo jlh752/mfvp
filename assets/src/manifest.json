@@ -67,6 +67,20 @@
             },
             "speed": 2,
             "blocking": true
+        },
+        {
+            "id": 2,
+            "name": "ball",
+            "type": 2,
+            "state_frames": [
+                {
+                    "state": 0,
+                    "anim_speed": 0,
+                    "frames": [0]
+                }
+            ],
+            "speed": 4,
+            "blocking": false
         }
     ],
     "pets_src": {
@@ -77,7 +91,7 @@
     "toys_src": {
         "tile_src": "images/toys.bin",
         "tile_dimensions": [32,32],
-        "tile_count": [8,4]
+        "tile_count": [8,1]
     },
     "friends_src": {
         "tile_src": "images/friends.bin",

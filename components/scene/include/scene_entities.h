@@ -5,6 +5,7 @@
 
 void change_entity_state(game_entity_t *entity, entity_state_t state);
 int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y);
+int spawn_entity_random(manifest_entity_t* ent_def);
 void scene_entities_populate();
 void update_entities(uint32_t dt, uint32_t now_ms);
 void bind_bg_layer_touch();

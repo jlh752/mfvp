@@ -104,7 +104,6 @@ void app_main()
 
     while (1) {
         lvgl_port_task();
-        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 

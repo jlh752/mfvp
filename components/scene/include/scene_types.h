@@ -111,4 +111,7 @@ typedef struct {
     event_t deferred_nfc;
 
     bool need_rerun_zorder;
+
+    int16_t* walkable_indexes;
+    int16_t walkable_count;
 } scene_ctx_t;

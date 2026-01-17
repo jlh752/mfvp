@@ -37,6 +37,9 @@ static uint32_t last_heap = 0;
 static void heap_update_timer_cb(lv_timer_t * timer);
 static void init_heap_label();
 
+//todo click on toy to pickup
+//todo click on pet, if holding toy then throw
+
 void scene_render_init(){
     lv_obj_t* screen = lv_scr_act();
     clear_styles(screen);
@@ -218,6 +221,10 @@ static void transition_midway_callback(lv_anim_t * a) {
         heap_caps_free(scene.bg_canvas_buf);
         scene.bg_canvas_buf = NULL;
     }
+
+    scene.previous_scene = scene.current_scene;
+    scene.current_scene = scene.transition_target_scene;
+
     populate_environment_graphics();
     
     //inform logic side

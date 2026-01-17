@@ -96,7 +96,7 @@ void app_main()
     //create_tiletest();
     //create_demo_ui();
     //create_heartbeat_spinner();
-    lv_example_btn_1();
+    //lv_example_btn_1();
 
     game_state_set(GAME_STATE_RUNNING);
 

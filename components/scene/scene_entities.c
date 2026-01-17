@@ -1,4 +1,5 @@
 #include "esp_heap_caps.h"
+#include "esp_random.h"
 #include "esp_log.h"
 #include "esp_err.h"
 #include "stdint.h"
@@ -67,7 +68,7 @@ void change_entity_state(game_entity_t* entity, entity_state_t state){
 
 int spawn_entity_random(manifest_entity_t* ent_def) {
     int16_t x, y;
-    int rand_walkable_index = rand() % scene.walkable_count;
+    int rand_walkable_index = esp_random() % scene.walkable_count;
     int walkable_index = scene.walkable_indexes[rand_walkable_index];
     tile_to_xy(walkable_index, &x, &y);
     return spawn_entity(ent_def, x, y);
@@ -234,8 +235,8 @@ void scene_entities_populate(){
     if(scene.entities[PET_ENTITY_IND].def->state_frame_count > 0)
         scene.entities[PET_ENTITY_IND].current_animation = &scene.entities[PET_ENTITY_IND].def->state_frames[0];
     
+    bool found_transition = false;
     if(scene.previous_scene != INVALID_ID){
-        bool found_transition = false;
         for(size_t i = 0; i < scene.scene_data.entity_count; i++){
             manifest_entity_t* ent = &scene.scene_data.entities[i];
             if(ent->has_click && ent->click.action == ACTION_SCENE_TRANSITION
@@ -248,12 +249,12 @@ void scene_entities_populate(){
                 }
         }
         ESP_LOGI(TAG, "found %d", found_transition ? 1 : 0);
-        if(!found_transition){
-            int16_t x, y;
-            tile_to_xy(scene.scene_data.pet_start_index, &x, &y);
-            scene.entities[PET_ENTITY_IND].x = x;
-            scene.entities[PET_ENTITY_IND].y = y;
-        }
+    }
+    if(!found_transition){
+        int16_t x, y;
+        tile_to_xy(scene.scene_data.pet_start_index, &x, &y);
+        scene.entities[PET_ENTITY_IND].x = x;
+        scene.entities[PET_ENTITY_IND].y = y;
     }
     //todo pet wander
 

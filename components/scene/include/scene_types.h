@@ -85,6 +85,7 @@ typedef struct {
     scene_definition_t scene_data;
     scene_state_t scene_state;
     int8_t transition_target_scene;
+    int8_t current_scene;
     int8_t previous_scene;
 
     lv_obj_t* bg_layer;

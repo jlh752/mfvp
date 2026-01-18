@@ -22,7 +22,7 @@ static void process_nfc(const event_t* event) {
             continue;
         if (strcmp(scene.manifest.entities[i].name, nfc_name) == 0) {
             manifest_entity_t *ent = &scene.manifest.entities[i];
-            spawn_entity_random(ent);
+            spawn_entity_random(ent, true);
             ESP_LOGI(TAG, "Spawned NFC Entity: %s", ent->name);
             found = true;
             break;

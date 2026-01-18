@@ -58,6 +58,11 @@ typedef struct {
 } ui_event_t;
 
 typedef struct {
+    int16_t instance_id;
+    bool should_broadcast;
+} spawn_event_t;
+
+typedef struct {
     event_type_t type;
     union {
         nfc_read_event_t nfc;
@@ -66,6 +71,7 @@ typedef struct {
         ui_event_t ui;
         move_request_event_t move_request;
         entity_event_transition_t scene_transition;
+        spawn_event_t spawn;
     } data;
 } event_t;
 

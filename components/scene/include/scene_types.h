@@ -55,7 +55,6 @@ typedef struct game_entity_t {
     bool active;
 
     manifest_entity_t *def;
-    //lv_obj_t* graphics_obj;
     float x, y;
 
     path_data_t path;
@@ -72,12 +71,15 @@ typedef struct game_entity_t {
 
     bool is_held;
     game_entity_t* owner;
+
+    bool should_broadcast_spawn;
 } game_entity_t;
 
 typedef struct {
     uint16_t instance_id;
     lv_obj_t* graphics_obj;
     sprite_asset_t* asset_ptr;
+    bool is_animating_pos;
 } ui_slot_t;
 
 typedef struct {

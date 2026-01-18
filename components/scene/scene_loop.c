@@ -56,7 +56,7 @@ static void game_loop_task(void *pvParameters) {
                         if (ent->active && ent_ui->graphics_obj == NULL) {
                             create_ui_for_entity(i, ent);
                         }else{
-                            entity_update_graphics(ent, ent_ui->graphics_obj, current_msec);
+                            entity_update_graphics(ent, ent_ui, current_msec);
                         }
                     } else{
                         //cleanup removed

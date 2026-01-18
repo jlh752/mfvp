@@ -1,4 +1,3 @@
-
 #include "stdbool.h"
 #include "stdint.h"
 #include "lvgl.h"
@@ -36,6 +35,7 @@ static lv_timer_t * heap_timer;
 static uint32_t last_heap = 0;
 static void heap_update_timer_cb(lv_timer_t * timer);
 static void init_heap_label();
+static void play_spawn_fx(ui_slot_t* ent_ui, game_entity_t* ent);
 
 //todo click on toy to pickup
 //todo click on pet, if holding toy then throw
@@ -140,16 +140,19 @@ static void entity_click_cb(lv_event_t *e)
     event_bus_post(&ev);
 }
 
-void entity_update_graphics(game_entity_t* ent, lv_obj_t* graphics_obj, uint32_t current_msec){
-    int16_t offset_y = scene.scene_data.src_info.tile_dimensions[1] - ent->def->src_info.tile_dimensions[1];
-    int16_t offset_x = (scene.scene_data.src_info.tile_dimensions[0] - ent->def->src_info.tile_dimensions[0]) / 2;
-    lv_obj_set_pos(graphics_obj, (int16_t)ent->x + offset_x, (int16_t)ent->y + offset_y);
+void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec){
+    //allow lvgl animations to control positioning sometimes
+    if(ent_ui && !ent_ui->is_animating_pos){
+        int16_t offset_y = scene.scene_data.src_info.tile_dimensions[1] - ent->def->src_info.tile_dimensions[1];
+        int16_t offset_x = (scene.scene_data.src_info.tile_dimensions[0] - ent->def->src_info.tile_dimensions[0]) / 2;
+        lv_obj_set_pos(ent_ui->graphics_obj, (int16_t)ent->x + offset_x, (int16_t)ent->y + offset_y);
+    }
     //using manual animation rather than lv_animimg due to tiling
     bool valid_animation = ent->current_animation && ent->current_animation->animation_speed != 0;
-    if(valid_animation && ent->next_frame_ms < current_msec){
-        void* img_src = (void*)lv_img_get_src(graphics_obj);
+    if(valid_animation && ent->next_frame_ms < current_msec && ent->current_animation->frame_count > 1){
+        void* img_src = (void*)lv_img_get_src(ent_ui->graphics_obj);
         ent->current_frame_idx = (ent->current_frame_idx+1) % ent->current_animation->frame_count;
-        sprite_set_tile_index(graphics_obj, img_src,
+        sprite_set_tile_index(ent_ui->graphics_obj, img_src,
             ent->def->src_info.tile_dimensions[0], ent->def->src_info.tile_dimensions[1],
             ent->current_animation->frames[ent->current_frame_idx]);
         ent->next_frame_ms = current_msec + 1000 / ent->current_animation->animation_speed;
@@ -246,7 +249,7 @@ void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
         lv_obj_del(u_slot->graphics_obj);
         u_slot->graphics_obj = NULL;
     }
-
+    u_slot->is_animating_pos = false;
     u_slot->asset_ptr = sprite_get_asset(ent->def->src_info.tile_src);
     if (!u_slot->asset_ptr) return;
 
@@ -270,14 +273,28 @@ void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
     }else{
         lv_obj_clear_flag(u_slot->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
     }
+
+    if(ent->should_broadcast_spawn){
+        play_spawn_fx(u_slot, ent);
+        ent->should_broadcast_spawn = false;
+    }
     
     ESP_LOGI(TAG, "Spawned UI for entity %s in slot %d", ent->def->name, slot_idx);
 }
 
+ui_slot_t* find_entity_ui(int16_t instance_id){
+    for (size_t i = 0; i < MAX_ENTITIES; i++) {
+        if(scene.ui_registry[i].instance_id == instance_id){
+            return &scene.ui_registry[i];
+        }
+    }
+    return NULL;
+}
+
 static lv_obj_t* create_layer(lv_obj_t* screen){
     lv_obj_t* layer = lv_obj_create(screen);
-    lv_obj_set_size(layer, LV_PCT(100), LV_PCT(100));
     clear_styles(layer);
+    lv_obj_set_size(layer, LV_PCT(100), LV_PCT(100));
     lv_obj_clear_flag(layer, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_clear_flag(layer, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_clear_flag(layer, LV_OBJ_FLAG_GESTURE_BUBBLE);
@@ -366,6 +383,85 @@ void play_move_fx(int16_t x, int16_t y)
     lv_anim_set_exec_cb(&a_fade, (lv_anim_exec_xcb_t)anim_opa_cb);
     lv_anim_set_path_cb(&a_fade, lv_anim_path_ease_in);
     lv_anim_start(&a_fade);
+}
+
+static void spawn_fx_finished_cb(lv_anim_t * a) {
+    ui_slot_t * slot = (ui_slot_t *)a->user_data;
+    
+    if (slot->graphics_obj) {
+        lv_obj_set_parent(slot->graphics_obj, scene.entities_layer);
+    }
+    
+    slot->is_animating_pos = false;
+    scene.need_rerun_zorder = true;
+}
+
+void play_spawn_fx(ui_slot_t* ent_ui, game_entity_t* ent) {
+    if (!ent || !ent_ui->graphics_obj) return;
+
+    ent_ui->is_animating_pos = true;
+    lv_obj_t* obj = ent_ui->graphics_obj;
+
+    lv_obj_set_parent(obj, scene.ui_layer);
+
+    int16_t w = ent->def->src_info.tile_dimensions[0];
+    int16_t h = ent->def->src_info.tile_dimensions[1];
+
+    int16_t start_x = (LV_HOR_RES / 2) - (w / 2);
+    int16_t start_y = (LV_VER_RES / 2) - (h / 2);
+
+    lv_obj_t* card = lv_obj_create(scene.ui_layer);
+    lv_obj_set_size(card, LV_HOR_RES/4, 1.4*LV_HOR_RES/4);
+    lv_obj_center(card);
+    lv_obj_set_style_bg_color(card, lv_color_white(), 0);
+    lv_obj_set_style_radius(card, 8, 0);
+    lv_obj_set_style_border_width(card, 4, 0);
+    lv_obj_set_style_border_color(card, lv_palette_main(LV_PALETTE_BLUE_GREY), 0);
+    lv_obj_set_style_shadow_width(card, 20, 0);
+    lv_obj_set_style_shadow_opa(card, LV_OPA_40, 0);
+    lv_obj_clear_flag(card, LV_OBJ_FLAG_SCROLLABLE);
+
+    lv_obj_t* label = lv_label_create(card);
+    lv_label_set_text(label, ent->def->name);
+    lv_obj_align(label, LV_ALIGN_BOTTOM_MID, 0, -10);
+
+    lv_obj_set_size(obj, w, h);
+    lv_obj_set_pos(obj, start_x, start_y);
+    lv_obj_move_foreground(obj);
+
+    uint32_t hold_time = 800;
+    uint32_t move_time = 600;
+    
+    lv_anim_t a_card;
+    lv_anim_init(&a_card);
+    lv_anim_set_var(&a_card, card);
+    lv_anim_set_delay(&a_card, hold_time);
+    lv_anim_set_time(&a_card, 400);
+    lv_anim_set_values(&a_card, LV_OPA_COVER, 0);
+    lv_anim_set_exec_cb(&a_card, (lv_anim_exec_xcb_t)anim_opa_cb);
+    lv_anim_set_ready_cb(&a_card, lv_obj_del_anim_ready_cb);
+    lv_anim_start(&a_card);
+
+    lv_anim_t a_x, a_y;
+    lv_anim_init(&a_x);
+    lv_anim_set_var(&a_x, obj);
+    lv_anim_set_delay(&a_x, hold_time + 200);
+    lv_anim_set_time(&a_x, move_time);
+    lv_anim_set_values(&a_x, start_x, (int32_t)ent->x);
+    lv_anim_set_exec_cb(&a_x, (lv_anim_exec_xcb_t)lv_obj_set_x);
+    lv_anim_set_path_cb(&a_x, lv_anim_path_ease_in_out);
+    lv_anim_start(&a_x);
+
+    lv_anim_init(&a_y);
+    lv_anim_set_var(&a_y, obj);
+    lv_anim_set_user_data(&a_y, ent_ui);
+    lv_anim_set_delay(&a_y, hold_time + 200);
+    lv_anim_set_time(&a_y, move_time);
+    lv_anim_set_values(&a_y, start_y, (int32_t)ent->y);
+    lv_anim_set_exec_cb(&a_y, (lv_anim_exec_xcb_t)lv_obj_set_y);
+    lv_anim_set_path_cb(&a_y, lv_anim_path_ease_in_out);
+    lv_anim_set_ready_cb(&a_y, spawn_fx_finished_cb);
+    lv_anim_start(&a_y);
 }
 /* static void start_pulse_anim(lv_obj_t* obj)
 {

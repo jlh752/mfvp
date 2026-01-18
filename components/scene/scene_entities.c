@@ -66,30 +66,33 @@ void change_entity_state(game_entity_t* entity, entity_state_t state){
     }
 }
 
-int spawn_entity_random(manifest_entity_t* ent_def) {
+int spawn_entity_random(manifest_entity_t* ent_def, bool should_broadcast) {
     int16_t x, y;
     int rand_walkable_index = esp_random() % scene.walkable_count;
     int walkable_index = scene.walkable_indexes[rand_walkable_index];
     tile_to_xy(walkable_index, &x, &y);
-    return spawn_entity(ent_def, x, y);
+    return spawn_entity(ent_def, x, y, should_broadcast);
 }
 
-int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y) {
+int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_broadcast) {
     for (int i = PET_ENTITY_IND+1; i < MAX_ENTITIES; i++) {
-        if (!scene.entities[i].active) {
+        game_entity_t* ent = &scene.entities[i];
+        if (!ent->active) {
             
-            scene.entities[i].active = true;
-            scene.entities[i].def = ent_def;
-            scene.entities[i].x = (float)x;
-            scene.entities[i].y = (float)y;
-            scene.entities[i].state = ENTITY_STATE_IDLE;
-            scene.entities[i].instance_id = ++scene.next_instance_id;//realistically not gonna overflow
+            ent->active = true;
+            ent->def = ent_def;
+            ent->x = (float)x;
+            ent->y = (float)y;
+            ent->state = ENTITY_STATE_IDLE;
+            ent->instance_id = ++scene.next_instance_id;//realistically not gonna overflow
 
             if(ent_def->state_frame_count > 0)
-                scene.entities[i].current_animation = &ent_def->state_frames[0];
-            scene.entities[i].path.active = false;
+                ent->current_animation = &ent_def->state_frames[0];
+            ent->path.active = false;
 
-            ESP_LOGI(TAG, "Entity %s spawned in slot %d. x: %f y: %f", ent_def->name, i, scene.entities[i].x, scene.entities[i].y);
+            ESP_LOGI(TAG, "Entity %s spawned in slot %d. x: %f y: %f", ent_def->name, i, ent->x, ent->y);
+
+            ent->should_broadcast_spawn = should_broadcast;
             
             return i;
         }
@@ -268,7 +271,7 @@ void scene_entities_populate(){
         if (ent_def->type == ENTITY_TYPE_PET) continue;//can't spawn in pets via this mechanism
         int16_t x, y;
         tile_to_xy(ent_def->tile_location, &x, &y);
-        spawn_entity(ent_def, x, y);
+        spawn_entity(ent_def, x, y, false);
     }
 }
 

@@ -149,13 +149,17 @@ void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t curr
     }
     //using manual animation rather than lv_animimg due to tiling
     bool valid_animation = ent->current_animation && ent->current_animation->animation_speed != 0;
-    if(valid_animation && ent->next_frame_ms < current_msec && ent->current_animation->frame_count > 1){
+    if(valid_animation && ent->next_frame_ms < current_msec){
         void* img_src = (void*)lv_img_get_src(ent_ui->graphics_obj);
         ent->current_frame_idx = (ent->current_frame_idx+1) % ent->current_animation->frame_count;
         sprite_set_tile_index(ent_ui->graphics_obj, img_src,
             ent->def->src_info.tile_dimensions[0], ent->def->src_info.tile_dimensions[1],
             ent->current_animation->frames[ent->current_frame_idx]);
         ent->next_frame_ms = current_msec + 1000 / ent->current_animation->animation_speed;
+
+        //de-active frame animation if only have 1 frame
+        if(ent->current_animation->frame_count == 1)
+            ent->current_animation->animation_speed = 0;
     }
 }
 

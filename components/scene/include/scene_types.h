@@ -49,6 +49,19 @@ typedef struct {
     int32_t init_ms;
 } entity_scene_transition_t;
 
+typedef enum {
+    HOLD_PHASE_NONE,
+    HOLD_PHASE_PATH_TO_TARGET,
+    HOLD_PHASE_ATTACH,
+    HOLD_PHASE_HELD,
+    HOLD_PHASE_DROP
+} hold_phase_t;
+
+typedef struct {
+    hold_phase_t phase;
+    uint16_t target_instance_id;
+} hold_state_t;
+
 typedef struct game_entity_t game_entity_t; 
 typedef struct game_entity_t {
     uint16_t instance_id;
@@ -73,6 +86,8 @@ typedef struct game_entity_t {
     game_entity_t* owner;
 
     bool should_broadcast_spawn;
+    
+    hold_state_t hold;
 } game_entity_t;
 
 typedef struct {

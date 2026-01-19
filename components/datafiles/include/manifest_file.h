@@ -47,7 +47,8 @@ typedef enum {
     ACTION_NONE,
     ACTION_SCENE_TRANSITION,
     ACTION_RUN,
-    ACTION_ANIMATE
+    ACTION_ANIMATE,
+    ACTION_HOLD
 } entity_action_t;
 
 typedef enum {
@@ -72,6 +73,10 @@ typedef struct {
 } entity_event_animate_t;
 
 typedef struct {
+    
+} entity_event_hold_t;
+
+typedef struct {
     entity_action_t action;
     entity_animation_t animation;
     int16_t sound;
@@ -79,6 +84,7 @@ typedef struct {
         entity_event_transition_t transition;
         entity_event_run_t run;
         entity_event_animate_t animate;
+        entity_event_hold_t hold;
     } data;
 } entity_click_t;
 

@@ -140,6 +140,47 @@ static void entity_click_cb(lv_event_t *e)
     event_bus_post(&ev);
 }
 
+void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
+    ui_slot_t* u_slot = &scene.ui_registry[slot_idx];
+
+    if (u_slot->graphics_obj) {
+        lv_obj_del(u_slot->graphics_obj);
+        u_slot->graphics_obj = NULL;
+    }
+
+    u_slot->is_animating_pos = false;
+    u_slot->asset_ptr = sprite_get_asset(ent->def->src_info.tile_src);
+    if (!u_slot->asset_ptr) return;
+
+    u_slot->graphics_obj = sprite_create_tile(
+        scene.entities_layer, 
+        u_slot->asset_ptr,
+        ent->def->src_info.tile_dimensions[0],
+        ent->def->src_info.tile_dimensions[1],
+        0
+    );
+    u_slot->instance_id = ent->instance_id;
+    
+    lv_obj_clear_flag(u_slot->graphics_obj, LV_OBJ_FLAG_SCROLLABLE);
+    if(ent->def->has_click){
+        ESP_LOGI(TAG, "Bind click for entity %s in slot %d", ent->def->name, slot_idx);
+        lv_obj_set_ext_click_area(u_slot->graphics_obj, CLICKABLE_MARGIN);
+        lv_obj_add_event_cb(u_slot->graphics_obj, entity_click_cb, LV_EVENT_CLICKED, &ent->instance_id);
+        lv_obj_add_flag(u_slot->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
+    }else{
+        lv_obj_clear_flag(u_slot->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
+    }
+
+    lv_obj_set_pos(u_slot->graphics_obj, (int16_t)ent->x, (int16_t)ent->y);
+
+    if(ent->should_broadcast_spawn){
+        play_spawn_fx(u_slot, ent);
+        ent->should_broadcast_spawn = false;
+    }
+    
+    ESP_LOGI(TAG, "Spawned UI for entity %s in slot %d", ent->def->name, slot_idx);
+}
+
 void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec){
     //allow lvgl animations to control positioning sometimes
     if(ent_ui && !ent_ui->is_animating_pos){
@@ -160,6 +201,50 @@ void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t curr
         //de-active frame animation if only have 1 frame
         if(ent->current_animation->frame_count == 1)
             ent->current_animation->animation_speed = 0;
+    }
+
+    //hold actions
+    if (ent->is_held && ent->owner) {
+        ui_slot_t *pet_ui = find_entity_ui(ent->owner->instance_id);
+        if (!pet_ui || !pet_ui->graphics_obj) return;
+
+        int16_t px = lv_obj_get_x(pet_ui->graphics_obj);
+        int16_t py = lv_obj_get_y(pet_ui->graphics_obj);
+        int16_t pw = ent->owner->def->src_info.tile_dimensions[0];
+        int16_t ph = ent->owner->def->src_info.tile_dimensions[1];
+
+        int16_t ox = 0, oy = 0;
+        switch (ent->owner->state) {
+            case ENTITY_STATE_WALK_R:
+                ox =  pw / 2;
+                oy =  ph / 4;
+                break;
+
+            case ENTITY_STATE_WALK_L:
+                ox = -pw / 2;
+                oy =  ph / 4;
+                break;
+
+            case ENTITY_STATE_WALK_U:
+                ox = 0;
+                oy = -ph / 4;
+                break;
+
+            case ENTITY_STATE_WALK_D:
+            default:
+                ox = 0;
+                oy =  ph / 2;
+                break;
+        }
+
+        lv_obj_set_pos(ent_ui->graphics_obj, px + ox, py + oy);
+
+        lv_obj_clear_flag(ent_ui->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
+    }
+
+    if (!ent->is_held) {
+        lv_obj_add_flag(ent_ui->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
+        scene.need_rerun_zorder = true;
     }
 }
 
@@ -246,46 +331,6 @@ static void transition_finished_callback(){
     game_state_set(GAME_STATE_RUNNING);//reenable interactions
 }
 
-void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
-    ui_slot_t* u_slot = &scene.ui_registry[slot_idx];
-
-    if (u_slot->graphics_obj) {
-        lv_obj_del(u_slot->graphics_obj);
-        u_slot->graphics_obj = NULL;
-    }
-    u_slot->is_animating_pos = false;
-    u_slot->asset_ptr = sprite_get_asset(ent->def->src_info.tile_src);
-    if (!u_slot->asset_ptr) return;
-
-    u_slot->graphics_obj = sprite_create_tile(
-        scene.entities_layer, 
-        u_slot->asset_ptr,
-        ent->def->src_info.tile_dimensions[0],
-        ent->def->src_info.tile_dimensions[1],
-        0
-    );
-    u_slot->instance_id = ent->instance_id;
-    
-    lv_obj_set_pos(u_slot->graphics_obj, (int16_t)ent->x, (int16_t)ent->y);
-
-    lv_obj_clear_flag(u_slot->graphics_obj, LV_OBJ_FLAG_SCROLLABLE);
-    if(ent->def->has_click){
-        ESP_LOGI(TAG, "Bind click for entity %s in slot %d", ent->def->name, slot_idx);
-        lv_obj_set_ext_click_area(u_slot->graphics_obj, CLICKABLE_MARGIN);
-        lv_obj_add_event_cb(u_slot->graphics_obj, entity_click_cb, LV_EVENT_CLICKED, &ent->instance_id);
-        lv_obj_add_flag(u_slot->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
-    }else{
-        lv_obj_clear_flag(u_slot->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
-    }
-
-    if(ent->should_broadcast_spawn){
-        play_spawn_fx(u_slot, ent);
-        ent->should_broadcast_spawn = false;
-    }
-    
-    ESP_LOGI(TAG, "Spawned UI for entity %s in slot %d", ent->def->name, slot_idx);
-}
-
 ui_slot_t* find_entity_ui(int16_t instance_id){
     for (size_t i = 0; i < MAX_ENTITIES; i++) {
         if(scene.ui_registry[i].instance_id == instance_id){
@@ -336,7 +381,9 @@ void update_z_order() {
     qsort(sort_indices, count, sizeof(int), entity_y_comparator);
 
     for(int i = 0; i < count; i++) {
-        lv_obj_move_to_index(scene.ui_registry[sort_indices[i]].graphics_obj, i);
+        if(!scene.ui_registry[sort_indices[i]].is_animating_pos){
+            lv_obj_move_to_index(scene.ui_registry[sort_indices[i]].graphics_obj, i);
+        }
     }
 }
 

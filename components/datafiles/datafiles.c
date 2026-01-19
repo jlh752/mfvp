@@ -450,6 +450,10 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
             default:
                 break;
         }
+    }else if(entity->type == ENTITY_TYPE_TOY){
+        //add default click event of pickup
+        entity->has_click = true;
+        entity->click.action = ACTION_HOLD;
     }
 
     if (cbor_value_map_find_value(entity_map, "passive_animation", &val) == CborNoError && cbor_value_is_integer(&val))

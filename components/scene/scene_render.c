@@ -557,6 +557,7 @@ void play_spawn_fx(ui_slot_t* ent_ui, game_entity_t* ent) {
 
     lv_obj_t* label = lv_label_create(card);
     lv_label_set_text(label, ent->def->name);
+    lv_obj_set_style_text_font(label, &lv_font_montserrat_20, 0);
     lv_obj_align(label, LV_ALIGN_BOTTOM_MID, 0, -10);
 
     lv_obj_set_size(obj, w, h);

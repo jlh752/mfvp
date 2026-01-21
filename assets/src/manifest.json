@@ -56,15 +56,6 @@
                     "frames": [11,12]
                 }
             ],
-            "click": {
-                "action": 3,
-                "animation": 0,
-                "animate":{
-                    "state": 6,
-                    "duration": 2500,
-                    "after_state": 0
-                }
-            },
             "speed": 2,
             "blocking": true
         },

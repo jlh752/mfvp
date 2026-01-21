@@ -13,3 +13,4 @@ void bind_bg_layer_touch();
 void update_timed_state(game_entity_t *ent, uint32_t now_ms);
 void process_entity_click(const event_t *event);
 game_entity_t* find_entity(int16_t instance_id);
+void drop_held_item(game_entity_t *item, game_entity_t *owner);

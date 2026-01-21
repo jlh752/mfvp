@@ -83,6 +83,7 @@ typedef struct game_entity_t {
     entity_scene_transition_t scene_transition;
 
     bool is_held;
+    bool was_prev_held;
     game_entity_t* owner;
 
     bool should_broadcast_spawn;
@@ -98,6 +99,14 @@ typedef struct {
 } ui_slot_t;
 
 typedef struct {
+    lv_obj_t *obj;
+    int16_t start_x;
+    int16_t start_y;
+    int16_t end_x;
+    int16_t end_y;
+} throw_anim_ctx_t;
+
+typedef struct {
     manifest_data_t manifest;
     scene_definition_t scene_data;
     scene_state_t scene_state;
@@ -108,7 +117,9 @@ typedef struct {
     lv_obj_t* bg_layer;
     lv_obj_t* bg_canvas;
     lv_color_t* bg_canvas_buf;
+    lv_obj_t* entities_back_layer; 
     lv_obj_t* entities_layer;
+    lv_obj_t* entities_front_layer;
     lv_obj_t* game_objects;//these are not tied to the specific scene, but consists of the player and various things they added via nfc
     lv_obj_t* fg_layer;
     lv_obj_t* ui_layer;

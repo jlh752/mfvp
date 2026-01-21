@@ -135,3 +135,54 @@ static void debug_dump_walkable_map() {
         ESP_LOGI(TAG, "[%02d] %s", y, row_str);
     }
 }
+
+bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_radius, int16_t *out_tx, int16_t *out_ty)
+{
+    scene_definition_t *s = &scene.scene_data;
+    int16_t map_w = s->dimensions[0];
+    int16_t map_h = s->dimensions[1];
+
+    int16_t ox = owner->x / s->src_info.tile_dimensions[0];
+    int16_t oy = owner->y / s->src_info.tile_dimensions[1];
+
+    for (int attempt = 0; attempt < 20; attempt++) {
+        int r = min_radius + rand() % (max_radius - min_radius + 1);
+        int dx = (rand() % (2 * r + 1)) - r;
+        int dy = (rand() % (2 * r + 1)) - r;
+
+        if (abs(dx) + abs(dy) < min_radius) continue;
+
+        int tx = ox + dx;
+        int ty = oy + dy;
+
+        if (tx < 0 || ty < 0 || tx >= map_w || ty >= map_h) continue;
+
+        int idx = ty * map_w + tx;
+        if (scene.scene_data.walkable_map[idx] == 1) {
+            *out_tx = tx;
+            *out_ty = ty;
+            return true;
+        }
+    }
+
+    //fallback algo
+    for (int r = min_radius; r <= max_radius; r++) {
+        for (int dy = -r; dy <= r; dy++) {
+            for (int dx = -r; dx <= r; dx++) {
+                if (abs(dx) + abs(dy) != r) continue;
+                int tx = ox + dx;
+                int ty = oy + dy;
+                if (tx < 0 || ty < 0 || tx >= map_w || ty >= map_h) continue;
+
+                int idx = ty * map_w + tx;
+                if (scene.scene_data.walkable_map[idx] == 1) {
+                    *out_tx = tx;
+                    *out_ty = ty;
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}

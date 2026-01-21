@@ -9,6 +9,7 @@
 #include "scene_types.h"
 #include "scene_render.h"
 #include "scene_entities.h"
+#include "scene_pathfinding.h"
 #include "sprite_manager.h"
 #include "game_state.h"
 #include "datafiles.h"
@@ -37,9 +38,6 @@ static void heap_update_timer_cb(lv_timer_t * timer);
 static void init_heap_label();
 static void play_spawn_fx(ui_slot_t* ent_ui, game_entity_t* ent);
 
-//todo click on toy to pickup
-//todo click on pet, if holding toy then throw
-
 void scene_render_init(){
     lv_obj_t* screen = lv_scr_act();
     clear_styles(screen);
@@ -50,7 +48,9 @@ void scene_render_init(){
     scene.bg_canvas = lv_canvas_create(scene.bg_layer);
     lv_obj_add_flag(scene.bg_layer, LV_OBJ_FLAG_CLICKABLE);
 
+    scene.entities_back_layer = create_layer(screen);
     scene.entities_layer = create_layer(screen);
+    scene.entities_front_layer = create_layer(screen);
     scene.game_objects = create_layer(screen);
     scene.fg_layer = create_layer(screen);
     scene.ui_layer = create_layer(screen);
@@ -182,12 +182,15 @@ void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
 }
 
 void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec){
+    if (!ent_ui || !ent_ui->graphics_obj) return;
+
     //allow lvgl animations to control positioning sometimes
-    if(ent_ui && !ent_ui->is_animating_pos){
+    if(!ent_ui->is_animating_pos){
         int16_t offset_y = scene.scene_data.src_info.tile_dimensions[1] - ent->def->src_info.tile_dimensions[1];
         int16_t offset_x = (scene.scene_data.src_info.tile_dimensions[0] - ent->def->src_info.tile_dimensions[0]) / 2;
         lv_obj_set_pos(ent_ui->graphics_obj, (int16_t)ent->x + offset_x, (int16_t)ent->y + offset_y);
     }
+
     //using manual animation rather than lv_animimg due to tiling
     bool valid_animation = ent->current_animation && ent->current_animation->animation_speed != 0;
     if(valid_animation && ent->next_frame_ms < current_msec){
@@ -214,6 +217,7 @@ void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t curr
         int16_t ph = ent->owner->def->src_info.tile_dimensions[1];
 
         int16_t ox = 0, oy = 0;
+        lv_obj_t* target_layer = scene.entities_front_layer;
         switch (ent->owner->state) {
             case ENTITY_STATE_WALK_R:
                 ox =  pw / 2;
@@ -226,25 +230,36 @@ void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t curr
                 break;
 
             case ENTITY_STATE_WALK_U:
-                ox = 0;
                 oy = -ph / 4;
+                target_layer = scene.entities_back_layer;
                 break;
 
             case ENTITY_STATE_WALK_D:
             default:
-                ox = 0;
                 oy =  ph / 2;
                 break;
         }
 
-        lv_obj_set_pos(ent_ui->graphics_obj, px + ox, py + oy);
+        if (lv_obj_get_parent(ent_ui->graphics_obj) != target_layer) {
+            lv_obj_set_parent(ent_ui->graphics_obj, target_layer);
+        }
+        if(!ent->was_prev_held){
+            lv_obj_clear_flag(ent_ui->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
+            ent->was_prev_held = true;
+        }
 
-        lv_obj_clear_flag(ent_ui->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_pos(ent_ui->graphics_obj, px + ox, py + oy);
     }
 
-    if (!ent->is_held) {
-        lv_obj_add_flag(ent_ui->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
-        scene.need_rerun_zorder = true;
+    if (!ent->is_held && ent->was_prev_held){
+        if (lv_obj_get_parent(ent_ui->graphics_obj) != scene.entities_layer){
+            lv_obj_set_parent(ent_ui->graphics_obj, scene.entities_layer);
+        }
+
+        if(ent->def->has_click){
+            lv_obj_add_flag(ent_ui->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
+        }
+        ent->was_prev_held = false;
     }
 }
 
@@ -323,6 +338,74 @@ static void transition_midway_callback(lv_anim_t * a) {
     event_bus_post(&(event_t){ .type = EVENT_TYPE_SCENE_TRANSITION_MIDWAY });
     
     start_transition_animation(false);
+}
+
+static const int32_t ANIM_PROPORTION_MAX = 1000;
+static void throw_anim_exec_cb(void *var, int32_t v)
+{
+    throw_anim_ctx_t *ctx = (throw_anim_ctx_t *)var;
+
+    float t = (float)v / ANIM_PROPORTION_MAX;
+
+    int16_t x = ctx->start_x +
+        (int16_t)((ctx->end_x - ctx->start_x) * t);
+
+    int16_t y = ctx->start_y +
+        (int16_t)((ctx->end_y - ctx->start_y) * t);
+
+    // simple arc
+    float arc = 1.0f - (2.0f * t - 1.0f) * (2.0f * t - 1.0f);
+    y -= (int16_t)(arc * 12);
+
+    lv_obj_set_pos(ctx->obj, x, y);
+}
+static void throw_anim_ready_cb(lv_anim_t *a)
+{
+    throw_anim_ctx_t *ctx = a->var;
+    ui_slot_t * ui = (ui_slot_t *)a->user_data;
+    game_entity_t *ent = find_entity(ui->instance_id);
+
+    if (ent) {
+        ent->x = ctx->end_x;
+        ent->y = ctx->end_y;
+    }
+
+    ui->is_animating_pos = false;
+
+    lv_mem_free(ctx);
+}
+void start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *owner)
+{
+    scene_definition_t *s = &scene.scene_data;
+
+    int16_t tx, ty;
+    if (!find_nearby_walkable_tile(owner, 2, 3, &tx, &ty))
+        return;
+
+    int16_t end_x = tx * s->src_info.tile_dimensions[0];
+    int16_t end_y = ty * s->src_info.tile_dimensions[1];
+
+    throw_anim_ctx_t *ctx = lv_mem_alloc(sizeof(*ctx));
+    if (!ctx) return;
+
+    ctx->obj = ui->graphics_obj;
+    ctx->start_x = lv_obj_get_x(ui->graphics_obj);
+    ctx->start_y = lv_obj_get_y(ui->graphics_obj);
+    ctx->end_x = end_x;
+    ctx->end_y = end_y;
+
+    ui->is_animating_pos = true;
+
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, ctx);
+    lv_anim_set_exec_cb(&a, throw_anim_exec_cb);
+    lv_anim_set_ready_cb(&a, throw_anim_ready_cb);
+    lv_anim_set_user_data(&a, ui);
+    lv_anim_set_values(&a, 0, ANIM_PROPORTION_MAX);
+    lv_anim_set_time(&a, 500);
+    lv_anim_set_path_cb(&a, lv_anim_path_linear);
+    lv_anim_start(&a);
 }
 
 static void transition_finished_callback(){

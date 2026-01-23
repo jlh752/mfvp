@@ -38,6 +38,12 @@ static void heap_update_timer_cb(lv_timer_t * timer);
 static void init_heap_label();
 static void play_spawn_fx(ui_slot_t* ent_ui, game_entity_t* ent);
 
+static void update_z_order(void);
+static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec);
+static void create_ui_for_entity(int slot_idx, game_entity_t* ent);
+
+static void start_animation(ui_slot_t* u_slot, entity_animation_t animation, int16_t duration);
+
 void scene_render_init(){
     lv_obj_t* screen = lv_scr_act();
     clear_styles(screen);
@@ -60,6 +66,58 @@ void scene_render_init(){
     lv_obj_set_style_bg_opa(scene.transition_layer, 0, 0);
 
     init_heap_label();
+}
+
+bool should_run_graphics_update(){
+    return scene.scene_state != SCENE_STATE_TRANSITION 
+          && (game_state_get() == GAME_STATE_RUNNING || game_state_get() == GAME_STATE_CUTSCENE);
+}
+
+//respond to changes in the game objects by manipulating the graphics objects
+void scene_render_update(int32_t current_msec){
+    for (int i = 0; i < MAX_ENTITIES; i++) {
+        game_entity_t* ent = &scene.entities[i];
+        ui_slot_t* ent_ui = &scene.ui_registry[i];
+        if(ent->active){
+            //cleanup old
+            if(ent_ui->instance_id != ent->instance_id && ent_ui->instance_id != 0){
+                if(ent_ui->graphics_obj != NULL){
+                    lv_obj_del(ent_ui->graphics_obj);
+                    ent_ui->graphics_obj = NULL;
+                }
+
+                if(ent_ui->asset_ptr) { 
+                    sprite_free(ent_ui->asset_ptr);
+                    ent_ui->asset_ptr = NULL;
+                }
+                ent_ui->instance_id = 0;
+            }
+            
+            //new
+            if (ent->active && ent_ui->graphics_obj == NULL) {
+                create_ui_for_entity(i, ent);
+            }else{
+                entity_update_graphics(ent, ent_ui, current_msec);
+            }
+        } else{
+            //cleanup removed
+            if (ent_ui->graphics_obj != NULL) {
+                lv_obj_del(ent_ui->graphics_obj);
+                ent_ui->graphics_obj = NULL;
+
+                if(ent_ui->asset_ptr) { 
+                    sprite_free(ent_ui->asset_ptr);
+                    ent_ui->asset_ptr = NULL;
+                }
+                ent_ui->instance_id = 0;
+            }
+        }
+    }
+
+    if(scene.need_rerun_zorder) {
+        update_z_order(); 
+        scene.need_rerun_zorder = false;
+    }
 }
 
 static void clear_styles(lv_obj_t* obj){
@@ -140,7 +198,7 @@ static void entity_click_cb(lv_event_t *e)
     event_bus_post(&ev);
 }
 
-void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
+static void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
     ui_slot_t* u_slot = &scene.ui_registry[slot_idx];
 
     if (u_slot->graphics_obj) {
@@ -173,6 +231,8 @@ void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
 
     lv_obj_set_pos(u_slot->graphics_obj, (int16_t)ent->x, (int16_t)ent->y);
 
+    start_animation(u_slot, ent->def->passive_animation, 0);
+
     if(ent->should_broadcast_spawn){
         play_spawn_fx(u_slot, ent);
         ent->should_broadcast_spawn = false;
@@ -181,7 +241,93 @@ void create_ui_for_entity(int slot_idx, game_entity_t* ent) {
     ESP_LOGI(TAG, "Spawned UI for entity %s in slot %d", ent->def->name, slot_idx);
 }
 
-void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec){
+static void anim_shake_cb(void *var, int32_t v)
+{
+    /* v is delta X from the original position */
+    lv_obj_t *obj = var;
+    lv_coord_t x = lv_obj_get_x(obj);
+    lv_coord_t y = lv_obj_get_y(obj);
+    lv_obj_set_pos(obj, x + v, y);
+}
+
+static void anim_recolor_flash_cb(void *var, int32_t v)
+{
+    /* v = opacity (0..255) */
+    lv_obj_set_style_img_recolor_opa(var, v, LV_PART_MAIN);
+}
+
+static void start_damage_flash(ui_slot_t *u_slot, int16_t duration)
+{
+    if (!u_slot || !u_slot->graphics_obj)
+        return;
+
+    /* Default duration if not specified */
+    if (duration <= 0)
+        duration = 120;
+
+    /* Force red tint */
+    lv_obj_set_style_img_recolor(
+        u_slot->graphics_obj,
+        lv_color_hex(0xFF0000),
+        LV_PART_MAIN
+    );
+
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, u_slot->graphics_obj);
+    lv_anim_set_exec_cb(&a, anim_recolor_flash_cb);
+
+    /* Flash in then out */
+    lv_anim_set_values(&a, 0, 180);
+    lv_anim_set_time(&a, duration);
+    lv_anim_set_playback_time(&a, duration);
+
+    lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
+    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+
+    lv_anim_start(&a);
+}
+static void start_animation(ui_slot_t* u_slot, entity_animation_t animation, int16_t duration){//0 = infinite
+    if (!u_slot || !u_slot->graphics_obj)
+        return;
+ESP_LOGI(TAG, "start_animation %d", animation);
+    /* Kill any existing animations on this object */
+    lv_anim_del(u_slot->graphics_obj, NULL);
+
+    lv_anim_t a;
+    lv_anim_init(&a);
+    lv_anim_set_var(&a, u_slot->graphics_obj);
+
+    uint32_t repeat_count = (duration == 0)
+        ? LV_ANIM_REPEAT_INFINITE
+        : 1;
+
+    lv_anim_set_repeat_count(&a, repeat_count);
+
+    /* Default timing if caller passes 0 */
+    if (duration <= 0)
+        duration = 600;
+
+    switch(animation) {
+
+        case ANIMATION_PULSE:
+            start_damage_flash(u_slot, 0);
+            //anim_scale_cb
+            break;
+
+        case ANIMATION_SHAKE:
+            
+            break;
+
+        default:
+            /* No animation */
+            lv_anim_del(u_slot->graphics_obj, NULL);
+            lv_obj_set_style_img_recolor_opa(u_slot->graphics_obj, 0, LV_PART_MAIN);
+            break;
+    }
+}
+
+static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec){
     if (!ent_ui || !ent_ui->graphics_obj) return;
 
     //allow lvgl animations to control positioning sometimes
@@ -452,7 +598,7 @@ static int entity_y_comparator(const void *a, const void *b) {
     return (feet_a < feet_b) ? -1 : (feet_a > feet_b);
 }
 
-void update_z_order() {
+static void update_z_order() {
     int sort_indices[MAX_ENTITIES];
     int count = 0;
     for(int i = 0; i < MAX_ENTITIES; i++) {
@@ -598,19 +744,6 @@ void play_spawn_fx(ui_slot_t* ent_ui, game_entity_t* ent) {
     lv_anim_set_ready_cb(&a_y, spawn_fx_finished_cb);
     lv_anim_start(&a_y);
 }
-/* static void start_pulse_anim(lv_obj_t* obj)
-{
-    lv_anim_t a;
-    lv_anim_init(&a);
-    lv_anim_set_var(&a, obj);
-    lv_anim_set_exec_cb(&a, (lv_anim_exec_xcb_t)lv_obj_set_style_opa);
-    lv_anim_set_values(&a, LV_OPA_100, LV_OPA_COVER);
-    lv_anim_set_time(&a, 700);
-    lv_anim_set_playback_time(&a, 700);
-    lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
-    lv_anim_start(&a);
-}
- */
 
 static void init_heap_label(){
     heap_label = lv_label_create(scene.ui_layer);

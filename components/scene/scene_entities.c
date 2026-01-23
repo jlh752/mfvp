@@ -35,6 +35,10 @@ static void process_hold_click(game_entity_t *ent);
 static void process_animate_click(game_entity_t *ent);
 static void process_transition_click(game_entity_t *ent);
 static void process_pet_click(game_entity_t *pet);
+static void update_timed_state(game_entity_t* ent, uint32_t now_ms);
+static void drop_held_item(game_entity_t *item, game_entity_t *owner);
+
+static void change_entity_state(game_entity_t* entity, entity_state_t state);
 
 void update_entities(uint32_t dt, uint32_t now_ms){
     for (int i = 0; i < MAX_ENTITIES; i++) {
@@ -59,7 +63,7 @@ static animation_state_keyframes_t* find_state_keyframes(game_entity_t* entity, 
     return NULL;
 }
 
-void change_entity_state(game_entity_t* entity, entity_state_t state){
+static void change_entity_state(game_entity_t* entity, entity_state_t state){
     if(entity->state != state){
         animation_state_keyframes_t* frames = find_state_keyframes(entity, state);
         if(frames){
@@ -227,7 +231,7 @@ static void process_hold_click(game_entity_t *ent){
     }
 }
 
-void update_timed_state(game_entity_t* ent, uint32_t now_ms)
+static void update_timed_state(game_entity_t* ent, uint32_t now_ms)
 {
     if (!ent->active || !ent->timed_state.active)
         return;
@@ -500,7 +504,7 @@ static void cancel_entity_path(game_entity_t *ent)
     ent->velocity_y = 0;
 }
 
-void drop_held_item(game_entity_t *item, game_entity_t *owner){
+static void drop_held_item(game_entity_t *item, game_entity_t *owner){
     if (!item || !owner)
         return;
 

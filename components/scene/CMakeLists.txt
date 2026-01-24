@@ -6,6 +6,16 @@ idf_component_register(
         "scene_loop.c"
         "scene_pathfinding.c"
         "scene_render.c"
+        "behavior/character_logic.c"
+        "behavior/interactions.c"
+        "behavior/toy_logic.c"
+        "core/entity_registry.c"
+        "core/scene_manager.c"
+        "render/entity_view.c"
+        "render/render_util.c"
+        "render/heap_monitor.c"
+        "render/layers.c"
+        "utils/scene_coords.c"
     INCLUDE_DIRS
         "include"
     REQUIRES

@@ -10,7 +10,6 @@
 
 #define MAX_PATH_LENGTH 64
 #define MAX_ENTITIES 64
-#define PET_ENTITY_IND 0
 
 typedef enum {
     SCENE_STATE_REGULAR,
@@ -52,7 +51,6 @@ typedef struct {
 typedef enum {
     HOLD_PHASE_NONE,
     HOLD_PHASE_PATH_TO_TARGET,
-    HOLD_PHASE_ATTACH,
     HOLD_PHASE_HELD,
     HOLD_PHASE_DROP
 } hold_phase_t;

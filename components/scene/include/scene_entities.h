@@ -11,3 +11,13 @@ void update_entities(uint32_t dt, uint32_t now_ms);
 void bind_bg_layer_touch();
 void process_entity_click(const event_t *event);
 game_entity_t* find_entity(int16_t instance_id);
+game_entity_t* find_pet();
+
+bool is_entity_offscreen(game_entity_t *ent);
+void tile_to_xy(int16_t index, int16_t* x, int16_t* y);
+
+animation_state_keyframes_t* find_state_keyframes(game_entity_t* entity, entity_state_t state);
+void change_entity_state(game_entity_t* entity, entity_state_t state);
+
+void update_character_entity(game_entity_t *pet, uint32_t dt, uint32_t now_ms);
+void update_toy_entity(game_entity_t *toy, uint32_t dt, uint32_t now_ms);

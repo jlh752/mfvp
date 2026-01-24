@@ -28,6 +28,7 @@ bool try_path(game_entity_t* ent, uint16_t x, uint16_t y){
     int16_t target_tile_x = x / tile_w;
     int16_t target_tile_y = y / tile_h;
 
+    ESP_LOGI(TAG, "try_path %s", ent->def->name);
     if(ent){
         bool path_found = find_path(ent, target_tile_x, target_tile_y);
         if (path_found) {
@@ -211,4 +212,12 @@ bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_rad
     }
 
     return false;
+}
+
+void cancel_entity_path(game_entity_t *ent){
+    ent->path.active = false;
+    ent->path.count = 0;
+    ent->path.current_index = 0;
+    ent->velocity_x = 0;
+    ent->velocity_y = 0;
 }

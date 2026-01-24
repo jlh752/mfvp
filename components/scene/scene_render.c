@@ -16,26 +16,17 @@
 #include "lvgl_port.h"
 
 #define TRANSITION_TIME_MS 500
-#define DISPLAY_HOR_RES 480
-#define DISPLAY_VER_RES 320
 
 #define CLICKABLE_MARGIN 4//extra click area for clickable entities
 
 static const char *TAG = "scene_render";
 
-static void clear_styles(lv_obj_t* obj);
-static lv_obj_t* create_layer(lv_obj_t* screen);
 static int entity_y_comparator(const void *a, const void *b);
 static void transition_midway_callback(lv_anim_t * a);
 static void transition_finished_callback();
 static void anim_opa_cb(void * var, int32_t v);
 static void entity_click_cb(lv_event_t *e);
 
-static lv_obj_t * heap_label;
-static lv_timer_t * heap_timer;
-static uint32_t last_heap = 0;
-static void heap_update_timer_cb(lv_timer_t * timer);
-static void init_heap_label();
 static void play_spawn_fx(ui_slot_t* ent_ui, game_entity_t* ent);
 
 static void update_z_order(void);
@@ -45,26 +36,7 @@ static void create_ui_for_entity(int slot_idx, game_entity_t* ent);
 static void start_animation(ui_slot_t* u_slot, entity_animation_t animation, int16_t duration);
 
 void scene_render_init(){
-    lv_obj_t* screen = lv_scr_act();
-    clear_styles(screen);
-    lv_obj_set_size(screen, DISPLAY_HOR_RES, DISPLAY_VER_RES);
-    lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
-
-    scene.bg_layer = create_layer(screen);
-    scene.bg_canvas = lv_canvas_create(scene.bg_layer);
-    lv_obj_add_flag(scene.bg_layer, LV_OBJ_FLAG_CLICKABLE);
-
-    scene.entities_back_layer = create_layer(screen);
-    scene.entities_layer = create_layer(screen);
-    scene.entities_front_layer = create_layer(screen);
-    scene.game_objects = create_layer(screen);
-    scene.fg_layer = create_layer(screen);
-    scene.ui_layer = create_layer(screen);
-    
-    scene.transition_layer = create_layer(screen);
-    lv_obj_set_style_bg_color(scene.transition_layer, lv_color_white(), 0);
-    lv_obj_set_style_bg_opa(scene.transition_layer, 0, 0);
-
+    create_layers();
     init_heap_label();
 }
 
@@ -96,6 +68,7 @@ void scene_render_update(int32_t current_msec){
             //new
             if (ent->active && ent_ui->graphics_obj == NULL) {
                 create_ui_for_entity(i, ent);
+                ESP_LOGI("RENDER", "CREATE ENT %s", ent->def->name);
             }else{
                 entity_update_graphics(ent, ent_ui, current_msec);
             }
@@ -118,17 +91,6 @@ void scene_render_update(int32_t current_msec){
         update_z_order(); 
         scene.need_rerun_zorder = false;
     }
-}
-
-static void clear_styles(lv_obj_t* obj){
-    //lv_obj_remove_style_all(obj);
-    lv_obj_set_style_bg_opa(obj,0,0);
-    lv_obj_set_style_pad_left(obj,0,0);
-    lv_obj_set_style_pad_right(obj,0,0);
-    lv_obj_set_style_pad_top(obj,0,0);
-    lv_obj_set_style_pad_bottom(obj,0,0);
-    lv_obj_set_style_border_width(obj,0,0);
-    lv_obj_set_style_outline_width(obj,0,0);
 }
 
 void populate_environment_graphics(){
@@ -569,16 +531,6 @@ ui_slot_t* find_entity_ui(int16_t instance_id){
     return NULL;
 }
 
-static lv_obj_t* create_layer(lv_obj_t* screen){
-    lv_obj_t* layer = lv_obj_create(screen);
-    clear_styles(layer);
-    lv_obj_set_size(layer, LV_PCT(100), LV_PCT(100));
-    lv_obj_clear_flag(layer, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_clear_flag(layer, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_clear_flag(layer, LV_OBJ_FLAG_GESTURE_BUBBLE);
-    return layer;
-}
-
 static int entity_y_comparator(const void *a, const void *b) {
     game_entity_t ent_a = scene.entities[*(int*)a], ent_b = scene.entities[*(int*)b];
     float feet_a = ent_a.y + ent_a.def->src_info.tile_dimensions[1];
@@ -743,31 +695,4 @@ void play_spawn_fx(ui_slot_t* ent_ui, game_entity_t* ent) {
     lv_anim_set_path_cb(&a_y, lv_anim_path_ease_in_out);
     lv_anim_set_ready_cb(&a_y, spawn_fx_finished_cb);
     lv_anim_start(&a_y);
-}
-
-static void init_heap_label(){
-    heap_label = lv_label_create(scene.ui_layer);
-    lv_obj_set_align(heap_label, LV_ALIGN_TOP_MID);
-    lv_obj_set_pos(heap_label, 0, 0); 
-    
-    lv_obj_set_style_text_color(heap_label, lv_color_hex(0x00FF00), 0);
-    lv_obj_set_style_bg_color(heap_label, lv_color_black(), 0);
-    lv_obj_set_style_bg_opa(heap_label, LV_OPA_50, 0);
-    lv_obj_set_style_pad_all(heap_label, 2, 0);
-
-    heap_timer = lv_timer_create(heap_update_timer_cb, 500, NULL);
-}
-static void heap_update_timer_cb(lv_timer_t * timer) {
-    uint32_t current_heap = esp_get_free_heap_size();
-    uint32_t free_internal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
-    
-    if (current_heap < last_heap) {
-        lv_obj_set_style_text_color(heap_label, lv_palette_main(LV_PALETTE_RED), 0);
-    } else {
-        lv_obj_set_style_text_color(heap_label, lv_palette_main(LV_PALETTE_GREEN), 0);
-    }
-    
-    last_heap = current_heap;
-    lv_label_set_text_fmt(heap_label, "Heap: %lu KB | I: %lu KB",
-        current_heap / 1024, free_internal / 1024);
 }

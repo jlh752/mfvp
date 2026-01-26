@@ -34,7 +34,8 @@ typedef enum {
     ENTITY_TYPE_GENERAL,
     ENTITY_TYPE_PET,
     ENTITY_TYPE_TOY,
-    ENTITY_TYPE_FRIEND
+    ENTITY_TYPE_FRIEND,
+    ENTITY_TYPE_FOOD
 } entity_type_t;
 
 typedef enum {

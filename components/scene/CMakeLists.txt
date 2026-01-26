@@ -1,11 +1,9 @@
 idf_component_register(
     SRCS
         "scene.c"
-        "scene_entities.c"
         "scene_events.c"
         "scene_loop.c"
         "scene_pathfinding.c"
-        "scene_render.c"
         "behavior/character_logic.c"
         "behavior/interactions.c"
         "behavior/toy_logic.c"
@@ -15,6 +13,13 @@ idf_component_register(
         "render/render_util.c"
         "render/heap_monitor.c"
         "render/layers.c"
+        "render/tiles.c"
+        "render/animations/entity_broadcast.c"
+        "render/animations/entity_animation.c"
+        "render/animations/throw.c"
+        "render/animations/ping_fx.c"
+        "render/animations/scene_transition.c"
+        "render/animations/callbacks.c"
         "utils/scene_coords.c"
     INCLUDE_DIRS
         "include"

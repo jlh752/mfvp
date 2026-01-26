@@ -3,19 +3,19 @@
 #include <stdbool.h>
 #include "lvgl.h"
 
-
-void scene_render_init();
 void create_layers();
 void clear_styles(lv_obj_t* obj);
 
 void start_transition_animation(bool fade_out);
 bool should_run_graphics_update();
 void scene_render_update(int32_t current_msec);
-void populate_environment_graphics();
+void populate_tiles();
 
 ui_slot_t* find_entity_ui(int16_t instance_id);
 
+void start_animation(ui_slot_t* u_slot, entity_animation_t animation, int16_t duration);
 void play_move_fx(int16_t x, int16_t y);
+void play_entity_broadcast_fx(ui_slot_t* ent_ui, game_entity_t* ent);
 void start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *owner);
 
 void init_heap_label();

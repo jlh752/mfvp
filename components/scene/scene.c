@@ -30,7 +30,8 @@ esp_err_t init_scene_manager(){
     }
     ESP_LOGI(TAG, "Loaded manifest %d scenes and %d entities", scene.manifest.scene_count, scene.manifest.entity_count);
 
-    scene_render_init();
+    create_layers();
+    init_heap_label();
     bind_bg_layer_touch();
 
     int8_t current_scene_idx = get_current_scene();
@@ -38,7 +39,7 @@ esp_err_t init_scene_manager(){
     scene.current_scene = current_scene_idx;
     scene.previous_scene = INVALID_ID;
     scene_entities_populate();
-    populate_environment_graphics();
+    populate_tiles();
     event_bus_register(scene_events_create_listener());
 
     init_game_loop();
@@ -59,4 +60,59 @@ esp_err_t load_scene(int8_t scene_index){
     start_transition_animation(true);
 
     return ESP_OK;
+}
+
+void transition_scene(){
+    for(int i = 1; i < MAX_ENTITIES; i++) {
+        scene.entities[i].active = false;
+    }
+
+    scene_definition_t next_scene_data;
+    memset(&next_scene_data, 0, sizeof(scene_definition_t));
+    if (scene_load(scene.manifest.scenes[scene.transition_target_scene].src, &next_scene_data, &scene.manifest) != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to load next scene!");
+        return;
+    }
+
+    sprite_asset_t* next_tileset = sprite_get_asset(next_scene_data.src_info.tile_src);
+
+    for(int i = 0; i < MAX_ENTITIES; i++) {
+        if(scene.ui_registry[i].graphics_obj) {
+            scene.ui_registry[i].graphics_obj = NULL;
+            if(scene.ui_registry[i].asset_ptr) {
+                sprite_free(scene.ui_registry[i].asset_ptr);
+                scene.ui_registry[i].asset_ptr = NULL;
+            }
+            scene.ui_registry[i].instance_id = 0;
+        }
+    }
+
+    lv_obj_clean(scene.fg_layer);
+    lv_obj_clean(scene.entities_layer);
+
+    if(scene.scene_tiles) sprite_free(scene.scene_tiles);
+
+    if(scene.walkable_indexes){
+        free(scene.walkable_indexes);
+        scene.walkable_indexes = NULL;
+        scene.walkable_count = 0;
+    }
+
+    scene_free(&scene.scene_data);
+
+    scene.scene_data = next_scene_data;
+    scene.scene_tiles = next_tileset;
+
+    if (scene.bg_canvas_buf) {
+        heap_caps_free(scene.bg_canvas_buf);
+        scene.bg_canvas_buf = NULL;
+    }
+
+    scene.previous_scene = scene.current_scene;
+    scene.current_scene = scene.transition_target_scene;
+
+    populate_tiles();
+    
+    //inform logic side
+    event_bus_post(&(event_t){ .type = EVENT_TYPE_SCENE_TRANSITION_MIDWAY });
 }

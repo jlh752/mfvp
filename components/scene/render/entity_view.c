@@ -178,7 +178,7 @@ static void create_ui_for_entity(int slot_idx, game_entity_t* ent){
         u_slot->asset_ptr,
         ent->def->src_info.tile_dimensions[0],
         ent->def->src_info.tile_dimensions[1],
-        0
+        ent->current_animation->frames[ent->current_frame_idx]
     );
     u_slot->instance_id = ent->instance_id;
     

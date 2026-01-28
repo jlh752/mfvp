@@ -16,12 +16,23 @@
 #define NDEF_PAGE_SIZE 4
 #define NDEF_EOF 0xFE
 
+#define NFC_FOUND_DEBOUNCE_MS 300
+#define NFC_REMOVED_DEBOUNCE_MS 300
+#define NFC_READ_DEBOUNCE_MS 500
+
 static const char *TAG = "nfc";
 
 static pn532_io_t pn532_io;
 
 static bool tag_present = false;
 static bool tag_read = false;
+
+static int64_t last_detected_ms = 0;
+static int64_t last_lost_ms = 0;
+static int64_t last_read_ms = 0;
+
+static bool found_posted = false;
+static bool removed_posted = true;
 
 static bool parse_ndef_text(const uint8_t *data, size_t len, char *out, size_t out_len);
 static void nfc_task(void *arg);
@@ -31,12 +42,12 @@ esp_err_t nfc_init(const nfc_config_t *cfg)
     ESP_LOGI(TAG, "Initializing PN532 (I2C)");
 
     esp_err_t err = pn532_new_driver_i2c(
-            cfg->sda_gpio,
-            cfg->scl_gpio,
-            cfg->rst_gpio,
-            cfg->irq_gpio,
-            cfg->i2c_port,
-            &pn532_io);
+        cfg->sda_gpio,
+        cfg->scl_gpio,
+        cfg->rst_gpio,
+        cfg->irq_gpio,
+        cfg->i2c_port,
+        &pn532_io);
 
     if(err != ESP_OK){
         ESP_LOGE(TAG, "PN532 driver init failed");
@@ -93,6 +104,7 @@ static bool parse_ndef_text(const uint8_t *data, size_t len, char *out, size_t o
 static void nfc_task(void *arg)
 {
     while (1) {
+        uint32_t now_ms = pdTICKS_TO_MS(xTaskGetTickCount());
         uint8_t uid[7];
         uint8_t uid_len;
 
@@ -104,21 +116,38 @@ static void nfc_task(void *arg)
                 &uid_len,
                 100) == ESP_OK);
 
-        if (detected && !tag_present) {
-            tag_present = true;
-            tag_read = false;
-            event_t e = {.type = EVENT_TYPE_NFC_FOUND};
-            event_bus_post(&e);
+        if (detected) {
+            last_detected_ms = now_ms;
+            removed_posted = false;
+
+            if (!found_posted &&
+                (now_ms - last_lost_ms) >= NFC_FOUND_DEBOUNCE_MS) {
+
+                tag_present = true;
+                tag_read = false;
+                found_posted = true;
+
+                event_t e = {.type = EVENT_TYPE_NFC_FOUND};
+                event_bus_post(&e);
+            }
+        } else {
+            last_lost_ms = now_ms;
+            found_posted = false;
+
+            if (!removed_posted &&
+                (now_ms - last_detected_ms) >= NFC_REMOVED_DEBOUNCE_MS) {
+
+                tag_present = false;
+                tag_read = false;
+                removed_posted = true;
+
+                event_t e = {.type = EVENT_TYPE_NFC_REMOVED};
+                event_bus_post(&e);
+            }
         }
 
-        if (!detected && tag_present) {
-            tag_present = false;
-            tag_read = false;
-            event_t e = {.type = EVENT_TYPE_NFC_REMOVED};
-            event_bus_post(&e);
-        }
-
-        if (detected && tag_present && !tag_read) {
+        if (detected && tag_present && !tag_read &&
+            (now_ms - last_read_ms) >= NFC_READ_DEBOUNCE_MS) {
             NTAG2XX_MODEL model;
             if (ntag2xx_get_model(&pn532_io, &model) != ESP_OK){
                 goto delay;
@@ -159,6 +188,7 @@ static void nfc_task(void *arg)
             event_t evt = {.type = EVENT_TYPE_NFC_READ};
             if (parse_ndef_text(ndef, len, evt.data.nfc.text, sizeof(evt.data.nfc.text))) {
                 event_bus_post(&evt);
+                last_read_ms = now_ms;
                 tag_read = true;
             }
         }

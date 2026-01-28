@@ -84,6 +84,7 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
         ent->next_frame_ms = current_msec + 1000 / ent->current_animation->animation_speed;
 
         //de-active frame animation if only have 1 frame
+        //characters with 1 frame animations should not start with 0 speed to let them transition to new single frame states
         if(ent->current_animation->frame_count == 1)
             ent->current_animation->animation_speed = 0;
     }

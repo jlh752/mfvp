@@ -21,7 +21,7 @@ static uint16_t get_heuristic(int16_t x1, int16_t y1, int16_t x2, int16_t y2);
 static bool is_tile_walkable(int n_idx) ;
 static void debug_dump_walkable_map();
 
-bool try_path(game_entity_t* ent, uint16_t x, uint16_t y){
+bool try_path(game_entity_t* ent, uint16_t x, uint16_t y, bool should_broadcast){
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
 
@@ -31,16 +31,18 @@ bool try_path(game_entity_t* ent, uint16_t x, uint16_t y){
     ESP_LOGI(TAG, "try_path %s", ent->def->name);
     if(ent){
         bool path_found = find_path(ent, target_tile_x, target_tile_y);
-        if (path_found) {
-            ESP_LOGI(TAG, "Path found! Moving to tile [%d, %d]", target_tile_x, target_tile_y);
-            event_t ev = {.type = EVENT_TYPE_MOVE_ACCEPTED};
-            ev.data.move_request.x = target_tile_x;
-            ev.data.move_request.y = target_tile_y;
-            ev.data.move_request.instance_id = ent->instance_id;
-            event_bus_post(&ev);
-        } else {
-            ESP_LOGW(TAG, "Target tile [%d, %d] is unreachable or unwalkable", target_tile_x, target_tile_y);
-            event_bus_post(&(event_t){ .type = EVENT_TYPE_MOVE_REJECTED });
+        if(should_broadcast){
+            if (path_found) {
+                ESP_LOGI(TAG, "Path found! Moving to tile [%d, %d]", target_tile_x, target_tile_y);
+                event_t ev = {.type = EVENT_TYPE_MOVE_ACCEPTED};
+                ev.data.move_request.x = target_tile_x;
+                ev.data.move_request.y = target_tile_y;
+                ev.data.move_request.instance_id = ent->instance_id;
+                event_bus_post(&ev);
+            } else {
+                ESP_LOGW(TAG, "Target tile [%d, %d] is unreachable or unwalkable", target_tile_x, target_tile_y);
+                event_bus_post(&(event_t){ .type = EVENT_TYPE_MOVE_REJECTED });
+            }
         }
         return path_found;
     }

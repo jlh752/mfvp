@@ -63,6 +63,7 @@ int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_b
             ent->active = true;
             ent->def = ent_def;
             ent->path.active = false;
+            ent->wander.next_wander_ms = 0;
             ent->x = (float)x;
             ent->y = (float)y;
             ent->velocity_x = 0;
@@ -116,10 +117,7 @@ static void update_timed_state(game_entity_t* ent, uint32_t now_ms)
         return;
 
     if (now_ms >= ent->timed_state.end_time_ms) {
-        ent->state = ent->timed_state.after_state;
-        ent->current_animation = find_state_keyframes(ent, ent->state);
-        ent->current_frame_idx = 0;
-        ent->next_frame_ms = 0;
+        change_entity_state(ent, ent->timed_state.after_state);
         ent->timed_state.active = false;
     }
 }

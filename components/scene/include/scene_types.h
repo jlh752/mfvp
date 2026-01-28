@@ -60,6 +60,10 @@ typedef struct {
     uint16_t target_instance_id;
 } hold_state_t;
 
+typedef struct {
+    uint32_t next_wander_ms;
+} wander_state_t;
+
 typedef struct game_entity_t game_entity_t; 
 typedef struct game_entity_t {
     uint16_t instance_id;
@@ -87,6 +91,7 @@ typedef struct game_entity_t {
     bool should_broadcast_spawn;
     
     hold_state_t hold;
+    wander_state_t wander;
 } game_entity_t;
 
 typedef struct {

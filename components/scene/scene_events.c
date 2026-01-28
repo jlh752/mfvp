@@ -77,7 +77,7 @@ static void on_event(void *ctx, const event_t *event)
         case EVENT_TYPE_MOVE_REQUEST:
             ESP_LOGI(TAG, "move request x:%d y:%d inst: %d", event->data.move_request.x, event->data.move_request.y, event->data.move_request.instance_id);
             game_entity_t* target_ent = find_entity(event->data.move_request.instance_id);
-            try_path(target_ent, event->data.move_request.x, event->data.move_request.y);
+            try_path(target_ent, event->data.move_request.x, event->data.move_request.y, true);
             break;
         case EVENT_TYPE_ENTITY_CLICK:
         ESP_LOGI(TAG, "EVENT entity %d %d", event->type, event->data.ui.target);

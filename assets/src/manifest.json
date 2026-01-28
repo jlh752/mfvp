@@ -113,13 +113,13 @@
             "state_frames": [
                 {
                     "state": 0,
-                    "anim_speed": 2,
-                    "frames": [8,9]
+                    "anim_speed": 1,
+                    "frames": [8]
                 },
                 {
                     "state": 1,
                     "anim_speed": 3,
-                    "frames": [8,10]
+                    "frames": [8,9]
                 },
                 {
                     "state": 2,
@@ -144,7 +144,7 @@
                 {
                     "state": 6,
                     "anim_speed": 3,
-                    "frames": [11,12]
+                    "frames": [10,11]
                 }
             ],
             "speed": 1,

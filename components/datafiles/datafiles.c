@@ -454,7 +454,7 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
         //add default click event of pickup
         entity->has_click = true;
         entity->click.action = ACTION_HOLD;
-    }else if(entity->type == ENTITY_TYPE_PET){
+    }else if(entity->type == ENTITY_TYPE_PET || entity->type == ENTITY_TYPE_FRIEND){
         //add default click event so listens to click
         entity->has_click = true;
         entity->click.action = ACTION_NONE;

@@ -11,6 +11,7 @@ static const char *TAG = "scene_entities";
 static void update_timed_state(game_entity_t* ent, uint32_t now_ms);
 
 void update_entities(uint32_t dt, uint32_t now_ms){
+    uint8_t paths_started_this_frame = 0;
     for (int i = 0; i < MAX_ENTITIES; i++) {
         game_entity_t *slot = &scene.entities[i];
         if (!slot->active) continue;
@@ -18,7 +19,7 @@ void update_entities(uint32_t dt, uint32_t now_ms){
         switch(slot->def->type) {
             case ENTITY_TYPE_PET:
             case ENTITY_TYPE_FRIEND:
-                update_character_entity(slot, dt, now_ms); break;
+                update_character_entity(slot, dt, now_ms, &paths_started_this_frame); break;
             case ENTITY_TYPE_TOY:
                 update_toy_entity(slot, dt, now_ms); break;
             default: break;

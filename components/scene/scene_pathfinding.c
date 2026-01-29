@@ -48,7 +48,8 @@ bool try_path(game_entity_t* ent, uint16_t x, uint16_t y, bool should_broadcast)
     }
     return false;
 }
-
+static size_t nodes_size = 0;
+static a_star_node_t *nodes = NULL;
 bool find_path(game_entity_t *entity, int16_t target_tile_x, int16_t target_tile_y) {
     scene_definition_t *s = &scene.scene_data;
     int16_t map_w = s->dimensions[0];
@@ -58,10 +59,24 @@ bool find_path(game_entity_t *entity, int16_t target_tile_x, int16_t target_tile
     int16_t start_x = (int)entity->x / s->src_info.tile_dimensions[0];
     int16_t start_y = (int)entity->y / s->src_info.tile_dimensions[1];
 
-    a_star_node_t *nodes = heap_caps_calloc(total_tiles, sizeof(a_star_node_t), MALLOC_CAP_SPIRAM);
+    
+    if(nodes && nodes_size != total_tiles){
+        heap_caps_free(nodes);
+        nodes = NULL;
+        nodes_size = 0;
+    }
+
+    if (!nodes) {
+        nodes = heap_caps_malloc(total_tiles * sizeof(a_star_node_t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+        nodes_size = total_tiles;
+    }
+
+    memset(nodes, 0, total_tiles * sizeof(a_star_node_t));
+
     if (!nodes) return false;
 
-    for (int i = 0; i < total_tiles; i++) nodes[i].parent_idx = -1;
+    for (int i = 0; i < total_tiles; i++)
+        nodes[i].parent_idx = -1;
 
     int start_idx = start_y * map_w + start_x;
     nodes[start_idx].g_score = 0;
@@ -135,7 +150,6 @@ bool find_path(game_entity_t *entity, int16_t target_tile_x, int16_t target_tile
         entity->path.active = true;
     }
 
-    heap_caps_free(nodes);
     return found;
 }
 

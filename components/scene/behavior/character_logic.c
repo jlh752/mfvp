@@ -13,6 +13,9 @@
 #define PLAYER_TRANSITION_TIMEOUT 2000
 #define WANDER_MIN_PAUSE 1500
 #define WANDER_MAX_PAUSE 10000
+#define MAX_PATHS_PER_FRAME 1
+
+static uint8_t paths_started_this_frame = 0;
 
 static void check_scene_transition(game_entity_t *ent);
 static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms);
@@ -20,9 +23,9 @@ static void handle_hold_progression(game_entity_t *ent);
 static void drop_held_item(game_entity_t *item, game_entity_t *owner);
 static void apply_velocity(game_entity_t* ent, float speed);
 static void follow_path(game_entity_t* ent, float speed);
-static void update_friend_wander(game_entity_t *ent, uint32_t now_ms);
+static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* paths_started_this_frame);
 
-void update_character_entity(game_entity_t *ent, uint32_t dt, uint32_t now_ms) {
+void update_character_entity(game_entity_t *ent, uint32_t dt, uint32_t now_ms, uint8_t* paths_started_this_frame) {
     check_scene_transition(ent);
 
     handle_transition_progression(ent, now_ms);
@@ -30,7 +33,7 @@ void update_character_entity(game_entity_t *ent, uint32_t dt, uint32_t now_ms) {
     handle_hold_progression(ent);
     
     if (ent->def->type == ENTITY_TYPE_FRIEND) {
-        update_friend_wander(ent, now_ms);
+        update_friend_wander(ent, now_ms, paths_started_this_frame);
     }
 
     float speed = scene.scene_data.src_info.tile_dimensions[0] * (float)ent->def->speed * (dt / 1000.0f);
@@ -172,12 +175,15 @@ static void follow_path(game_entity_t* ent, float speed){
     }
 }
 
-static void update_friend_wander(game_entity_t *ent, uint32_t now_ms){
+static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* paths_started_this_frame){
     if (ent->path.active ||
         ent->scene_transition.active)
         return;
 
     if (now_ms < ent->wander.next_wander_ms)
+        return;
+
+    if (*paths_started_this_frame >= MAX_PATHS_PER_FRAME)
         return;
 
     ent->wander.next_wander_ms =
@@ -192,5 +198,8 @@ static void update_friend_wander(game_entity_t *ent, uint32_t now_ms){
     uint16_t px = tx * s->src_info.tile_dimensions[0];
     uint16_t py = ty * s->src_info.tile_dimensions[1];
 
-    try_path(ent, px, py, false);
+    bool success = try_path(ent, px, py, false);
+    if(success){
+        (*paths_started_this_frame)++;
+    }
 }

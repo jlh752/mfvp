@@ -2,13 +2,16 @@
 
 #include "../../include/scene_internal.h"
 #include "../../include/scene_types.h"
+#include "../../include/scene_entities.h"
+#include "../../include/scene_render.h"
 #include "../../include/scene_animations_cb.h"
 
 static void entity_broadcast_fx_finished_cb(lv_anim_t * a) {
     ui_slot_t * slot = (ui_slot_t *)a->user_data;
     
     if (slot->graphics_obj) {
-        lv_obj_set_parent(slot->graphics_obj, scene.entities_layer);
+        game_entity_t* ent = find_entity(slot->instance_id);
+        assign_entity_to_layer(slot, ent->y);
     }
     
     slot->is_animating_pos = false;

@@ -58,7 +58,7 @@ void scene_render_update(int32_t current_msec){
     }
 
     if(scene.need_rerun_zorder) {
-        update_z_order(); 
+        //update_z_order(); 
         scene.need_rerun_zorder = false;
     }
 }
@@ -89,6 +89,9 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
             ent->current_animation->animation_speed = 0;
     }
 
+    if(!ent->is_held)
+        assign_entity_to_layer(ent_ui, ent->y);
+
     //hold actions
     if (ent->is_held && ent->owner) {
         ui_slot_t *pet_ui = find_entity_ui(ent->owner->instance_id);
@@ -100,7 +103,7 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
         int16_t ph = ent->owner->def->src_info.tile_dimensions[1];
 
         int16_t ox = 0, oy = 0;
-        lv_obj_t* target_layer = scene.entities_front_layer;
+        int target_layer = pet_ui->current_row + 1;//hold infront;
         switch (ent->owner->state) {
             case ENTITY_STATE_WALK_R:
                 ox =  pw / 2;
@@ -114,7 +117,7 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
 
             case ENTITY_STATE_WALK_U:
                 oy = -ph / 4;
-                target_layer = scene.entities_back_layer;
+                target_layer = pet_ui->current_row - 1;//hold behind
                 break;
 
             case ENTITY_STATE_WALK_D:
@@ -122,10 +125,13 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
                 oy =  ph / 2;
                 break;
         }
-
-        if (lv_obj_get_parent(ent_ui->graphics_obj) != target_layer) {
-            lv_obj_set_parent(ent_ui->graphics_obj, target_layer);
+        if(target_layer < 0 || target_layer >= scene.entity_layer_count)
+            target_layer = pet_ui->current_row;
+        if (ent_ui->current_row != target_layer) {
+           lv_obj_set_parent(ent_ui->graphics_obj, scene.entities_layers[target_layer]);
+           ent_ui->current_row = target_layer;
         }
+
         if(!ent->was_prev_held){
             lv_obj_clear_flag(ent_ui->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
             ent->was_prev_held = true;
@@ -135,9 +141,7 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
     }
 
     if (!ent->is_held && ent->was_prev_held){
-        if (lv_obj_get_parent(ent_ui->graphics_obj) != scene.entities_layer){
-            lv_obj_set_parent(ent_ui->graphics_obj, scene.entities_layer);
-        }
+        //assign_entity_to_layer(ent_ui, ent->y);
 
         if(ent->def->has_click){
             lv_obj_add_flag(ent_ui->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
@@ -175,12 +179,14 @@ static void create_ui_for_entity(int slot_idx, game_entity_t* ent){
     if (!u_slot->asset_ptr) return;
 
     u_slot->graphics_obj = sprite_create_tile(
-        scene.entities_layer, 
+        scene.entities_layers[0],
         u_slot->asset_ptr,
         ent->def->src_info.tile_dimensions[0],
         ent->def->src_info.tile_dimensions[1],
         ent->current_animation->frames[ent->current_frame_idx]
     );
+    assign_entity_to_layer(u_slot, ent->y);
+
     u_slot->instance_id = ent->instance_id;
     
     lv_obj_clear_flag(u_slot->graphics_obj, LV_OBJ_FLAG_SCROLLABLE);

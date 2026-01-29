@@ -38,6 +38,7 @@ esp_err_t init_scene_manager(){
     scene_load(scene.manifest.scenes[current_scene_idx].src, &scene.scene_data, &scene.manifest);
     scene.current_scene = current_scene_idx;
     scene.previous_scene = INVALID_ID;
+    create_entity_layers();
     scene_entities_populate();
     populate_tiles();
     event_bus_register(scene_events_create_listener());
@@ -65,6 +66,7 @@ esp_err_t load_scene(int8_t scene_index){
 void transition_scene(){
     for(int i = 1; i < MAX_ENTITIES; i++) {
         scene.entities[i].active = false;
+        scene.entities[i].is_held = false;
     }
 
     scene_definition_t next_scene_data;
@@ -88,7 +90,9 @@ void transition_scene(){
     }
 
     lv_obj_clean(scene.fg_layer);
-    lv_obj_clean(scene.entities_layer);
+
+    for(int i = 0; i < scene.entity_layer_count; i++)
+        lv_obj_clean(scene.entities_layers[i]);
 
     if(scene.scene_tiles) sprite_free(scene.scene_tiles);
 
@@ -111,6 +115,7 @@ void transition_scene(){
     scene.previous_scene = scene.current_scene;
     scene.current_scene = scene.transition_target_scene;
 
+    create_entity_layers();
     populate_tiles();
     
     //inform logic side

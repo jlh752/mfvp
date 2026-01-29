@@ -99,6 +99,7 @@ typedef struct {
     lv_obj_t* graphics_obj;
     sprite_asset_t* asset_ptr;
     bool is_animating_pos;
+    int current_row;
 } ui_slot_t;
 
 typedef struct {
@@ -120,9 +121,9 @@ typedef struct {
     lv_obj_t* bg_layer;
     lv_obj_t* bg_canvas;
     lv_color_t* bg_canvas_buf;
-    lv_obj_t* entities_back_layer; 
-    lv_obj_t* entities_layer;
-    lv_obj_t* entities_front_layer;
+    lv_obj_t* entity_layer_holder;
+    size_t entity_layer_count;
+    lv_obj_t** entities_layers;
     lv_obj_t* game_objects;//these are not tied to the specific scene, but consists of the player and various things they added via nfc
     lv_obj_t* fg_layer;
     lv_obj_t* ui_layer;
@@ -131,10 +132,6 @@ typedef struct {
     uint16_t next_instance_id;
     game_entity_t entities[MAX_ENTITIES];
     ui_slot_t ui_registry[MAX_ENTITIES];
-    //game_entity_t* entities;
-    //size_t entity_count;
-
-    //game_entity_t pet;
     int8_t active_pet;
 
     sprite_asset_t* scene_tiles;

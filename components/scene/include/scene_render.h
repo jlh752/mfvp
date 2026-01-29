@@ -4,7 +4,9 @@
 #include "lvgl.h"
 
 void create_layers();
+void create_entity_layers();
 void clear_styles(lv_obj_t* obj);
+void assign_entity_to_layer(ui_slot_t* ui_slot, float y);
 
 void start_transition_animation(bool fade_out);
 bool should_run_graphics_update();

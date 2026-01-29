@@ -139,11 +139,18 @@ static void follow_path(game_entity_t* ent, float speed){
     else if (target.y > ent->y) change_entity_state(ent, ENTITY_STATE_WALK_D);
     else if (target.y < ent->y) change_entity_state(ent, ENTITY_STATE_WALK_U);
 
-    if (fabs(ent->x - target.x) < speed) ent->x = target.x;
+    float dx = ent->x - target.x;
+    if (dx < speed && dx > -speed)
+        ent->x = target.x;
     else ent->x += (target.x > ent->x) ? speed : -speed;
 
-    if (fabs(ent->y - target.y) < speed) ent->y = target.y;
-    else {ent->y += (target.y > ent->y) ? speed : -speed;scene.need_rerun_zorder = true;}
+    float dy = ent->y - target.y;
+    if (dy < speed && dy > -speed)
+        ent->y = target.y;
+    else {
+        ent->y += (target.y > ent->y) ? speed : -speed;
+        scene.need_rerun_zorder = true;
+    }
 
     if (ent->x == target.x && ent->y == target.y) {
         ent->path.current_index++;

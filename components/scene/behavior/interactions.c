@@ -130,9 +130,6 @@ static void process_hold_click(game_entity_t *ent){
     if (pet->hold.phase != HOLD_PHASE_NONE)
         return;
 
-    pet->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
-    pet->hold.target_instance_id = ent->instance_id;
-
     cancel_entity_path(pet);
 
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
@@ -142,5 +139,8 @@ static void process_hold_click(game_entity_t *ent){
 
     if (!find_path(pet, tx, ty)) {
         pet->hold.phase = HOLD_PHASE_NONE;
+    }else{
+        pet->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
+        pet->hold.target_instance_id = ent->instance_id;
     }
 }

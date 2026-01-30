@@ -15,8 +15,6 @@
 #define WANDER_MAX_PAUSE 10000
 #define MAX_PATHS_PER_FRAME 1
 
-static uint8_t paths_started_this_frame = 0;
-
 static void check_scene_transition(game_entity_t *ent);
 static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms);
 static void handle_hold_progression(game_entity_t *ent);

@@ -133,6 +133,7 @@ bool find_path(game_entity_t *entity, int16_t target_tile_x, int16_t target_tile
     if (found) {
         //create path
         entity->path.count = 0;
+        cancel_entity_path(entity);
         int curr = target_tile_y * map_w + target_tile_x;
         while (curr != -1 && entity->path.count < MAX_PATH_LENGTH) {
             entity->path.steps[entity->path.count].x = (curr % map_w) * s->src_info.tile_dimensions[0];
@@ -232,6 +233,8 @@ bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_rad
 
 void cancel_entity_path(game_entity_t *ent){
     ent->path.active = false;
+    if(ent->hold.phase == HOLD_PHASE_PATH_TO_TARGET)
+        ent->hold.phase = HOLD_PHASE_NONE;
     ent->path.count = 0;
     ent->path.current_index = 0;
     ent->velocity_x = 0;

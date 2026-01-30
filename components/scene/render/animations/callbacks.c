@@ -25,3 +25,9 @@ void anim_shake_cb(void *var, int32_t v)
     lv_coord_t y = lv_obj_get_y(obj);
     lv_obj_set_pos(obj, x + v, y);
 }
+
+void anim_del_async_cb(lv_anim_t *a)
+{
+    lv_obj_t *obj = (lv_obj_t *)a->var;
+    lv_obj_del_async(obj);
+}

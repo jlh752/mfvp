@@ -1,12 +1,33 @@
 #include "lvgl.h"
+#include "esp_log.h"
 
 #include "../../include/scene_internal.h"
 #include "../../include/scene_types.h"
 #include "../../include/scene_animations_cb.h"
 #include "../../include/scene_render.h"
 
+typedef struct {
+    int16_t x;
+    int16_t y;
+} move_fx_msg_t;
+
+static void play_move_fx_async(void *p);
+
 void play_move_fx(int16_t x, int16_t y)
 {
+    move_fx_msg_t *msg = lv_mem_alloc(sizeof(*msg));
+    msg->x = x;
+    msg->y = y;
+
+    lv_async_call(play_move_fx_async, msg);
+}
+
+static void play_move_fx_async(void *p)
+{
+    move_fx_msg_t *m = p;
+    int16_t x = m->x, y = m->y;
+    lv_mem_free(m);
+    
     static uint32_t duration = 300;
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
@@ -32,7 +53,7 @@ void play_move_fx(int16_t x, int16_t y)
     lv_anim_set_values(&a_scale, 0, tile_w * 1.5 / 2);
     lv_anim_set_exec_cb(&a_scale, (lv_anim_exec_xcb_t)anim_scale_cb);
     lv_anim_set_path_cb(&a_scale, lv_anim_path_overshoot);
-    lv_anim_set_ready_cb(&a_scale, lv_obj_del_anim_ready_cb);
+    lv_anim_set_ready_cb(&a_scale, anim_del_async_cb);
     lv_anim_start(&a_scale);
 
     lv_anim_t a_fade;

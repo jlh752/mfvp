@@ -11,11 +11,10 @@ static void entity_broadcast_fx_finished_cb(lv_anim_t * a) {
     
     if (slot->graphics_obj) {
         game_entity_t* ent = find_entity(slot->instance_id);
+        ent->dirty_y = true;
         assign_entity_to_layer(slot, ent->y);
     }
-    
     slot->is_animating_pos = false;
-    scene.need_rerun_zorder = true;
 }
 
 void play_entity_broadcast_fx(ui_slot_t* ent_ui, game_entity_t* ent) {

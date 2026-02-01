@@ -110,7 +110,8 @@ const event_listener_t *scene_events_create_listener()
         | EVENT_MASK(EVENT_TYPE_CLOSEMENU)
         | EVENT_MASK(EVENT_TYPE_UNPAUSE)
         | EVENT_MASK(EVENT_TYPE_MOVE_ACCEPTED)
-        | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_MIDWAY);
+        | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_MIDWAY)
+        | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_CANCEL);
 
     listener.filter.states = 0;
 

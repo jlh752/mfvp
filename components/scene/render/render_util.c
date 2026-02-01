@@ -4,7 +4,6 @@
 #include "../include/scene_types.h"
 
 void clear_styles(lv_obj_t* obj){
-    //lv_obj_remove_style_all(obj);
     lv_obj_set_style_bg_opa(obj,0,0);
     lv_obj_set_style_pad_left(obj,0,0);
     lv_obj_set_style_pad_right(obj,0,0);

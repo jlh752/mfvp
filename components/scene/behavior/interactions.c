@@ -17,6 +17,8 @@ static void process_hold_click(game_entity_t *ent);
 static void process_animate_click(game_entity_t *ent);
 static void process_transition_click(game_entity_t *ent);
 static void process_character_click(game_entity_t *pet);
+static void cancel_transition_pathing();
+static void cancel_path_wrap(game_entity_t* ent);
 
 void bind_bg_layer_touch(){
     lv_obj_add_event_cb(scene.bg_layer, game_bg_touch_cb, LV_EVENT_RELEASED, NULL);
@@ -79,7 +81,7 @@ static void process_character_click(game_entity_t *ent){
 }
 
 static void entity_do_wave(game_entity_t *ent){
-    cancel_entity_path(ent);
+    cancel_path_wrap(ent);
     change_entity_state(ent, ENTITY_STATE_WAVE);
     ent->timed_state.active = true;
     ent->timed_state.after_state = ENTITY_STATE_IDLE;
@@ -88,7 +90,7 @@ static void entity_do_wave(game_entity_t *ent){
 
 static void process_animate_click(game_entity_t *ent){
     const entity_click_t *click = &ent->def->click;
-    cancel_entity_path(ent);
+    cancel_path_wrap(ent);
     change_entity_state(ent, click->data.animate.state);
     ent->timed_state.active = true;
     ent->timed_state.after_state = click->data.animate.after_state;
@@ -97,29 +99,31 @@ static void process_animate_click(game_entity_t *ent){
 }
 
 static void process_transition_click(game_entity_t *ent){
-    game_entity_t* pet = find_pet();
-        if(pet == NULL)
-            return;
-    cancel_entity_path(pet);
-
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
 
     int16_t target_tile_x = ent->x / tile_w;
     int16_t target_tile_y = ent->y / tile_h;
-    if (!find_path(pet, target_tile_x, target_tile_y)) {
-        ESP_LOGW(TAG, "No path to scene trigger");
-        return;
+
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        game_entity_t* curr_ent = &scene.entities[i];
+        if(curr_ent->active
+            && (curr_ent->def->type == ENTITY_TYPE_PET || curr_ent->def->type == ENTITY_TYPE_FRIEND)){
+            cancel_path_wrap(curr_ent);
+            
+            if (!find_path(curr_ent, target_tile_x, target_tile_y)) {
+                ESP_LOGW(TAG, "No path to scene trigger");
+                continue;
+            }
+
+            curr_ent->scene_transition.active = true;
+            curr_ent->scene_transition.phase = TRANSITION_PHASE_PATHING;
+            curr_ent->scene_transition.init_ms = 0;
+            curr_ent->scene_transition.def.scene_destination = ent->def->click.data.transition.scene_destination;
+            curr_ent->scene_transition.def.transition_type = ent->def->click.data.transition.transition_type;
+            curr_ent->scene_transition.def.completion_sound = ent->def->click.data.transition.completion_sound;
+        }
     }
-
-    //todo other chars?
-
-    pet->scene_transition.active = true;
-    pet->scene_transition.phase = TRANSITION_PHASE_PATHING;
-    pet->scene_transition.init_ms = 0;
-    pet->scene_transition.def.scene_destination = ent->def->click.data.transition.scene_destination;
-    pet->scene_transition.def.transition_type = ent->def->click.data.transition.transition_type;
-    pet->scene_transition.def.completion_sound = ent->def->click.data.transition.completion_sound;
 }
 
 static void process_hold_click(game_entity_t *ent){
@@ -130,7 +134,7 @@ static void process_hold_click(game_entity_t *ent){
     if (pet->hold.phase != HOLD_PHASE_NONE)
         return;
 
-    cancel_entity_path(pet);
+    cancel_path_wrap(pet);
 
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
@@ -142,5 +146,25 @@ static void process_hold_click(game_entity_t *ent){
     }else{
         pet->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
         pet->hold.target_instance_id = ent->instance_id;
+    }
+}
+
+static void cancel_path_wrap(game_entity_t* ent){
+    if(ent->def->type == ENTITY_TYPE_PET && ent->scene_transition.phase == TRANSITION_PHASE_PATHING){
+        cancel_transition_pathing();
+    }else{
+        cancel_entity_path(ent);
+    }
+}
+
+static void cancel_transition_pathing(){
+    ESP_LOGI("CANCEL", "CANCEL");
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        game_entity_t* curr_ent = &scene.entities[i];
+        curr_ent->scene_transition.active = false;
+        curr_ent->scene_transition.phase = TRANSITION_PHASE_NONE;
+        if(curr_ent->active && curr_ent->scene_transition.phase == TRANSITION_PHASE_PATHING && curr_ent->path.active){
+            cancel_entity_path(curr_ent);
+        }
     }
 }

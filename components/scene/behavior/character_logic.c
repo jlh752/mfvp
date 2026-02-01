@@ -26,7 +26,9 @@ static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* p
 void update_character_entity(game_entity_t *ent, uint32_t dt, uint32_t now_ms, uint8_t* paths_started_this_frame) {
     check_scene_transition(ent);
 
-    handle_transition_progression(ent, now_ms);
+    if(ent->def->type == ENTITY_TYPE_PET){
+        handle_transition_progression(ent, now_ms);
+    }
 
     handle_hold_progression(ent);
     
@@ -46,12 +48,12 @@ void update_character_entity(game_entity_t *ent, uint32_t dt, uint32_t now_ms, u
 static void check_scene_transition(game_entity_t *ent){
     if (!ent->scene_transition.active)
         return;
-    if (ent->scene_transition.phase == TRANSITION_PHASE_PATHING &&
-        !ent->path.active) {
-        ent->scene_transition.phase = TRANSITION_PHASE_EXITING;
-
-        ent->velocity_x = ent->scene_transition.exit_dir_x * ent->def->speed;
-        ent->velocity_y = ent->scene_transition.exit_dir_y * ent->def->speed;
+    if (ent->scene_transition.phase == TRANSITION_PHASE_PATHING && !ent->path.active) {
+        if(ent->def->type == ENTITY_TYPE_PET){
+            ent->scene_transition.phase = TRANSITION_PHASE_EXITING;
+            ent->velocity_x = ent->scene_transition.exit_dir_x * ent->def->speed;
+            ent->velocity_y = ent->scene_transition.exit_dir_y * ent->def->speed;
+        }
     }
 }
 
@@ -59,6 +61,7 @@ static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms){
     if (ent->scene_transition.active){
         if(ent->scene_transition.init_ms == 0)
             ent->scene_transition.init_ms = now_ms;
+            
         uint32_t ms_elapsed_start = now_ms - ent->scene_transition.init_ms;
         if(ent->scene_transition.phase == TRANSITION_PHASE_EXITING
             && (is_entity_offscreen(ent) || ms_elapsed_start > PLAYER_TRANSITION_TIMEOUT)) {
@@ -122,7 +125,7 @@ static void apply_velocity(game_entity_t* ent, float speed){
 
     if(ent->velocity_y > 0){
         ent->y += speed*ent->velocity_y;
-        scene.need_rerun_zorder = true;
+        ent->dirty_y = true;
     }
 }
 
@@ -131,7 +134,6 @@ static void follow_path(game_entity_t* ent, float speed){
     ent->velocity_y = 0;
 
     coord_t target = ent->path.steps[ent->path.current_index];
-
     if (target.x > ent->x) change_entity_state(ent, ENTITY_STATE_WALK_R);
     else if (target.x < ent->x) change_entity_state(ent, ENTITY_STATE_WALK_L);
     else if (target.y > ent->y) change_entity_state(ent, ENTITY_STATE_WALK_D);
@@ -147,12 +149,14 @@ static void follow_path(game_entity_t* ent, float speed){
         ent->y = target.y;
     else {
         ent->y += (target.y > ent->y) ? speed : -speed;
-        scene.need_rerun_zorder = true;
+        ent->dirty_y = true;
     }
 
     if (ent->x == target.x && ent->y == target.y) {
         ent->path.current_index++;
         if (ent->path.current_index >= ent->path.count) {
+            ent->path.current_index = 0;
+            ent->path.count = 0;
             ent->path.active = false;
             if(ent->scene_transition.phase == TRANSITION_PHASE_PATHING){
                 ent->scene_transition.exit_dir_x = 0;

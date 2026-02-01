@@ -23,7 +23,6 @@ void scene_entities_populate(){
     }
 
     spawn_pet();
-    //todo pet wander
 
     for(int i = 0; i < scene.scene_data.entity_count; i++) {
         manifest_entity_t *ent_def = &scene.scene_data.entities[i];

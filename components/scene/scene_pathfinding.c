@@ -233,8 +233,6 @@ bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_rad
 
 void cancel_entity_path(game_entity_t *ent){
     ent->path.active = false;
-    if(ent->hold.phase == HOLD_PHASE_PATH_TO_TARGET)
-        ent->hold.phase = HOLD_PHASE_NONE;
     ent->path.count = 0;
     ent->path.current_index = 0;
     ent->velocity_x = 0;

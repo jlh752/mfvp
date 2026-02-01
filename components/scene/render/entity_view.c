@@ -56,11 +56,6 @@ void scene_render_update(int32_t current_msec){
             }
         }
     }
-
-    if(scene.need_rerun_zorder) {
-        //update_z_order(); 
-        scene.need_rerun_zorder = false;
-    }
 }
 
 static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec){
@@ -89,7 +84,7 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
             ent->current_animation->animation_speed = 0;
     }
 
-    if(!ent->is_held)
+    if(!ent->is_held && !ent_ui->is_animating_pos && ent->dirty_y)
         assign_entity_to_layer(ent_ui, ent->y);
 
     //hold actions
@@ -141,8 +136,6 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
     }
 
     if (!ent->is_held && ent->was_prev_held){
-        //assign_entity_to_layer(ent_ui, ent->y);
-
         if(ent->def->has_click){
             lv_obj_add_flag(ent_ui->graphics_obj, LV_OBJ_FLAG_CLICKABLE);
         }
@@ -185,9 +178,10 @@ static void create_ui_for_entity(int slot_idx, game_entity_t* ent){
         ent->def->src_info.tile_dimensions[1],
         ent->current_animation->frames[ent->current_frame_idx]
     );
-    assign_entity_to_layer(u_slot, ent->y);
-
     u_slot->instance_id = ent->instance_id;
+
+    if(!ent->is_held && !u_slot->is_animating_pos)
+        assign_entity_to_layer(u_slot, ent->y);
     
     lv_obj_clear_flag(u_slot->graphics_obj, LV_OBJ_FLAG_SCROLLABLE);
     if(ent->def->has_click){

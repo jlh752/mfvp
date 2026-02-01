@@ -92,6 +92,7 @@ typedef struct game_entity_t {
     
     hold_state_t hold;
     wander_state_t wander;
+    bool dirty_y;
 } game_entity_t;
 
 typedef struct {
@@ -138,8 +139,6 @@ typedef struct {
 
     bool has_deferred_nfc;
     event_t deferred_nfc;
-
-    bool need_rerun_zorder;
 
     int16_t* walkable_indexes;
     int16_t walkable_count;

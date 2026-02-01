@@ -45,7 +45,7 @@ void change_entity_state(game_entity_t* entity, entity_state_t state){
             entity->next_frame_ms = 0;
         }
         entity->state = state;
-        scene.need_rerun_zorder = true;
+        entity->dirty_y = true;
     }
 }
 
@@ -70,6 +70,8 @@ int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_b
             ent->velocity_x = 0;
             ent->velocity_y = 0;
             ent->state = ENTITY_STATE_IDLE;
+            ent->scene_transition.active = false;
+            ent->scene_transition.phase = TRANSITION_PHASE_NONE;
             ent->instance_id = ++scene.next_instance_id;//realistically not gonna overflow
 
             if(ent_def->state_frame_count > 0)
@@ -78,6 +80,10 @@ int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_b
             ESP_LOGI(TAG, "Entity %s spawned in slot %d. x: %f y: %f inst: %d", ent_def->name, i, ent->x, ent->y, ent->instance_id);
 
             ent->should_broadcast_spawn = should_broadcast;
+            if(should_broadcast){
+                change_entity_state(ent, ENTITY_STATE_IDLE);
+                ent->timed_state.end_time_ms = lv_tick_get() + 10000;
+            }
             
             return i;
         }

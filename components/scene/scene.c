@@ -64,9 +64,14 @@ esp_err_t load_scene(int8_t scene_index){
 }
 
 void transition_scene(){
-    for(int i = 1; i < MAX_ENTITIES; i++) {
-        scene.entities[i].active = false;
-        scene.entities[i].is_held = false;
+    bool preserve_map[MAX_ENTITIES] = {0};
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        preserve_map[i] = entity_should_preserve(&scene.entities[i]);
+        if(!preserve_map[i]){
+            destroy_entity_fully(i);
+        }else{
+            reset_entity_for_new_scene(&scene.entities[i]);
+        }
     }
 
     scene_definition_t next_scene_data;
@@ -78,23 +83,25 @@ void transition_scene(){
 
     sprite_asset_t* next_tileset = sprite_get_asset(next_scene_data.src_info.tile_src);
 
-    for(int i = 0; i < MAX_ENTITIES; i++) {
-        if(scene.ui_registry[i].graphics_obj) {
-            scene.ui_registry[i].graphics_obj = NULL;
-            if(scene.ui_registry[i].asset_ptr) {
-                sprite_free(scene.ui_registry[i].asset_ptr);
-                scene.ui_registry[i].asset_ptr = NULL;
-            }
-            scene.ui_registry[i].instance_id = 0;
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        if(!preserve_map[i]){
+            continue;
+        }
+
+        if(scene.ui_registry[i].graphics_obj){
+            lv_obj_set_parent(scene.ui_registry[i].graphics_obj, scene.entity_layer_holder);
         }
     }
 
     lv_obj_clean(scene.fg_layer);
 
-    for(int i = 0; i < scene.entity_layer_count; i++)
+    for(int i = 0; i < scene.entity_layer_count; i++){
         lv_obj_clean(scene.entities_layers[i]);
+    }
 
-    if(scene.scene_tiles) sprite_free(scene.scene_tiles);
+    if(scene.scene_tiles){
+        sprite_free(scene.scene_tiles);
+    }
 
     if(scene.walkable_indexes){
         free(scene.walkable_indexes);
@@ -117,6 +124,23 @@ void transition_scene(){
 
     create_entity_layers();
     populate_tiles();
+
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        if(!scene.entities[i].active) continue;
+
+        game_entity_t* ent = &scene.entities[i];
+
+        if(preserve_map[i]){
+            if(scene.ui_registry[i].graphics_obj){
+                assign_entity_to_layer(&scene.ui_registry[i], scene.entities[i].y);
+            }
+            
+            int16_t x, y;
+            find_entry_location_or_random(&x, &y);
+            ent->x = (float)x;
+            ent->y = (float)y;
+        }
+    }
     
     //inform logic side
     event_bus_post(&(event_t){ .type = EVENT_TYPE_SCENE_TRANSITION_MIDWAY });

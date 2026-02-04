@@ -1,6 +1,7 @@
 #include "stdint.h"
 #include "esp_log.h"
 #include "esp_err.h"
+#include "esp_random.h"
 
 #include "datafiles.h"
 #include "scene_file.h"
@@ -18,8 +19,10 @@ static esp_err_t find_transition_location(int16_t* x, int16_t* y);
 void scene_entities_populate(){
     populate_walkable_lookup();
 
-    for(int i = 0; i < MAX_ENTITIES; i++) {
-        scene.entities[i].active = false; 
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        if(!entity_should_preserve(&scene.entities[i])){
+            scene.entities[i].active = false;
+        }
     }
 
     spawn_pet();
@@ -34,15 +37,26 @@ void scene_entities_populate(){
 }
 
 static void spawn_pet(){
-    scene.active_pet = INVALID_ID;
-    manifest_entity_t* pet_def = find_pet_definition();
-    scene.active_pet = pet_def->id;
-    
-    int16_t x, y;
-    if(find_transition_location(&x, &y) != ESP_OK){
-        tile_to_xy(scene.scene_data.pet_start_index, &x, &y);
+    bool pet_alive = false;
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        if(scene.entities[i].active && scene.entities[i].def &&
+           scene.entities[i].def->type == ENTITY_TYPE_PET){
+            pet_alive = true;
+            break;
+        }
     }
-    spawn_entity(pet_def, x, y, false);
+
+    if(!pet_alive){
+        scene.active_pet = INVALID_ID;
+        manifest_entity_t* pet_def = find_pet_definition();
+        scene.active_pet = pet_def->id;
+        
+        int16_t x, y;
+        if(find_transition_location(&x, &y) != ESP_OK){
+            tile_to_xy(scene.scene_data.pet_start_index, &x, &y);
+        }
+        spawn_entity(pet_def, x, y, false);
+    }
 }
 
 static esp_err_t find_transition_location(int16_t* x, int16_t* y){
@@ -57,6 +71,20 @@ static esp_err_t find_transition_location(int16_t* x, int16_t* y){
         }
     }
     return ESP_ERR_NOT_FOUND;
+}
+
+void find_entry_location_or_random(int16_t* x, int16_t* y){
+    if(find_transition_location(x, y) == ESP_OK){
+        return;
+    }
+
+    if(scene.walkable_count > 0){
+        int rand_idx = esp_random() % scene.walkable_count;
+        tile_to_xy(scene.walkable_indexes[rand_idx], x, y);
+        return;
+    }
+
+    tile_to_xy(scene.scene_data.pet_start_index, x, y);
 }
 
 static manifest_entity_t* find_pet_definition(){

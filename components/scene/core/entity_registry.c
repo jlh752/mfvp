@@ -26,6 +26,7 @@ void update_entities(uint32_t dt, uint32_t now_ms){
         }
     }
 }
+
 animation_state_keyframes_t* find_state_keyframes(game_entity_t* entity, entity_state_t state){
     for(int i = 0; i < entity->def->state_frame_count; i++){
         if(entity->def->state_frames[i].state == state){
@@ -63,19 +64,10 @@ int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_b
         if (!ent->active) {
             ent->active = true;
             ent->def = ent_def;
-            ent->path.active = false;
-            ent->wander.next_wander_ms = 0;
             ent->x = (float)x;
             ent->y = (float)y;
-            ent->velocity_x = 0;
-            ent->velocity_y = 0;
-            ent->state = ENTITY_STATE_IDLE;
-            ent->scene_transition.active = false;
-            ent->scene_transition.phase = TRANSITION_PHASE_NONE;
+            reset_entity_for_new_scene(ent);
             ent->instance_id = ++scene.next_instance_id;//realistically not gonna overflow
-
-            if(ent_def->state_frame_count > 0)
-                ent->current_animation = &ent_def->state_frames[0];
 
             ESP_LOGI(TAG, "Entity %s spawned in slot %d. x: %f y: %f inst: %d", ent_def->name, i, ent->x, ent->y, ent->instance_id);
 
@@ -116,6 +108,68 @@ game_entity_t* find_pet(){
         }
     }
     return NULL;
+}
+
+bool entity_should_preserve(const game_entity_t* ent){
+    if(!ent->active || !ent->def) return false;
+    return ent->def->type == ENTITY_TYPE_PET
+        || ent->def->type == ENTITY_TYPE_FRIEND
+        || ent->is_held;
+}
+
+void reset_entity_for_new_scene(game_entity_t* ent){
+    ent->path.active = false;
+    ent->path.count = 0;
+    ent->path.current_index = 0;
+
+    ent->velocity_x = 0;
+    ent->velocity_y = 0;
+
+    ent->scene_transition.active = false;
+    ent->scene_transition.phase = TRANSITION_PHASE_NONE;
+
+    ent->timed_state.active = false;
+
+    ent->wander.next_wander_ms = 0;
+
+    ent->dirty_y = true;
+    ent->should_broadcast_spawn = false;
+
+    ent->current_frame_idx = 0;
+    ent->next_frame_ms = 0;
+    ent->state = ENTITY_STATE_IDLE;
+    if(ent->def->state_frame_count > 0)
+        ent->current_animation = &ent->def->state_frames[0];
+
+    ent->was_prev_held = false;
+    if(!ent->is_held){
+        ent->owner = NULL;
+    }
+}
+
+void destroy_entity_fully(int idx){
+    game_entity_t* ent = &scene.entities[idx];
+    ui_slot_t* ui = &scene.ui_registry[idx];
+
+    ent->active = false;
+    ent->is_held = false;
+    ent->owner = NULL;
+    ent->def = NULL;
+    ent->instance_id = 0;
+
+    if(ui->graphics_obj){
+        lv_obj_del(ui->graphics_obj);
+        ui->graphics_obj = NULL;
+    }
+
+    if(ui->asset_ptr){
+        sprite_free(ui->asset_ptr);
+        ui->asset_ptr = NULL;
+    }
+
+    ui->instance_id = 0;
+    ui->is_animating_pos = false;
+    ui->current_row = 0;
 }
 
 static void update_timed_state(game_entity_t* ent, uint32_t now_ms)

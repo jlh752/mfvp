@@ -15,18 +15,26 @@
 #define WANDER_MAX_PAUSE 10000
 #define MAX_PATHS_PER_FRAME 1
 
+#define EAT_DURATION 3000
+#define PET_CRAVE_MIN_DELAY_MS 15000
+#define PET_CRAVE_MAX_DELAY_MS 40000
+
 static void check_scene_transition(game_entity_t *ent);
 static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms);
 static void handle_hold_progression(game_entity_t *ent);
 static void drop_held_item(game_entity_t *item, game_entity_t *owner);
+static void eat_held_item(game_entity_t *item, game_entity_t *owner);
 static void apply_velocity(game_entity_t* ent, float speed);
 static void follow_path(game_entity_t* ent, float speed);
 static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* paths_started_this_frame);
+static void update_pet_craving(game_entity_t *pet, uint32_t now_ms);
+static uint16_t pick_random_craveable(void);
 
 void update_character_entity(game_entity_t *ent, uint32_t dt, uint32_t now_ms, uint8_t* paths_started_this_frame) {
     check_scene_transition(ent);
 
     if(ent->def->type == ENTITY_TYPE_PET){
+        update_pet_craving(ent, now_ms);
         handle_transition_progression(ent, now_ms);
     }
 
@@ -61,7 +69,7 @@ static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms){
     if (ent->scene_transition.active){
         if(ent->scene_transition.init_ms == 0)
             ent->scene_transition.init_ms = now_ms;
-            
+
         uint32_t ms_elapsed_start = now_ms - ent->scene_transition.init_ms;
         if(ent->scene_transition.phase == TRANSITION_PHASE_EXITING
             && (is_entity_offscreen(ent) || ms_elapsed_start > PLAYER_TRANSITION_TIMEOUT)) {
@@ -81,7 +89,11 @@ static void handle_hold_progression(game_entity_t *ent){
         for (int i = 0; i < MAX_ENTITIES; i++) {
             game_entity_t *held_ent = &scene.entities[i];
             if (held_ent->is_held && held_ent->owner == ent) {
-                drop_held_item(held_ent, held_ent->owner);
+                if(held_ent->def->type == ENTITY_TYPE_FOOD){
+                    eat_held_item(held_ent, held_ent->owner);
+                }else{
+                    drop_held_item(held_ent, held_ent->owner);
+                }
                 break;
             }
         }
@@ -117,6 +129,31 @@ static void drop_held_item(game_entity_t *item, game_entity_t *owner){
 
     item->is_held = false;
     item->owner = NULL;
+}
+
+static void eat_held_item(game_entity_t *item, game_entity_t *owner){
+    if (!item || !owner)
+        return;
+
+    ui_slot_t *item_ui = find_entity_ui(item->instance_id);
+    if (!item_ui || !item_ui->graphics_obj)
+        return;
+
+    if (item_ui->is_animating_pos)
+        return;
+
+    change_entity_state(owner, ENTITY_STATE_EAT);
+    owner->timed_state.active = true;
+    owner->timed_state.after_state = ENTITY_STATE_IDLE;
+    owner->timed_state.end_time_ms = lv_tick_get() + EAT_DURATION;
+    owner->path.active = false;
+
+    if(owner->craving.active && item->def->id == owner->craving.wanted_manifest_id){
+        owner->craving.active = false;
+        owner->craving.next_allowed_ms = lv_tick_get() + PET_CRAVE_MIN_DELAY_MS;
+    }
+
+    item->active = false;
 }
 
 static void apply_velocity(game_entity_t* ent, float speed){
@@ -211,4 +248,35 @@ static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* p
     if(success){
         (*paths_started_this_frame)++;
     }
+}
+
+static void update_pet_craving(game_entity_t *pet, uint32_t now_ms){
+    if (pet->craving.active)
+        return;
+
+    if (now_ms < pet->craving.next_allowed_ms)
+        return;
+
+    uint16_t wanted = pick_random_craveable();
+    if (!wanted)
+        return;
+
+    pet->craving.active = true;
+    pet->craving.wanted_manifest_id = wanted;
+}
+
+
+static uint16_t pick_random_craveable(void){
+    int candidates[16];
+    int count = 0;
+
+    for (int i = 0; i < scene.manifest.entity_count; i++) {
+        manifest_entity_t *e = &scene.manifest.entities[i];
+        if (e->type == ENTITY_TYPE_TOY || e->type == ENTITY_TYPE_FOOD) {
+            candidates[count++] = e->id;
+        }
+    }
+
+    if (count == 0) return 0;
+    return candidates[esp_random() % count];
 }

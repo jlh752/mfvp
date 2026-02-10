@@ -135,6 +135,10 @@ void reset_entity_for_new_scene(game_entity_t* ent){
     ent->dirty_y = true;
     ent->should_broadcast_spawn = false;
 
+    ent->craving.active = false;
+    ent->craving.wanted_manifest_id = 0;
+    ent->craving.next_allowed_ms = 0;
+
     ent->current_frame_idx = 0;
     ent->next_frame_ms = 0;
     ent->state = ENTITY_STATE_IDLE;
@@ -170,6 +174,12 @@ void destroy_entity_fully(int idx){
     ui->instance_id = 0;
     ui->is_animating_pos = false;
     ui->current_row = 0;
+
+    if (ui->thought_bubble.obj) {
+        lv_obj_del(ui->thought_bubble.obj);
+        ui->thought_bubble.obj = NULL;
+    }
+    ui->thought_bubble.id = 0;
 }
 
 static void update_timed_state(game_entity_t* ent, uint32_t now_ms)

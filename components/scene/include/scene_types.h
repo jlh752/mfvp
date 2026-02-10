@@ -64,6 +64,12 @@ typedef struct {
     uint32_t next_wander_ms;
 } wander_state_t;
 
+typedef struct {
+    bool active;
+    uint16_t wanted_manifest_id; 
+    uint32_t next_allowed_ms;
+} craving_state_t;
+
 typedef struct game_entity_t game_entity_t; 
 typedef struct game_entity_t {
     uint16_t instance_id;
@@ -91,9 +97,15 @@ typedef struct game_entity_t {
     bool should_broadcast_spawn;
     
     hold_state_t hold;
+    craving_state_t craving;
     wander_state_t wander;
     bool dirty_y;
 } game_entity_t;
+
+typedef struct {
+    lv_obj_t* obj;
+    uint16_t id;
+} ui_thought_bubble_t;
 
 typedef struct {
     uint16_t instance_id;
@@ -101,6 +113,7 @@ typedef struct {
     sprite_asset_t* asset_ptr;
     bool is_animating_pos;
     int current_row;
+    ui_thought_bubble_t thought_bubble;
 } ui_slot_t;
 
 typedef struct {

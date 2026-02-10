@@ -14,6 +14,7 @@ static void create_ui_for_entity(int slot_idx, game_entity_t* ent);
 static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec);
 static void update_z_order();
 static int entity_y_comparator(const void* a, const void* b);
+static void update_pet_thought_bubble(game_entity_t *ent, ui_slot_t *ui);
 
 //respond to changes in the game objects by manipulating the graphics objects
 void scene_render_update(int32_t current_msec){
@@ -141,6 +142,8 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
         }
         ent->was_prev_held = false;
     }
+
+    update_pet_thought_bubble(ent, ent_ui);
 }
 
 static void entity_click_cb(lv_event_t *e)
@@ -203,6 +206,87 @@ static void create_ui_for_entity(int slot_idx, game_entity_t* ent){
     }
     
     ESP_LOGI(TAG, "Spawned UI for entity %s in slot %d", ent->def->name, slot_idx);
+}
+
+#define THOUGHT_BUBBLE_PADDING  8
+static void update_pet_thought_bubble(game_entity_t *ent, ui_slot_t *ui){
+    if (ent->def->type != ENTITY_TYPE_PET)
+        return;
+
+    if (!ent->craving.active) {
+        if (ui->thought_bubble.obj) {
+            lv_obj_del(ui->thought_bubble.obj);
+            ui->thought_bubble.obj = NULL;
+            ui->thought_bubble.id = 0;
+        }
+        return;
+    }
+
+    if (!ui->thought_bubble.obj || ui->thought_bubble.id != ent->craving.wanted_manifest_id) {
+
+        if (ui->thought_bubble.obj)
+            lv_obj_del(ui->thought_bubble.obj);
+
+        manifest_entity_t* wanted = NULL;
+        for (size_t i = 0; i < scene.manifest.entity_count; i++) {
+            if (scene.manifest.entities[i].id == ent->craving.wanted_manifest_id) {
+                wanted = &scene.manifest.entities[i];
+                break;
+            }
+        }
+        if(wanted == NULL){
+            return;
+        }
+
+        lv_obj_t *bubble = lv_obj_create(scene.ui_layer);
+        ui->thought_bubble.obj = bubble;
+        ui->thought_bubble.id = ent->craving.wanted_manifest_id;
+
+        lv_obj_set_size(bubble,
+            wanted->src_info.tile_dimensions[0] + THOUGHT_BUBBLE_PADDING,
+            wanted->src_info.tile_dimensions[1] + THOUGHT_BUBBLE_PADDING);
+        lv_obj_clear_flag(bubble, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+
+        lv_obj_set_style_radius(bubble, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_bg_color(bubble, lv_color_white(), 0);
+        lv_obj_set_style_bg_opa(bubble, LV_OPA_COVER, 0);
+        lv_obj_set_style_border_color(bubble, lv_color_black(), 0);
+        lv_obj_set_style_border_width(bubble, 1, 0);
+        lv_obj_set_style_pad_all(bubble, THOUGHT_BUBBLE_PADDING, 0);
+
+        sprite_asset_t *asset = sprite_get_asset(wanted->src_info.tile_src);
+        lv_obj_t *icon = sprite_create_tile(bubble, asset,
+            wanted->src_info.tile_dimensions[0], wanted->src_info.tile_dimensions[1], 0);
+        lv_obj_center(icon);
+
+        lv_obj_t *tail = lv_obj_create(scene.ui_layer);
+        lv_obj_set_size(tail, 6, 6);
+        lv_obj_set_style_radius(tail, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_bg_color(tail, lv_color_white(), 0);
+        lv_obj_set_style_bg_opa(tail, LV_OPA_COVER, 0);
+        lv_obj_set_style_border_color(tail, lv_color_black(), 0);
+        lv_obj_set_style_border_width(tail, 1, 0);
+        lv_obj_clear_flag(tail, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+
+        lv_obj_set_user_data(bubble, tail);
+    }
+
+    int16_t px = lv_obj_get_x(ui->graphics_obj);
+    int16_t py = lv_obj_get_y(ui->graphics_obj);
+    int16_t pw = ent->def->src_info.tile_dimensions[0];
+
+    lv_obj_set_pos(ui->thought_bubble.obj,
+        px + (pw / 2),
+        py - ent->def->src_info.tile_dimensions[1]/2
+    );
+
+    lv_obj_t *tail = lv_obj_get_user_data(ui->thought_bubble.obj);
+    if (tail) {
+        lv_obj_set_pos(tail,
+            px + (pw / 2),
+                py + 4
+        );
+    }
 }
 
 static int entity_y_comparator(const void* a, const void* b){

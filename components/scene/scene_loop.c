@@ -12,8 +12,6 @@
 
 static TaskHandle_t xGameLoopTaskHandle = NULL;
 
-static const char *TAG = "scene_loop";
-
 static void game_loop_task(void *pvParameters);
 void init_game_loop(){
     xTaskCreatePinnedToCore(game_loop_task, "game_loop", 4096, NULL, 5, &xGameLoopTaskHandle, 1);

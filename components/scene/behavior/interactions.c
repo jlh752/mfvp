@@ -70,7 +70,6 @@ static void process_character_click(game_entity_t *ent){
     switch (ent->hold.phase) {
         case HOLD_PHASE_HELD:
             ent->hold.phase = HOLD_PHASE_DROP;
-            ESP_LOGI(TAG, "Character throw initiated");
             break;
 
         case HOLD_PHASE_NONE:

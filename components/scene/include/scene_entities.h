@@ -11,6 +11,7 @@ void update_entities(uint32_t dt, uint32_t now_ms);
 void bind_bg_layer_touch();
 void process_entity_click(const event_t *event);
 game_entity_t* find_entity(int16_t instance_id);
+int find_entity_index(int16_t instance_id);
 game_entity_t* find_pet();
 
 bool entity_should_preserve(const game_entity_t* ent);

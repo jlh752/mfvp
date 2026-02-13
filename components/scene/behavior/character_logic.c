@@ -3,6 +3,7 @@
 #include "esp_log.h"
 #include "esp_random.h"
 
+#include "datafiles.h"
 #include "event_bus.h"
 #include "../include/scene_types.h"
 #include "../include/scene_internal.h"
@@ -18,6 +19,7 @@
 #define EAT_DURATION 3000
 #define PET_CRAVE_MIN_DELAY_MS 15000
 #define PET_CRAVE_MAX_DELAY_MS 40000
+#define PET_CRAVE_COMPLETE_MS 5000
 
 static void check_scene_transition(game_entity_t *ent);
 static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms);
@@ -111,6 +113,14 @@ static void handle_hold_progression(game_entity_t *ent){
         toy->owner = ent;
 
         ent->hold.phase = HOLD_PHASE_HELD;
+
+        ESP_LOGI("CHARACTER", "PICK %d %d", toy->def->id, ent->craving.wanted_manifest_id);
+        if(ent->craving.phase == CRAVE_PHASE_CRAVING
+            && toy->def->type == ENTITY_TYPE_TOY
+            && toy->def->id == ent->craving.wanted_manifest_id){
+            ent->craving.phase = CRAVE_PHASE_COMPLETE;
+            ent->craving.complete_until_ms = lv_tick_get() + PET_CRAVE_COMPLETE_MS;
+        }
     }
 }
 
@@ -145,15 +155,18 @@ static void eat_held_item(game_entity_t *item, game_entity_t *owner){
     change_entity_state(owner, ENTITY_STATE_EAT);
     owner->timed_state.active = true;
     owner->timed_state.after_state = ENTITY_STATE_IDLE;
+    owner->timed_state.can_cancel = false;
     owner->timed_state.end_time_ms = lv_tick_get() + EAT_DURATION;
     owner->path.active = false;
 
-    if(owner->craving.active && item->def->id == owner->craving.wanted_manifest_id){
-        owner->craving.active = false;
-        owner->craving.next_allowed_ms = lv_tick_get() + PET_CRAVE_MIN_DELAY_MS;
+    if(owner->craving.phase == CRAVE_PHASE_CRAVING && item->def->id == owner->craving.wanted_manifest_id){
+        owner->craving.phase = CRAVE_PHASE_COMPLETE;
+        owner->craving.complete_until_ms = lv_tick_get() + PET_CRAVE_COMPLETE_MS;
     }
 
+    item->is_held = false;
     item->active = false;
+    reset_entity_for_new_scene(item);
 }
 
 static void apply_velocity(game_entity_t* ent, float speed){
@@ -251,7 +264,16 @@ static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* p
 }
 
 static void update_pet_craving(game_entity_t *pet, uint32_t now_ms){
-    if (pet->craving.active)
+    if (pet->craving.phase == CRAVE_PHASE_CRAVING)
+        return;
+
+    if (pet->craving.phase == CRAVE_PHASE_COMPLETE && now_ms >= pet->craving.complete_until_ms) {
+        pet->craving.phase = CRAVE_PHASE_NONE;
+        pet->craving.next_allowed_ms = now_ms + (esp_random() % (PET_CRAVE_MAX_DELAY_MS - PET_CRAVE_MIN_DELAY_MS));
+        return;
+    }
+
+    if(pet->craving.phase != CRAVE_PHASE_NONE)
         return;
 
     if (now_ms < pet->craving.next_allowed_ms)
@@ -261,7 +283,7 @@ static void update_pet_craving(game_entity_t *pet, uint32_t now_ms){
     if (!wanted)
         return;
 
-    pet->craving.active = true;
+    pet->craving.phase = CRAVE_PHASE_CRAVING;
     pet->craving.wanted_manifest_id = wanted;
 }
 
@@ -272,7 +294,7 @@ static uint16_t pick_random_craveable(void){
 
     for (int i = 0; i < scene.manifest.entity_count; i++) {
         manifest_entity_t *e = &scene.manifest.entities[i];
-        if (e->type == ENTITY_TYPE_TOY || e->type == ENTITY_TYPE_FOOD) {
+        if (/*e->type == ENTITY_TYPE_TOY || */e->type == ENTITY_TYPE_FOOD) {
             candidates[count++] = e->id;
         }
     }

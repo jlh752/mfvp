@@ -2,6 +2,7 @@
 #include "lvgl.h"
 #include "esp_log.h"
 
+#include "datafiles.h"
 #include "scene_internal.h"
 #include "scene_types.h"
 #include "scene_render.h"
@@ -15,6 +16,7 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
 static void update_z_order();
 static int entity_y_comparator(const void* a, const void* b);
 static void update_pet_thought_bubble(game_entity_t *ent, ui_slot_t *ui);
+static void destroy_thought_bubble(ui_slot_t* ui);
 
 //respond to changes in the game objects by manipulating the graphics objects
 void scene_render_update(int32_t current_msec){
@@ -46,6 +48,7 @@ void scene_render_update(int32_t current_msec){
         } else{
             //cleanup removed
             if (ent_ui->graphics_obj != NULL) {
+            ESP_LOGI("CLEANUIP", "%s", ent->def->name);
                 lv_obj_del(ent_ui->graphics_obj);
                 ent_ui->graphics_obj = NULL;
 
@@ -213,19 +216,31 @@ static void update_pet_thought_bubble(game_entity_t *ent, ui_slot_t *ui){
     if (ent->def->type != ENTITY_TYPE_PET)
         return;
 
-    if (!ent->craving.active) {
-        if (ui->thought_bubble.obj) {
-            lv_obj_del(ui->thought_bubble.obj);
-            ui->thought_bubble.obj = NULL;
-            ui->thought_bubble.id = 0;
-        }
+    if (ent->craving.phase == CRAVE_PHASE_NONE && ui->thought_bubble.obj) {
+        destroy_thought_bubble(ui);
         return;
     }
 
-    if (!ui->thought_bubble.obj || ui->thought_bubble.id != ent->craving.wanted_manifest_id) {
+    if (ent->craving.phase == CRAVE_PHASE_COMPLETE && ui->thought_bubble.id != INVALID_ID) {
+        ui->thought_bubble.id = INVALID_ID;
+        if (ui->thought_bubble.asset) {
+            sprite_free(ui->thought_bubble.asset);
+            ui->thought_bubble.asset = NULL;
+        }
 
-        if (ui->thought_bubble.obj)
-            lv_obj_del(ui->thought_bubble.obj);
+        lv_obj_clean(ui->thought_bubble.obj);
+        ui->thought_bubble.asset = sprite_get_asset(scene.manifest.ui_src_info.tile_src);
+        lv_obj_t *icon = sprite_create_tile(ui->thought_bubble.obj, ui->thought_bubble.asset,
+            scene.manifest.ui_src_info.tile_dimensions[0], scene.manifest.ui_src_info.tile_dimensions[1],
+            ASSET_SMILEY);
+        lv_obj_center(icon);
+        lv_obj_set_style_pad_all(icon, 0, 0);
+        
+        return;
+    }
+
+    if (ent->craving.phase == CRAVE_PHASE_CRAVING && (!ui->thought_bubble.obj || ui->thought_bubble.id != ent->craving.wanted_manifest_id)) {
+        destroy_thought_bubble(ui);
 
         manifest_entity_t* wanted = NULL;
         for (size_t i = 0; i < scene.manifest.entity_count; i++) {
@@ -247,46 +262,45 @@ static void update_pet_thought_bubble(game_entity_t *ent, ui_slot_t *ui){
             wanted->src_info.tile_dimensions[1] + THOUGHT_BUBBLE_PADDING);
         lv_obj_clear_flag(bubble, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
 
-        lv_obj_set_style_radius(bubble, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_radius(bubble, 4, 0);
         lv_obj_set_style_bg_color(bubble, lv_color_white(), 0);
         lv_obj_set_style_bg_opa(bubble, LV_OPA_COVER, 0);
         lv_obj_set_style_border_color(bubble, lv_color_black(), 0);
         lv_obj_set_style_border_width(bubble, 1, 0);
-        lv_obj_set_style_pad_all(bubble, THOUGHT_BUBBLE_PADDING, 0);
 
-        sprite_asset_t *asset = sprite_get_asset(wanted->src_info.tile_src);
-        lv_obj_t *icon = sprite_create_tile(bubble, asset,
-            wanted->src_info.tile_dimensions[0], wanted->src_info.tile_dimensions[1], 0);
+        ui->thought_bubble.asset = sprite_get_asset(wanted->src_info.tile_src);
+        lv_obj_t *icon = sprite_create_tile(bubble, ui->thought_bubble.asset,
+            wanted->src_info.tile_dimensions[0], wanted->src_info.tile_dimensions[1],
+            wanted->state_frames->frames[0]);
         lv_obj_center(icon);
-
-        lv_obj_t *tail = lv_obj_create(scene.ui_layer);
-        lv_obj_set_size(tail, 6, 6);
-        lv_obj_set_style_radius(tail, LV_RADIUS_CIRCLE, 0);
-        lv_obj_set_style_bg_color(tail, lv_color_white(), 0);
-        lv_obj_set_style_bg_opa(tail, LV_OPA_COVER, 0);
-        lv_obj_set_style_border_color(tail, lv_color_black(), 0);
-        lv_obj_set_style_border_width(tail, 1, 0);
-        lv_obj_clear_flag(tail, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
-
-        lv_obj_set_user_data(bubble, tail);
+        lv_obj_set_style_pad_all(icon, 0, 0);
     }
 
-    int16_t px = lv_obj_get_x(ui->graphics_obj);
-    int16_t py = lv_obj_get_y(ui->graphics_obj);
-    int16_t pw = ent->def->src_info.tile_dimensions[0];
+    if(ui->graphics_obj && ui->thought_bubble.obj){
+        int16_t px = lv_obj_get_x(ui->graphics_obj);
+        int16_t py = lv_obj_get_y(ui->graphics_obj);
+        int16_t pw = ent->def->src_info.tile_dimensions[0];
 
-    lv_obj_set_pos(ui->thought_bubble.obj,
-        px + (pw / 2),
-        py - ent->def->src_info.tile_dimensions[1]/2
-    );
-
-    lv_obj_t *tail = lv_obj_get_user_data(ui->thought_bubble.obj);
-    if (tail) {
-        lv_obj_set_pos(tail,
+        lv_obj_set_pos(ui->thought_bubble.obj,
             px + (pw / 2),
-                py + 4
+            py - ent->def->src_info.tile_dimensions[1]/2
         );
     }
+}
+
+static void destroy_thought_bubble(ui_slot_t* ui)
+{
+    if (!ui->thought_bubble.obj)
+        return;
+
+    if (ui->thought_bubble.asset) {
+        sprite_free(ui->thought_bubble.asset);
+        ui->thought_bubble.asset = NULL;
+    }
+
+    lv_obj_del(ui->thought_bubble.obj);
+    ui->thought_bubble.obj = NULL;
+    ui->thought_bubble.id = 0;
 }
 
 static int entity_y_comparator(const void* a, const void* b){

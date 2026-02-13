@@ -21,3 +21,11 @@ void play_entity_broadcast_fx(ui_slot_t* ent_ui, game_entity_t* ent);
 void start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *owner);
 
 void init_heap_label();
+
+#define UI_ASSET_COUNT 2
+typedef enum {
+    ASSET_0 = 0,
+    ASSET_1 = 1,
+    ASSET_SMILEY = 2
+} ui_asset_t;
+lv_obj_t* get_ui_asset(lv_obj_t* parent, ui_asset_t asset);

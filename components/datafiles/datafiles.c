@@ -48,6 +48,12 @@ esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
     if (cbor_value_map_find_value(&it, "friends_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
         parse_src_info(&array_val, &manifest->friends_src_info);
     }
+    if (cbor_value_map_find_value(&it, "food_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
+        parse_src_info(&array_val, &manifest->food_src_info);
+    }
+    if (cbor_value_map_find_value(&it, "ui_src", &array_val) == CborNoError && cbor_value_is_map(&array_val)) {
+        parse_src_info(&array_val, &manifest->ui_src_info);
+    }
 
     if (cbor_value_map_find_value(&it, "scenes", &array_val) == CborNoError && cbor_value_is_array(&array_val)) {
         cbor_value_get_array_length(&array_val, (size_t*)&manifest->scene_count);
@@ -194,6 +200,8 @@ void manifest_free(manifest_data_t* manifest) {
     free(manifest->friends_src_info.tile_src);
     free(manifest->toys_src_info.tile_src);
     free(manifest->pet_src_info.tile_src);
+    free(manifest->food_src_info.tile_src);
+    free(manifest->ui_src_info.tile_src);
 
     if (manifest->scenes != NULL) {
         for (int i = 0; i < manifest->scene_count; i++) {
@@ -450,7 +458,7 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
             default:
                 break;
         }
-    }else if(entity->type == ENTITY_TYPE_TOY){
+    }else if(entity->type == ENTITY_TYPE_TOY || entity->type == ENTITY_TYPE_FOOD){
         //add default click event of pickup
         entity->has_click = true;
         entity->click.action = ACTION_HOLD;
@@ -491,6 +499,9 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
                 break;
             case ENTITY_TYPE_TOY:
                 entity->src_info = manifest->toys_src_info;
+                break;
+            case ENTITY_TYPE_FOOD:
+                entity->src_info = manifest->food_src_info;
                 break;
             default:
             break;

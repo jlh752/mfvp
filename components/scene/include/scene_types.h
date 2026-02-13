@@ -31,6 +31,7 @@ typedef struct {
     bool active;
     entity_state_t after_state;
     uint32_t end_time_ms;
+    bool can_cancel;
 } timed_state_t;
 
 typedef enum {
@@ -57,17 +58,24 @@ typedef enum {
 
 typedef struct {
     hold_phase_t phase;
-    uint16_t target_instance_id;
+    int16_t target_instance_id;
 } hold_state_t;
 
 typedef struct {
     uint32_t next_wander_ms;
 } wander_state_t;
 
+typedef enum {
+    CRAVE_PHASE_NONE,
+    CRAVE_PHASE_CRAVING,
+    CRAVE_PHASE_COMPLETE,
+} crave_phase_t;
+
 typedef struct {
-    bool active;
-    uint16_t wanted_manifest_id; 
+    crave_phase_t phase;
+    int16_t wanted_manifest_id; 
     uint32_t next_allowed_ms;
+    uint32_t complete_until_ms;
 } craving_state_t;
 
 typedef struct game_entity_t game_entity_t; 
@@ -104,11 +112,12 @@ typedef struct game_entity_t {
 
 typedef struct {
     lv_obj_t* obj;
-    uint16_t id;
+    int16_t id;
+    sprite_asset_t* asset;
 } ui_thought_bubble_t;
 
 typedef struct {
-    uint16_t instance_id;
+    int16_t instance_id;
     lv_obj_t* graphics_obj;
     sprite_asset_t* asset_ptr;
     bool is_animating_pos;
@@ -143,7 +152,7 @@ typedef struct {
     lv_obj_t* ui_layer;
     lv_obj_t* transition_layer;
 
-    uint16_t next_instance_id;
+    int16_t next_instance_id;
     game_entity_t entities[MAX_ENTITIES];
     ui_slot_t ui_registry[MAX_ENTITIES];
     int8_t active_pet;

@@ -115,6 +115,8 @@ typedef struct {
     src_info_t friends_src_info;
     src_info_t toys_src_info;
     src_info_t pet_src_info;
+    src_info_t food_src_info;
+    src_info_t ui_src_info;
 
     manifest_scene_t* scenes;
     size_t scene_count;

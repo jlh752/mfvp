@@ -3,6 +3,7 @@
 #include "esp_log.h"
 
 #include "scene_file.h"
+#include "datafiles.h"
 #include "../include/scene_internal.h"
 #include "../include/scene_entities.h"
 
@@ -98,6 +99,19 @@ game_entity_t* find_entity(int16_t instance_id){
     return NULL;
 }
 
+int find_entity_index(int16_t instance_id){
+    for (size_t i = 0; i < MAX_ENTITIES; i++) {
+        if(scene.entities[i].active)
+        if (scene.entities[i].active &&
+            scene.entities[i].def &&
+            scene.entities[i].instance_id == instance_id) {
+            return i;
+            break;
+        }
+    }
+    return INVALID_ID;
+}
+
 game_entity_t* find_pet(){
     for (size_t i = 0; i < MAX_ENTITIES; i++) {
         if (scene.entities[i].active &&
@@ -135,7 +149,7 @@ void reset_entity_for_new_scene(game_entity_t* ent){
     ent->dirty_y = true;
     ent->should_broadcast_spawn = false;
 
-    ent->craving.active = false;
+    ent->craving.phase = CRAVE_PHASE_NONE;
     ent->craving.wanted_manifest_id = 0;
     ent->craving.next_allowed_ms = 0;
 

@@ -76,6 +76,7 @@ typedef struct {
     int16_t wanted_manifest_id; 
     uint32_t next_allowed_ms;
     uint32_t complete_until_ms;
+    uint32_t timeout_until_ms;
 } craving_state_t;
 
 typedef struct game_entity_t game_entity_t; 

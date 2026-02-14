@@ -149,10 +149,6 @@ void reset_entity_for_new_scene(game_entity_t* ent){
     ent->dirty_y = true;
     ent->should_broadcast_spawn = false;
 
-    ent->craving.phase = CRAVE_PHASE_NONE;
-    ent->craving.wanted_manifest_id = 0;
-    ent->craving.next_allowed_ms = 0;
-
     ent->current_frame_idx = 0;
     ent->next_frame_ms = 0;
     ent->state = ENTITY_STATE_IDLE;
@@ -174,6 +170,10 @@ void destroy_entity_fully(int idx){
     ent->owner = NULL;
     ent->def = NULL;
     ent->instance_id = 0;
+
+    ent->craving.phase = CRAVE_PHASE_NONE;
+    ent->craving.wanted_manifest_id = 0;
+    ent->craving.next_allowed_ms = 0;
 
     if(ui->graphics_obj){
         lv_obj_del(ui->graphics_obj);

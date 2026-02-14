@@ -20,6 +20,7 @@
 #define PET_CRAVE_MIN_DELAY_MS 15000
 #define PET_CRAVE_MAX_DELAY_MS 40000
 #define PET_CRAVE_COMPLETE_MS 5000
+#define PET_CRAVE_TIMEOUT_MS 120000
 
 static void check_scene_transition(game_entity_t *ent);
 static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms);
@@ -264,12 +265,12 @@ static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* p
 }
 
 static void update_pet_craving(game_entity_t *pet, uint32_t now_ms){
-    if (pet->craving.phase == CRAVE_PHASE_CRAVING)
-        return;
-
-    if (pet->craving.phase == CRAVE_PHASE_COMPLETE && now_ms >= pet->craving.complete_until_ms) {
+    bool complete_done = pet->craving.phase == CRAVE_PHASE_COMPLETE && now_ms >= pet->craving.complete_until_ms;
+    bool timeout_done = pet->craving.phase == CRAVE_PHASE_CRAVING && now_ms >= pet->craving.timeout_until_ms;
+    if (complete_done || timeout_done) {
         pet->craving.phase = CRAVE_PHASE_NONE;
-        pet->craving.next_allowed_ms = now_ms + (esp_random() % (PET_CRAVE_MAX_DELAY_MS - PET_CRAVE_MIN_DELAY_MS));
+        pet->craving.next_allowed_ms = now_ms +
+            (esp_random() % (PET_CRAVE_MAX_DELAY_MS - PET_CRAVE_MIN_DELAY_MS));
         return;
     }
 
@@ -285,6 +286,7 @@ static void update_pet_craving(game_entity_t *pet, uint32_t now_ms){
 
     pet->craving.phase = CRAVE_PHASE_CRAVING;
     pet->craving.wanted_manifest_id = wanted;
+    pet->craving.timeout_until_ms = now_ms + PET_CRAVE_TIMEOUT_MS;
 }
 
 

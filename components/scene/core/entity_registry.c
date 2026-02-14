@@ -53,10 +53,27 @@ void change_entity_state(game_entity_t* entity, entity_state_t state){
 
 int spawn_entity_random(manifest_entity_t* ent_def, bool should_broadcast) {
     int16_t x, y;
-    int rand_walkable_index = esp_random() % scene.walkable_count;
-    int walkable_index = scene.walkable_indexes[rand_walkable_index];
-    tile_to_xy(walkable_index, &x, &y);
-    return spawn_entity(ent_def, x, y, should_broadcast);
+    int i = 0;
+    while(i < scene.walkable_count){
+        int walkable_index = scene.walkable_indexes[esp_random() % scene.walkable_count];
+        tile_to_xy(walkable_index, &x, &y);
+        if(!entity_in_spot(x,y)){
+            return spawn_entity(ent_def, x, y, should_broadcast);
+        }
+        i++;
+    }
+    return INVALID_ID;
+}
+
+bool entity_in_spot(int16_t x, int16_t y){
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        if(scene.entities[i].active)
+            ESP_LOGI("THROW", "%f %d %f %d %d", scene.entities[i].x, x, scene.entities[i].y, y, scene.entities[i].x == x && scene.entities[i].y == y ? 1 : 0);
+        if(scene.entities[i].active && scene.entities[i].x == x && scene.entities[i].y == y){
+            return true;
+        }
+    }
+    return false;
 }
 
 int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_broadcast) {

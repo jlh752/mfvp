@@ -10,6 +10,7 @@
 #include "scene_pathfinding.h"
 #include "event_bus.h"
 #include "game_state.h"
+#include "datafiles.h"
 
 static const char *TAG = "scene_events";
 
@@ -22,9 +23,11 @@ static void process_nfc(const event_t* event) {
             continue;
         if (strcmp(scene.manifest.entities[i].name, nfc_name) == 0) {
             manifest_entity_t *ent = &scene.manifest.entities[i];
-            spawn_entity_random(ent, true);
-            ESP_LOGI(TAG, "Spawned NFC Entity: %s", ent->name);
-            found = true;
+            int result = spawn_entity_random(ent, true);
+            if(result != INVALID_ID){
+                ESP_LOGI(TAG, "Spawned NFC Entity: %s", ent->name);
+                found = true;
+            }
             break;
         }
     }

@@ -13,6 +13,7 @@ void process_entity_click(const event_t *event);
 game_entity_t* find_entity(int16_t instance_id);
 int find_entity_index(int16_t instance_id);
 game_entity_t* find_pet();
+bool entity_in_spot(int16_t x, int16_t y);
 
 bool entity_should_preserve(const game_entity_t* ent);
 void reset_entity_for_new_scene(game_entity_t* ent);

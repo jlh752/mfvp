@@ -6,6 +6,7 @@
 #include "scene_internal.h"
 #include "scene_types.h"
 #include "scene_pathfinding.h"
+#include "scene_entities.h"
 
 static const char *TAG = "pathfinding";
 
@@ -203,9 +204,11 @@ bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_rad
 
         int idx = ty * map_w + tx;
         if (scene.scene_data.walkable_map[idx] == 1) {
-            *out_tx = tx;
-            *out_ty = ty;
-            return true;
+            if(!entity_in_spot(tx*s->src_info.tile_dimensions[0], ty*s->src_info.tile_dimensions[1])){
+                *out_tx = tx;
+                *out_ty = ty;
+                return true;
+            }
         }
     }
 
@@ -220,9 +223,11 @@ bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_rad
 
                 int idx = ty * map_w + tx;
                 if (scene.scene_data.walkable_map[idx] == 1) {
-                    *out_tx = tx;
-                    *out_ty = ty;
-                    return true;
+                    if(!entity_in_spot(tx*s->src_info.tile_dimensions[0], ty*s->src_info.tile_dimensions[1])){
+                        *out_tx = tx;
+                        *out_ty = ty;
+                        return true;
+                    }
                 }
             }
         }

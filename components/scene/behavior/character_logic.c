@@ -136,10 +136,11 @@ static void drop_held_item(game_entity_t *item, game_entity_t *owner){
     if (item_ui->is_animating_pos)
         return;
 
-    start_throw_animation(item, item_ui, owner);
-
-    item->is_held = false;
-    item->owner = NULL;
+    bool success = start_throw_animation(item, item_ui, owner);
+    if(success){
+        item->is_held = false;
+        item->owner = NULL;
+    }
 }
 
 static void eat_held_item(game_entity_t *item, game_entity_t *owner){

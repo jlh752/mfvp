@@ -1,5 +1,6 @@
 #include "stdint.h"
 #include "lvgl.h"
+#include "esp_log.h"
 
 #include "../../include/scene_entities.h"
 #include "../../include/scene_internal.h"
@@ -10,19 +11,19 @@ static const int32_t ANIM_PROPORTION_MAX = 1000;
 static void throw_anim_exec_cb(void *var, int32_t v);
 static void throw_anim_ready_cb(lv_anim_t *a);
 
-void start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *owner)
+bool start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *owner)
 {
     scene_definition_t *s = &scene.scene_data;
 
     int16_t tx, ty;
     if (!find_nearby_walkable_tile(owner, 2, 3, &tx, &ty))
-        return;
-
+        return false;
+        
     int16_t end_x = tx * s->src_info.tile_dimensions[0];
     int16_t end_y = ty * s->src_info.tile_dimensions[1];
 
     throw_anim_ctx_t *ctx = lv_mem_alloc(sizeof(*ctx));
-    if (!ctx) return;
+    if (!ctx) return false;
 
     ctx->obj = ui->graphics_obj;
     ctx->start_x = lv_obj_get_x(ui->graphics_obj);
@@ -42,6 +43,7 @@ void start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *ow
     lv_anim_set_time(&a, 500);
     lv_anim_set_path_cb(&a, lv_anim_path_linear);
     lv_anim_start(&a);
+    return true;
 }
 
 static void throw_anim_exec_cb(void *var, int32_t v)

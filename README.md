@@ -17,16 +17,14 @@ implement sounds
 
 interact ping effect
 
-crave dissapear after a few minutes
-
-spawn random and throw won't pick cell occupied by entity
-
 bin spawn position
     throwaway state machine
     level can override bin by having own entity with bin event and not specifying bin position
 
 throw toy to friend (or friend to pet) logic
 friends randomly pickup food or toys and can eat it when pressed
+
+train style animation for entities (cars, things in river, etc)
 
 music switch
 volume encoder with interface popup

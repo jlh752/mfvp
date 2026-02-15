@@ -2,6 +2,8 @@
 #include "lvgl.h"
 #include "esp_log.h"
 
+#include "../include/scene_types.h"
+#include "../include/scene_render.h"
 #include "../include/scene_entities.h"
 #include "../include/scene_internal.h"
 #include "../include/scene_pathfinding.h"
@@ -13,10 +15,10 @@ static const char *TAG = "scene_interactions";
 static void game_bg_touch_cb(lv_event_t *e);
 static void entity_do_wave(game_entity_t *pet);
 
-static void process_hold_click(game_entity_t *ent);
-static void process_animate_click(game_entity_t *ent);
-static void process_transition_click(game_entity_t *ent);
-static void process_character_click(game_entity_t *pet);
+static bool process_hold_click(game_entity_t *ent);
+static bool process_animate_click(game_entity_t *ent);
+static bool process_transition_click(game_entity_t *ent);
+static bool process_character_click(game_entity_t *pet);
 static void cancel_transition_pathing();
 static void cancel_path_wrap(game_entity_t* ent);
 
@@ -39,44 +41,63 @@ static void game_bg_touch_cb(lv_event_t *e){
     event_bus_post(&ev);
 }
 
-void process_entity_click(const event_t *event)
+bool process_entity_click(const event_t *event)
 {
     int16_t instance_id = event->data.ui.target;
     game_entity_t *ent = find_entity(instance_id);
     if (!ent || !ent->def || !ent->def->has_click)
-        return;
-
+        return false;
+    bool triggered = false;
     if (ent->def->type == ENTITY_TYPE_PET || ent->def->type == ENTITY_TYPE_FRIEND){
-        process_character_click(ent);
+        if(process_character_click(ent))
+            triggered = true;
     }
 
     const entity_click_t *click = &ent->def->click;
     switch (click->action) {
         case ACTION_ANIMATE:
-            process_animate_click(ent);
+            if(process_animate_click(ent))
+                triggered = true;
             break;
         case ACTION_SCENE_TRANSITION: 
-            process_transition_click(ent);
+            if(process_transition_click(ent))
+                triggered = true;
             break;
         case ACTION_HOLD:
-            process_hold_click(ent);
+            if(process_hold_click(ent))
+                triggered = true;
             break;
         default:
             break;
     }
+    ESP_LOGI("EVENT", "%d", triggered ? 1 : 0);
+    if(triggered){
+        int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
+        int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
+        event_t ev = {.type = EVENT_TYPE_ACTION_ACCEPTED};
+        ev.data.move_request.x = ent->x / tile_w;
+        ev.data.move_request.y = ent->y / tile_h;
+        ev.data.move_request.instance_id = ent->instance_id;
+        event_bus_post(&ev);
+    }
+    return triggered;
 }
 
-static void process_character_click(game_entity_t *ent){
+static bool process_character_click(game_entity_t *ent){
+    bool triggered = false;
     switch (ent->hold.phase) {
         case HOLD_PHASE_HELD:
             ent->hold.phase = HOLD_PHASE_DROP;
+            triggered = true;
             break;
 
         case HOLD_PHASE_NONE:
         default:
             entity_do_wave(ent);
+            triggered = true;
             break;
     }
+    return triggered;
 }
 
 static void entity_do_wave(game_entity_t *ent){
@@ -87,7 +108,7 @@ static void entity_do_wave(game_entity_t *ent){
     ent->timed_state.end_time_ms = lv_tick_get() + PLAYER_WAVE_DURATION_MS;
 }
 
-static void process_animate_click(game_entity_t *ent){
+static bool process_animate_click(game_entity_t *ent){
     const entity_click_t *click = &ent->def->click;
     cancel_path_wrap(ent);
     change_entity_state(ent, click->data.animate.state);
@@ -95,15 +116,17 @@ static void process_animate_click(game_entity_t *ent){
     ent->timed_state.after_state = click->data.animate.after_state;
 
     ent->timed_state.end_time_ms = lv_tick_get() + (click->data.animate.duration);
+    return true;
 }
 
-static void process_transition_click(game_entity_t *ent){
+static bool process_transition_click(game_entity_t *ent){
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
 
     int16_t target_tile_x = ent->x / tile_w;
     int16_t target_tile_y = ent->y / tile_h;
 
+    bool triggered = false;
     for(int i = 0; i < MAX_ENTITIES; i++){
         game_entity_t* curr_ent = &scene.entities[i];
         if(curr_ent->active
@@ -114,7 +137,7 @@ static void process_transition_click(game_entity_t *ent){
                 ESP_LOGW(TAG, "No path to scene trigger");
                 continue;
             }
-
+            triggered = true;
             curr_ent->scene_transition.active = true;
             curr_ent->scene_transition.phase = TRANSITION_PHASE_PATHING;
             curr_ent->scene_transition.init_ms = 0;
@@ -123,15 +146,16 @@ static void process_transition_click(game_entity_t *ent){
             curr_ent->scene_transition.def.completion_sound = ent->def->click.data.transition.completion_sound;
         }
     }
+    return triggered;
 }
 
-static void process_hold_click(game_entity_t *ent){
+static bool process_hold_click(game_entity_t *ent){
     game_entity_t* pet = find_pet();
     if(pet == NULL)
-        return;
+        return false;
 
     if (pet->hold.phase != HOLD_PHASE_NONE)
-        return;
+        return false;
 
     cancel_path_wrap(pet);
 
@@ -146,6 +170,7 @@ static void process_hold_click(game_entity_t *ent){
         pet->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
         pet->hold.target_instance_id = ent->instance_id;
     }
+    return true;
 }
 
 static void cancel_path_wrap(game_entity_t* ent){

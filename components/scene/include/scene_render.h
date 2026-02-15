@@ -17,6 +17,7 @@ ui_slot_t* find_entity_ui(int16_t instance_id);
 
 void start_animation(ui_slot_t* u_slot, entity_animation_t animation, int16_t duration);
 void play_move_fx(int16_t x, int16_t y);
+void play_interact_fx(int16_t x, int16_t y);
 void play_entity_broadcast_fx(ui_slot_t* ent_ui, game_entity_t* ent);
 bool start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *owner);
 

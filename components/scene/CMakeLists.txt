@@ -18,6 +18,7 @@ idf_component_register(
         "render/animations/entity_animation.c"
         "render/animations/throw.c"
         "render/animations/ping_fx.c"
+        "render/animations/interact_fx.c"
         "render/animations/scene_transition.c"
         "render/animations/callbacks.c"
         "utils/scene_coords.c"

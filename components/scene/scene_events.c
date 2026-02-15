@@ -82,6 +82,9 @@ static void on_event(void *ctx, const event_t *event)
             game_entity_t* target_ent = find_entity(event->data.move_request.instance_id);
             try_path(target_ent, event->data.move_request.x, event->data.move_request.y, true);
             break;
+        case EVENT_TYPE_ACTION_ACCEPTED:            
+            play_interact_fx(event->data.move_request.x, event->data.move_request.y);
+            break;
         case EVENT_TYPE_ENTITY_CLICK:
         ESP_LOGI(TAG, "EVENT entity %d %d", event->type, event->data.ui.target);
             process_entity_click(event);
@@ -113,6 +116,7 @@ const event_listener_t *scene_events_create_listener()
         | EVENT_MASK(EVENT_TYPE_CLOSEMENU)
         | EVENT_MASK(EVENT_TYPE_UNPAUSE)
         | EVENT_MASK(EVENT_TYPE_MOVE_ACCEPTED)
+        | EVENT_MASK(EVENT_TYPE_ACTION_ACCEPTED)
         | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_MIDWAY)
         | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_CANCEL);
 

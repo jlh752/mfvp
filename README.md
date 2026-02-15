@@ -15,8 +15,6 @@ todo
 sound module
 implement sounds
 
-interact ping effect
-
 bin spawn position
     throwaway state machine
     level can override bin by having own entity with bin event and not specifying bin position

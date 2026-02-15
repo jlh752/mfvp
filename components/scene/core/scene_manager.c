@@ -14,6 +14,7 @@ static const char *TAG = "scene_entities";
 static manifest_entity_t* find_pet_definition();
 static void populate_walkable_lookup();
 static void spawn_pet();
+static void spawn_bin();
 static esp_err_t find_transition_location(int16_t* x, int16_t* y);
 
 void scene_entities_populate(){
@@ -34,18 +35,13 @@ void scene_entities_populate(){
         tile_to_xy(ent_def->tile_location, &x, &y);
         spawn_entity(ent_def, x, y, false);
     }
+
+    //spawn bin after entity spawn sequence in case level has custom bin
+    spawn_bin();
 }
 
 static void spawn_pet(){
-    bool pet_alive = false;
-    for(int i = 0; i < MAX_ENTITIES; i++){
-        if(scene.entities[i].active && scene.entities[i].def &&
-           scene.entities[i].def->type == ENTITY_TYPE_PET){
-            pet_alive = true;
-            break;
-        }
-    }
-
+    bool pet_alive = find_pet() != NULL;
     if(!pet_alive){
         scene.active_pet = INVALID_ID;
         manifest_entity_t* pet_def = find_pet_definition();
@@ -57,6 +53,38 @@ static void spawn_pet(){
         }
         spawn_entity(pet_def, x, y, false);
     }
+}
+
+static void spawn_bin(){        
+    bool found_bin = false;
+    for (size_t i = 0; i < MAX_ENTITIES; i++) {
+        if (scene.entities[i].active &&
+            scene.entities[i].def &&
+            scene.entities[i].def->has_click &&
+            scene.entities[i].def->click.action == ACTION_BIN){
+            found_bin = true;
+            break;
+        }
+    }
+
+    if(found_bin)
+        return;
+
+    //we need to spawn a bin based on the default def
+    manifest_entity_t* bin_def = NULL;
+    for(size_t i = 0; i < scene.manifest.entity_count; i++){
+        if(scene.manifest.entities[i].has_click &&
+            scene.manifest.entities[i].click.action == ACTION_BIN){
+            bin_def = &scene.manifest.entities[i];
+        }
+    }
+
+    if(bin_def == NULL)
+        return;
+
+    int16_t x, y;
+    tile_to_xy(scene.scene_data.bin_index, &x, &y);
+    spawn_entity(bin_def, x, y, false);
 }
 
 static esp_err_t find_transition_location(int16_t* x, int16_t* y){

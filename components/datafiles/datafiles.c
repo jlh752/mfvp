@@ -131,7 +131,15 @@ esp_err_t scene_load(const char* path, scene_definition_t* scene, manifest_data_
     if (cbor_value_map_find_value(&it, "pet_start", &val) == CborNoError) {
         int start;
         cbor_value_get_int(&val, &start);
-        scene->pet_start_index = (int8_t)start;
+        scene->pet_start_index = (int16_t)start;
+    }
+    
+    if (cbor_value_map_find_value(&it, "bin_tile", &val) == CborNoError) {
+        int start;
+        cbor_value_get_int(&val, &start);
+        scene->bin_index = (int16_t)start;
+    }else{
+        scene->bin_index =  INVALID_ID;
     }
 
     if (cbor_value_map_find_value(&it, "dimensions", &val) == CborNoError && cbor_value_is_array(&val)) {

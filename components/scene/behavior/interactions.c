@@ -16,6 +16,7 @@ static void game_bg_touch_cb(lv_event_t *e);
 static void entity_do_wave(game_entity_t *pet);
 
 static bool process_hold_click(game_entity_t *ent);
+static bool process_bin_click(game_entity_t *ent);
 static bool process_animate_click(game_entity_t *ent);
 static bool process_transition_click(game_entity_t *ent);
 static bool process_character_click(game_entity_t *pet);
@@ -67,10 +68,14 @@ bool process_entity_click(const event_t *event)
             if(process_hold_click(ent))
                 triggered = true;
             break;
+        case ACTION_BIN:
+            if(process_bin_click(ent))
+                triggered = true;
+            break;
         default:
             break;
     }
-    ESP_LOGI("EVENT", "%d", triggered ? 1 : 0);
+
     if(triggered){
         int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
         int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
@@ -170,6 +175,30 @@ static bool process_hold_click(game_entity_t *ent){
         pet->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
         pet->hold.target_instance_id = ent->instance_id;
     }
+    return true;
+}
+
+static bool process_bin_click(game_entity_t *ent){
+    /*game_entity_t* pet = find_pet();
+    if(pet == NULL)
+        return false;
+
+    if (pet->hold.phase != HOLD_PHASE_NONE)
+        return false;
+
+    cancel_path_wrap(pet);
+
+    int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
+    int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
+    int16_t tx = ent->x / tile_w;
+    int16_t ty = ent->y / tile_h;
+
+    if (!find_path(pet, tx, ty)) {
+        pet->hold.phase = HOLD_PHASE_NONE;
+    }else{
+        pet->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
+        pet->hold.target_instance_id = ent->instance_id;
+    }*/
     return true;
 }
 

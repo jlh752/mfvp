@@ -183,6 +183,27 @@
                     "frames": [4]
                 }
             ]
+        },
+        {
+            "id": 8,
+            "name": "bin",
+            "type": 0,
+            "src_info": {
+                "tile_src": "images/decorations.bin",
+                "tile_dimensions": [32,32],
+                "tile_count": [8,1]
+            },
+            "state_frames": [
+                {
+                    "state": 0,
+                    "anim_speed": 0,
+                    "frames": [1]
+                }
+            ],
+            "click": {
+                "action":5,
+                "animation":1
+            }
         }
     ],
     "pets_src": {

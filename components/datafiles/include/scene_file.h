@@ -20,5 +20,6 @@ typedef struct {
     manifest_entity_t* entities;
     size_t entity_count;
 
-    int8_t pet_start_index;
+    int16_t pet_start_index;
+    int16_t bin_index;
 } scene_definition_t;

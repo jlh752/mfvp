@@ -242,4 +242,12 @@ void cancel_entity_path(game_entity_t *ent){
     ent->path.current_index = 0;
     ent->velocity_x = 0;
     ent->velocity_y = 0;
+    
+    if(ent->scene_transition.phase == TRANSITION_PHASE_PATHING){
+        ent->scene_transition.phase = TRANSITION_PHASE_NONE;
+    }
+
+    if(ent->hold.phase == HOLD_PHASE_PATH_TO_TARGET){
+        ent->hold.phase = HOLD_PHASE_NONE;
+    }
 }

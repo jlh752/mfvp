@@ -18,9 +18,11 @@ implement sounds
 bin spawn position
     throwaway state machine
     level can override bin by having own entity with bin event and not specifying bin position
+    when pathing to bin, just go to a free neighbouring square, not the bin square
 
-throw toy to friend (or friend to pet) logic
+throw toy to friend (or friend to pet) logic - hijack the free space logic
 friends randomly pickup food or toys and can eat it when pressed
+    will need to run on a timer or something
 
 train style animation for entities (cars, things in river, etc)
 

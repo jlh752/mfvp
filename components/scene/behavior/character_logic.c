@@ -25,6 +25,7 @@
 static void check_scene_transition(game_entity_t *ent);
 static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms);
 static void handle_hold_progression(game_entity_t *ent);
+static void handle_bin_progression(game_entity_t *ent);
 static void drop_held_item(game_entity_t *item, game_entity_t *owner);
 static void eat_held_item(game_entity_t *item, game_entity_t *owner);
 static void apply_velocity(game_entity_t* ent, float speed);
@@ -42,6 +43,7 @@ void update_character_entity(game_entity_t *ent, uint32_t dt, uint32_t now_ms, u
     }
 
     handle_hold_progression(ent);
+    handle_bin_progression(ent);
     
     if (ent->def->type == ENTITY_TYPE_FRIEND) {
         update_friend_wander(ent, now_ms, paths_started_this_frame);
@@ -122,6 +124,22 @@ static void handle_hold_progression(game_entity_t *ent){
             ent->craving.phase = CRAVE_PHASE_COMPLETE;
             ent->craving.complete_until_ms = lv_tick_get() + PET_CRAVE_COMPLETE_MS;
         }
+    }
+}
+
+static void handle_bin_progression(game_entity_t *ent){
+    if (!ent->path.active && ent->bin.phase == BIN_PHASE_PATH_TO_TARGET) {
+        game_entity_t* toy = find_entity(ent->hold.target_instance_id);
+        if(toy != NULL){
+            toy->x = ent->x;
+            toy->y = ent->y;
+            toy->bin.going_in_bin = true;
+            toy->bin.target_instance_id = ent->bin.target_instance_id;
+            toy->is_held = NULL;
+            toy->owner = NULL;
+            ent->hold.phase = HOLD_PHASE_NONE;
+        }
+        ent->bin.phase = BIN_PHASE_NONE;
     }
 }
 
@@ -289,7 +307,6 @@ static void update_pet_craving(game_entity_t *pet, uint32_t now_ms){
     pet->craving.wanted_manifest_id = wanted;
     pet->craving.timeout_until_ms = now_ms + PET_CRAVE_TIMEOUT_MS;
 }
-
 
 static uint16_t pick_random_craveable(void){
     int candidates[16];

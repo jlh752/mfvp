@@ -15,6 +15,7 @@ idf_component_register(
         "render/layers.c"
         "render/tiles.c"
         "render/animations/entity_broadcast.c"
+        "render/animations/entity_bin.c"
         "render/animations/entity_animation.c"
         "render/animations/throw.c"
         "render/animations/ping_fx.c"

@@ -192,6 +192,10 @@ void destroy_entity_fully(int idx){
     ent->craving.wanted_manifest_id = 0;
     ent->craving.next_allowed_ms = 0;
 
+    ent->bin.going_in_bin = false;
+    ent->bin.phase = BIN_PHASE_NONE;
+    ent->bin.target_instance_id = 0;
+
     if(ui->graphics_obj){
         lv_obj_del(ui->graphics_obj);
         ui->graphics_obj = NULL;

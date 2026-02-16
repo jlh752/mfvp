@@ -6,6 +6,7 @@
 #include "scene_internal.h"
 #include "scene_types.h"
 #include "scene_render.h"
+#include "scene_entities.h"
 
 #define CLICKABLE_MARGIN 4//extra click area for clickable entities
 
@@ -62,6 +63,7 @@ void scene_render_update(int32_t current_msec){
     }
 }
 
+#define BIN_THROW_DURATION 500
 static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec){
     if (!ent_ui || !ent_ui->graphics_obj) return;
 
@@ -86,6 +88,12 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
         //characters with 1 frame animations should not start with 0 speed to let them transition to new single frame states
         if(ent->current_animation->frame_count == 1)
             ent->current_animation->animation_speed = 0;
+    }
+
+    if(ent->bin.going_in_bin && !ent_ui->is_animating_pos){
+        game_entity_t* bin = find_entity(ent->bin.target_instance_id);
+        if(bin != NULL)
+            play_entity_bin_fx(ent_ui, ent, BIN_THROW_DURATION, bin->x, bin->y);
     }
 
     if(!ent->is_held && !ent_ui->is_animating_pos && ent->dirty_y)

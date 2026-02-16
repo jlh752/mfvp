@@ -179,27 +179,30 @@ static bool process_hold_click(game_entity_t *ent){
 }
 
 static bool process_bin_click(game_entity_t *ent){
-    /*game_entity_t* pet = find_pet();
+    game_entity_t* pet = find_pet();
     if(pet == NULL)
         return false;
 
-    if (pet->hold.phase != HOLD_PHASE_NONE)
+    if (pet->hold.phase != HOLD_PHASE_HELD)
         return false;
 
     cancel_path_wrap(pet);
 
+    int16_t offsets[4][2] = {{1,0}, {-1,0}, {0,1}, {0,-1}};
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
     int16_t tx = ent->x / tile_w;
     int16_t ty = ent->y / tile_h;
-
-    if (!find_path(pet, tx, ty)) {
-        pet->hold.phase = HOLD_PHASE_NONE;
-    }else{
-        pet->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
-        pet->hold.target_instance_id = ent->instance_id;
-    }*/
-    return true;
+    int16_t x_multiplier = ent->x > pet->x ? -1 : 1;//ensure closest
+    int16_t y_multiplier = ent->y > pet->y ? -1 : 1;
+    for(int i = 0; i < 4; i++){
+        if (find_path(pet, tx + offsets[i][0]*x_multiplier, ty + offsets[i][1]*y_multiplier)) {
+            pet->bin.phase = BIN_PHASE_PATH_TO_TARGET;
+            pet->bin.target_instance_id = ent->instance_id;
+            return true;
+        }
+    }
+    return false;
 }
 
 static void cancel_path_wrap(game_entity_t* ent){
@@ -211,7 +214,6 @@ static void cancel_path_wrap(game_entity_t* ent){
 }
 
 static void cancel_transition_pathing(){
-    ESP_LOGI("CANCEL", "CANCEL");
     for(int i = 0; i < MAX_ENTITIES; i++){
         game_entity_t* curr_ent = &scene.entities[i];
         curr_ent->scene_transition.active = false;

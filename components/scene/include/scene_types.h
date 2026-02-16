@@ -79,6 +79,17 @@ typedef struct {
     uint32_t timeout_until_ms;
 } craving_state_t;
 
+typedef enum {
+    BIN_PHASE_NONE,
+    BIN_PHASE_PATH_TO_TARGET
+} bin_phase_t;
+
+typedef struct {
+    bin_phase_t phase;
+    int16_t target_instance_id;
+    bool going_in_bin;
+} bin_state_t;
+
 typedef struct game_entity_t game_entity_t; 
 typedef struct game_entity_t {
     uint16_t instance_id;
@@ -106,6 +117,7 @@ typedef struct game_entity_t {
     bool should_broadcast_spawn;
     
     hold_state_t hold;
+    bin_state_t bin;
     craving_state_t craving;
     wander_state_t wander;
     bool dirty_y;

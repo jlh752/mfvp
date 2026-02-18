@@ -12,17 +12,19 @@ architecture diagrams
 
 todo
 ====
+screen size proper
+
 sound module
 implement sounds
 
-bin spawn position
-    throwaway state machine
-    level can override bin by having own entity with bin event and not specifying bin position
-    when pathing to bin, just go to a free neighbouring square, not the bin square
-
-throw toy to friend (or friend to pet) logic - hijack the free space logic
 friends randomly pickup food or toys and can eat it when pressed
     will need to run on a timer or something
+friends will randomly throw
+
+
+train yard
+town with cars
+constgructions site
 
 train style animation for entities (cars, things in river, etc)
 
@@ -35,6 +37,7 @@ led stuff
 gather here button
 pet switch button - pet need an indicator?
     pet runs away and new one walks in
+hat change button or colour change
 
 haptics
 

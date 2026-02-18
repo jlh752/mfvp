@@ -66,14 +66,43 @@ int spawn_entity_random(manifest_entity_t* ent_def, bool should_broadcast) {
 }
 
 bool entity_in_spot(int16_t x, int16_t y){
+    int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
+    int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
+
     for(int i = 0; i < MAX_ENTITIES; i++){
-        if(scene.entities[i].active)
-            ESP_LOGI("THROW", "%f %d %f %d %d", scene.entities[i].x, x, scene.entities[i].y, y, scene.entities[i].x == x && scene.entities[i].y == y ? 1 : 0);
-        if(scene.entities[i].active && scene.entities[i].x == x && scene.entities[i].y == y){
-            return true;
+        if(scene.entities[i].active){
+            if(scene.entities[i].x >= x && scene.entities[i].x <= x+tile_w
+                && scene.entities[i].y >= y && scene.entities[i].y <= y+tile_h){
+                return true;
+            }
         }
     }
     return false;
+}
+game_entity_t* find_entity_near_entity(game_entity_t* ent, int16_t radius, const entity_type_t *types, int type_count){
+    int32_t radius_sq = (int32_t)(radius * radius);
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        game_entity_t *e = &scene.entities[i];
+        if(e == ent) continue;
+        if(!e->active) continue;
+        bool match = false;
+        for(int t = 0; t < type_count; t++) {
+            if(e->def->type == types[t]) {
+                match = true;
+                break;
+            }
+        }
+
+        if(!match) continue;
+
+        int32_t dx = e->x - ent->x;
+        int32_t dy = e->y - ent->y;
+        if((dx * dx + dy * dy) <= radius_sq) {
+            return e;
+        }
+    }
+
+    return NULL;
 }
 
 int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_broadcast) {

@@ -181,7 +181,7 @@ static void debug_dump_walkable_map() {
     }
 }
 
-bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_radius, int16_t *out_tx, int16_t *out_ty)
+bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_radius, int16_t* out_tx, int16_t* out_ty)
 {
     scene_definition_t *s = &scene.scene_data;
     int16_t map_w = s->dimensions[0];
@@ -194,16 +194,19 @@ bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_rad
         int r = min_radius + rand() % (max_radius - min_radius + 1);
         int dx = (rand() % (2 * r + 1)) - r;
         int dy = (rand() % (2 * r + 1)) - r;
-
-        if (abs(dx) + abs(dy) < min_radius) continue;
+        
+        if (abs(dx) + abs(dy) < min_radius)
+            continue;
 
         int tx = ox + dx;
         int ty = oy + dy;
 
-        if (tx < 0 || ty < 0 || tx >= map_w || ty >= map_h) continue;
+        if (tx < 0 || ty < 0 || tx >= map_w || ty >= map_h)
+            continue;
 
         int idx = ty * map_w + tx;
         if (scene.scene_data.walkable_map[idx] == 1) {
+
             if(!entity_in_spot(tx*s->src_info.tile_dimensions[0], ty*s->src_info.tile_dimensions[1])){
                 *out_tx = tx;
                 *out_ty = ty;

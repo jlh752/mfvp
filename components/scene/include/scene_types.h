@@ -144,6 +144,7 @@ typedef struct {
     int16_t start_y;
     int16_t end_x;
     int16_t end_y;
+    game_entity_t* target;
 } throw_anim_ctx_t;
 
 typedef struct {

@@ -100,10 +100,10 @@ static void throw_anim_ready_cb(lv_anim_t *a)
             end_x = ctx->target->x;
             end_y = ctx->target->y;
             if(ctx->target->hold.phase == HOLD_PHASE_NONE){
-                ctx->target->hold.phase = HOLD_PHASE_HELD;
+                cancel_entity_path(ctx->target);//require cancel path so target will register picking it up
+                ctx->target->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
                 ctx->target->hold.target_instance_id = ent->instance_id;
-                ent->is_held = true;
-                ent->owner = ctx->target;
+                ent->is_held = false;
             }
         } else {
             end_x = ctx->end_x;

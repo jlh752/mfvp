@@ -90,6 +90,11 @@ typedef struct {
     bool going_in_bin;
 } bin_state_t;
 
+typedef struct {
+    int32_t next_pickup_check;
+    int32_t next_action;
+} friend_action_t;
+
 typedef struct game_entity_t game_entity_t; 
 typedef struct game_entity_t {
     uint16_t instance_id;
@@ -120,6 +125,7 @@ typedef struct game_entity_t {
     bin_state_t bin;
     craving_state_t craving;
     wander_state_t wander;
+    friend_action_t friend_action;
     bool dirty_y;
 } game_entity_t;
 

@@ -2,6 +2,7 @@
 #include "stdbool.h"
 #include "esp_log.h"
 #include "scene.h"
+#include "scene_fx.h"
 #include "scene_entities.h"
 #include "scene_render.h"
 #include "scene_internal.h"
@@ -75,7 +76,12 @@ static void on_event(void *ctx, const event_t *event)
             if(accept_ent){
                 accept_ent->timed_state.active = false;
             }
-            play_move_fx(event->data.move_request.x, event->data.move_request.y);
+            fx_msg_t ping_msg = {
+                .type = FX_PING,
+                .x = event->data.move_request.x,
+                .y = event->data.move_request.y
+            };
+            scene_fx_enqueue(&ping_msg);
             break;
         case EVENT_TYPE_MOVE_REQUEST:
             ESP_LOGI(TAG, "move request x:%d y:%d inst: %d", event->data.move_request.x, event->data.move_request.y, event->data.move_request.instance_id);
@@ -83,7 +89,12 @@ static void on_event(void *ctx, const event_t *event)
             try_path(target_ent, event->data.move_request.x, event->data.move_request.y, true);
             break;
         case EVENT_TYPE_ACTION_ACCEPTED:            
-            play_interact_fx(event->data.move_request.x, event->data.move_request.y);
+            fx_msg_t interact_msg = {
+                .type = FX_INTERACT,
+                .x = event->data.move_request.x,
+                .y = event->data.move_request.y
+            };
+            scene_fx_enqueue(&interact_msg);
             break;
         case EVENT_TYPE_ENTITY_CLICK:
         ESP_LOGI(TAG, "EVENT entity %d %d", event->type, event->data.ui.target);

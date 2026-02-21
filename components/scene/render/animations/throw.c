@@ -2,6 +2,7 @@
 #include "lvgl.h"
 #include "esp_log.h"
 
+#include "../../include/scene_fx.h"
 #include "../../include/scene_entities.h"
 #include "../../include/scene_internal.h"
 #include "../../include/scene_types.h"
@@ -11,33 +12,17 @@ static const int32_t ANIM_PROPORTION_MAX = 1000;
 static void throw_anim_exec_cb(void *var, int32_t v);
 static void throw_anim_ready_cb(lv_anim_t *a);
 
-bool start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *owner){
-    static int16_t min_radius = 2;
-    static int16_t max_radius = 3;
-    scene_definition_t *s = &scene.scene_data;
-
-    entity_type_t types[] = { ENTITY_TYPE_FRIEND, ENTITY_TYPE_PET };
-    game_entity_t* target = find_entity_near_entity(owner,
-        max_radius*scene.scene_data.src_info.tile_dimensions[0],
-        types, 2);
-
-    int16_t tx = 0, ty = 0;
-    if(target == NULL){
-        if (!find_nearby_walkable_tile(owner, min_radius, max_radius, &tx, &ty)){
-            return false;
-        }
-    }
-
+void start_throw_animation(ui_slot_t *ui, int16_t x, int16_t y, game_entity_t* target){
     throw_anim_ctx_t *ctx = lv_mem_alloc(sizeof(*ctx));
-    if (!ctx) return false;
+    if (!ctx) return;
 
     ctx->obj = ui->graphics_obj;
     ctx->start_x = lv_obj_get_x(ui->graphics_obj);
     ctx->start_y = lv_obj_get_y(ui->graphics_obj);
     ctx->target = target;
     if(target == NULL){
-        ctx->end_x = tx * s->src_info.tile_dimensions[0];
-        ctx->end_y = ty * s->src_info.tile_dimensions[1];
+        ctx->end_x = x * scene.scene_data.src_info.tile_dimensions[0];
+        ctx->end_y = y * scene.scene_data.src_info.tile_dimensions[1];
     }else{
         //store these incase the target despawns for some reason
         ctx->end_x = target->x;
@@ -56,7 +41,6 @@ bool start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *ow
     lv_anim_set_time(&a, 500);
     lv_anim_set_path_cb(&a, lv_anim_path_linear);
     lv_anim_start(&a);
-    return true;
 }
 
 static void throw_anim_exec_cb(void *var, int32_t v)

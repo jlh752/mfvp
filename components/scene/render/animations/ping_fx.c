@@ -8,28 +8,8 @@
 
 #define DURATION 300
 
-typedef struct {
-    int16_t x;
-    int16_t y;
-} move_fx_msg_t;
-
-static void play_move_fx_async(void *p);
-
 void play_move_fx(int16_t x, int16_t y)
 {
-    move_fx_msg_t *msg = lv_mem_alloc(sizeof(*msg));
-    msg->x = x;
-    msg->y = y;
-
-    lv_async_call(play_move_fx_async, msg);
-}
-
-static void play_move_fx_async(void *p)
-{
-    move_fx_msg_t *m = p;
-    int16_t x = m->x, y = m->y;
-    lv_mem_free(m);
-
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
     

@@ -20,7 +20,7 @@ void play_move_fx(int16_t x, int16_t y);
 void play_interact_fx(int16_t x, int16_t y);
 void play_entity_broadcast_fx(ui_slot_t* ent_ui, game_entity_t* ent);
 void play_entity_bin_fx(ui_slot_t* ent_ui, game_entity_t* ent, uint32_t travel_time, int16_t target_x, int16_t target_y);
-bool start_throw_animation(game_entity_t *item, ui_slot_t *ui, game_entity_t *owner);
+bool start_throw_animation(ui_slot_t *ui, int16_t x, int16_t y, game_entity_t* target);
 
 void init_heap_label();
 

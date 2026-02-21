@@ -5,6 +5,7 @@
 
 #include "datafiles.h"
 #include "event_bus.h"
+#include "../include/scene_fx.h"
 #include "../include/scene_types.h"
 #include "../include/scene_internal.h"
 #include "../include/scene_entities.h"
@@ -34,6 +35,7 @@ static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms);
 static void handle_hold_progression(game_entity_t *ent, int32_t now_ms);
 static void handle_bin_progression(game_entity_t *ent);
 static bool drop_held_item(game_entity_t *item, game_entity_t *owner);
+static bool start_throw(ui_slot_t *ui, game_entity_t *owner);
 static bool eat_held_item(game_entity_t *item, game_entity_t *owner);
 static void apply_velocity(game_entity_t* ent, float speed);
 static void follow_path(game_entity_t* ent, float speed);
@@ -171,13 +173,41 @@ static bool drop_held_item(game_entity_t *item, game_entity_t *owner){
     if (item_ui->is_animating_pos)
         return false;
 
-    bool success = start_throw_animation(item, item_ui, owner);
+    bool success = start_throw(item_ui, owner);
     if(success){
         item->is_held = false;
         item->owner = NULL;
         item->path.active = false;
     }
     return success;
+}
+
+static bool start_throw(ui_slot_t *ui, game_entity_t *owner){
+    static int16_t min_radius = 2;
+    static int16_t max_radius = 3;
+
+    entity_type_t types[] = { ENTITY_TYPE_FRIEND, ENTITY_TYPE_PET };
+    game_entity_t* target = find_entity_near_entity(owner,
+        max_radius*scene.scene_data.src_info.tile_dimensions[0],
+        types, 2);
+
+    int16_t tx = 0, ty = 0;
+    if(target == NULL){
+        if (!find_nearby_walkable_tile(owner, min_radius, max_radius, &tx, &ty)){
+            return false;
+        }
+    }
+
+    fx_msg_t msg = {
+        .type = FX_THROW,
+        .x = tx,
+        .y = ty,
+        .ui = ui,
+        .ent = target
+    };
+    scene_fx_enqueue(&msg);
+
+    return true;
 }
 
 static bool eat_held_item(game_entity_t *item, game_entity_t *owner){

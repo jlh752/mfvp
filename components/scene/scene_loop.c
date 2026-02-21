@@ -7,6 +7,7 @@
 #include "scene_loop.h"
 #include "scene_entities.h"
 #include "scene_render.h"
+#include "scene_fx.h"
 #include "lvgl_port.h"
 #include "game_state.h"
 
@@ -14,6 +15,7 @@ static TaskHandle_t xGameLoopTaskHandle = NULL;
 
 static void game_loop_task(void *pvParameters);
 void init_game_loop(){
+    scene_fx_queue_init();
     xTaskCreatePinnedToCore(game_loop_task, "game_loop", 4096, NULL, 5, &xGameLoopTaskHandle, 1);
 }
 
@@ -31,6 +33,7 @@ static void game_loop_task(void *pvParameters) {
 
             if (xSemaphoreTake(lvgl_mux, pdMS_TO_TICKS(16))) {
                 scene_render_update(current_msec);
+                scene_fx_process_queue();
                 xSemaphoreGive(lvgl_mux);
             }else {
                 vTaskDelay(pdMS_TO_TICKS(16));

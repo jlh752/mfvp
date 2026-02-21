@@ -8,21 +8,8 @@
 
 #define DURATION 500
 
-typedef struct {
-    int16_t x;
-    int16_t y;
-} interact_fx_msg_t;
-
-static void play_interact_fx_async(void *p);
-
-void play_interact_fx(int16_t x, int16_t y)
-{
-    interact_fx_msg_t *msg = lv_mem_alloc(sizeof(*msg));
-    msg->x = x;
-    msg->y = y;
-    ESP_LOGI("INTERACT", "%d %d", x, y);
-    lv_async_call(play_interact_fx_async, msg);
-}
+static void bracket_anim_cb(void *var, int32_t v);
+static void bracket_anim_ready_cb(lv_anim_t *a);
 
 typedef struct {
     lv_obj_t *obj;
@@ -32,29 +19,11 @@ typedef struct {
     lv_coord_t end_y;
 } bracket_anim_ctx_t;
 
-static void bracket_anim_cb(void *var, int32_t v)
+void play_interact_fx(int16_t x, int16_t y)
 {
-    bracket_anim_ctx_t *ctx = var;
-
-    lv_coord_t new_x = ctx->start_x + ((ctx->end_x - ctx->start_x) * v) / 100;
-    lv_coord_t new_y = ctx->start_y + ((ctx->end_y - ctx->start_y) * v) / 100;
-
-    lv_obj_set_pos(ctx->obj, new_x, new_y);
-}
-
-static void bracket_anim_ready_cb(lv_anim_t *a)
-{
-    bracket_anim_ctx_t *ctx = a->var;
-    lv_obj_del_async(ctx->obj);
-    lv_mem_free(ctx);
-}
-
-static void play_interact_fx_async(void *p)
-{
-    interact_fx_msg_t *m = p;
-    int16_t tile_x = m->x;
-    int16_t tile_y = m->y;
-    lv_mem_free(m);
+    ESP_LOGI("INTERACT", "%d %d", x, y);
+    int16_t tile_x = x;
+    int16_t tile_y = y;
 
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
@@ -140,4 +109,22 @@ static void play_interact_fx_async(void *p)
         lv_anim_set_ready_cb(&a, bracket_anim_ready_cb);
         lv_anim_start(&a);
     }
+}
+
+static void bracket_anim_cb(void *var, int32_t v)
+{
+    bracket_anim_ctx_t *ctx = var;
+
+    lv_coord_t new_x = ctx->start_x + ((ctx->end_x - ctx->start_x) * v) / 100;
+    lv_coord_t new_y = ctx->start_y + ((ctx->end_y - ctx->start_y) * v) / 100;
+
+    lv_obj_set_pos(ctx->obj, new_x, new_y);
+}
+
+static void bracket_anim_ready_cb(lv_anim_t *a)
+{
+    bracket_anim_ctx_t *ctx = a->var;
+    if(lv_obj_is_valid(ctx->obj))
+        lv_obj_del_async(ctx->obj);
+    lv_mem_free(ctx);
 }

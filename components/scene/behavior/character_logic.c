@@ -23,22 +23,25 @@
 #define PET_CRAVE_COMPLETE_MS 5000
 #define PET_CRAVE_TIMEOUT_MS 120000
 
-#define PET_PICKUP_INTERVAL_MS 200
-#define PET_ACTION_MIN_DELAY_MS 10000
-#define PET_ACTION_MAX_DELAY_MS 15000
+#define FRIEND_PICKUP_INTERVAL_MS 200
+#define FRIEND_PICKUP_DELAY_MS 10000
+#define FRIEND_ACTION_MIN_DELAY_MS 10000
+#define FRIEND_ACTION_MAX_DELAY_MS 15000
+#define FRIEND_PICKUP_RADIUS 1
 
 static void check_scene_transition(game_entity_t *ent);
 static void handle_transition_progression(game_entity_t *ent, uint32_t now_ms);
 static void handle_hold_progression(game_entity_t *ent, int32_t now_ms);
 static void handle_bin_progression(game_entity_t *ent);
-static void drop_held_item(game_entity_t *item, game_entity_t *owner);
-static void eat_held_item(game_entity_t *item, game_entity_t *owner);
+static bool drop_held_item(game_entity_t *item, game_entity_t *owner);
+static bool eat_held_item(game_entity_t *item, game_entity_t *owner);
 static void apply_velocity(game_entity_t* ent, float speed);
 static void follow_path(game_entity_t* ent, float speed);
 static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* paths_started_this_frame);
 static void update_pet_craving(game_entity_t *pet, uint32_t now_ms);
 static void update_friend_actions(game_entity_t *ent, uint32_t now_ms, uint8_t* pickups_this_frame);
 static uint16_t pick_random_craveable(void);
+static void pickup_item(game_entity_t* ent, int16_t instance_id, int32_t now_ms);
 
 void update_character_entity(game_entity_t *ent, uint32_t dt, uint32_t now_ms, uint8_t* paths_started_this_frame, uint8_t* pickups_this_frame) {
     check_scene_transition(ent);
@@ -100,36 +103,44 @@ static void handle_hold_progression(game_entity_t *ent, int32_t now_ms){
     if (ent->hold.phase == HOLD_PHASE_DROP) {
         game_entity_t *held_ent = find_entity(ent->hold.target_instance_id);
         if(held_ent && held_ent->is_held && held_ent->owner == ent){
+            bool success = false;
             if(held_ent->def->type == ENTITY_TYPE_FOOD){
-                eat_held_item(held_ent, held_ent->owner);
+                success = eat_held_item(held_ent, held_ent->owner);
             }else{
-                drop_held_item(held_ent, held_ent->owner);
+                success = drop_held_item(held_ent, held_ent->owner);
+            }
+            if(success){
+                ent->friend_action.next_pickup_check = now_ms + FRIEND_PICKUP_DELAY_MS;
             }
         }
         ent->hold.phase = HOLD_PHASE_NONE;
     }
 
     if (!ent->path.active && ent->hold.phase == HOLD_PHASE_PATH_TO_TARGET) {
-        game_entity_t *toy = find_entity(ent->hold.target_instance_id);
-        if (!toy || toy->is_held) {
-            ent->hold.phase = HOLD_PHASE_NONE;
-            return;
-        }
+        pickup_item(ent, ent->hold.target_instance_id, now_ms);
+    }
+}
 
-        toy->is_held = true;
-        toy->owner = ent;
+static void pickup_item(game_entity_t* ent, int16_t instance_id, int32_t now_ms){
+    game_entity_t *toy = find_entity(instance_id);
+    if (!toy || toy->is_held) {
+        ent->hold.phase = HOLD_PHASE_NONE;
+        return;
+    }
 
-        ent->hold.phase = HOLD_PHASE_HELD;
-        ent->friend_action.next_action = now_ms
-            + (esp_random() % (PET_ACTION_MAX_DELAY_MS - PET_ACTION_MIN_DELAY_MS));
+    toy->is_held = true;
+    toy->owner = ent;
 
-        ESP_LOGI("CHARACTER", "PICK %d %d", toy->def->id, ent->craving.wanted_manifest_id);
-        if(ent->craving.phase == CRAVE_PHASE_CRAVING
-            && toy->def->type == ENTITY_TYPE_TOY
-            && toy->def->id == ent->craving.wanted_manifest_id){
-            ent->craving.phase = CRAVE_PHASE_COMPLETE;
-            ent->craving.complete_until_ms = lv_tick_get() + PET_CRAVE_COMPLETE_MS;
-        }
+    ent->hold.phase = HOLD_PHASE_HELD;
+    ent->hold.target_instance_id = instance_id;
+    ent->friend_action.next_action = now_ms
+        + (esp_random() % (FRIEND_ACTION_MAX_DELAY_MS - FRIEND_ACTION_MIN_DELAY_MS));
+
+    if(ent->craving.phase == CRAVE_PHASE_CRAVING
+        && toy->def->type == ENTITY_TYPE_TOY
+        && toy->def->id == ent->craving.wanted_manifest_id){
+        ent->craving.phase = CRAVE_PHASE_COMPLETE;
+        ent->craving.complete_until_ms = lv_tick_get() + PET_CRAVE_COMPLETE_MS;
     }
 }
 
@@ -149,34 +160,36 @@ static void handle_bin_progression(game_entity_t *ent){
     }
 }
 
-static void drop_held_item(game_entity_t *item, game_entity_t *owner){
+static bool drop_held_item(game_entity_t *item, game_entity_t *owner){
     if (!item || !owner)
-        return;
+        return false;
 
     ui_slot_t *item_ui = find_entity_ui(item->instance_id);
     if (!item_ui || !item_ui->graphics_obj)
-        return;
+        return false;
 
     if (item_ui->is_animating_pos)
-        return;
+        return false;
 
     bool success = start_throw_animation(item, item_ui, owner);
     if(success){
         item->is_held = false;
         item->owner = NULL;
+        item->path.active = false;
     }
+    return success;
 }
 
-static void eat_held_item(game_entity_t *item, game_entity_t *owner){
+static bool eat_held_item(game_entity_t *item, game_entity_t *owner){
     if (!item || !owner)
-        return;
+        return false;
 
     ui_slot_t *item_ui = find_entity_ui(item->instance_id);
     if (!item_ui || !item_ui->graphics_obj)
-        return;
+        return false;
 
     if (item_ui->is_animating_pos)
-        return;
+        return false;
 
     change_entity_state(owner, ENTITY_STATE_EAT);
     owner->timed_state.active = true;
@@ -193,6 +206,7 @@ static void eat_held_item(game_entity_t *item, game_entity_t *owner){
     item->is_held = false;
     item->active = false;
     reset_entity_for_new_scene(item);
+    return true;
 }
 
 static void apply_velocity(game_entity_t* ent, float speed){
@@ -314,17 +328,24 @@ static void update_pet_craving(game_entity_t *pet, uint32_t now_ms){
     pet->craving.timeout_until_ms = now_ms + PET_CRAVE_TIMEOUT_MS;
 }
 
-#define PET_PICKUP_INTERVAL_MS 200
-#define PET_ACTION_MIN_DELAY_MS 10000
-#define PET_ACTION_MAX_DELAY_MS 15000
 static void update_friend_actions(game_entity_t *ent, uint32_t now_ms, uint8_t* pickups_this_frame){
     if (now_ms >= ent->friend_action.next_action && ent->hold.phase == HOLD_PHASE_HELD){
         ent->hold.phase = HOLD_PHASE_DROP;
     }
     
-    bool can_pickup = now_ms >= ent->friend_action.next_pickup_check && ent->hold.phase == HOLD_PHASE_NONE;
-    if (can_pickup && *pickups_this_frame >= MAX_PICKUPS_PER_FRAME){
-        //try pickup
+    bool can_pickup = ent->path.active && now_ms >= ent->friend_action.next_pickup_check
+        && ent->hold.phase == HOLD_PHASE_NONE;
+    if (can_pickup && *pickups_this_frame < MAX_PICKUPS_PER_FRAME){
+        entity_type_t types[] = { ENTITY_TYPE_TOY, ENTITY_TYPE_FOOD };
+        game_entity_t* target = find_entity_near_entity(ent,
+            FRIEND_PICKUP_RADIUS*scene.scene_data.src_info.tile_dimensions[0],
+            types, 2);
+        if(target != NULL && !target->is_held){
+            pickup_item(ent, target->instance_id, now_ms);
+        }else{
+            ent->friend_action.next_pickup_check = now_ms + FRIEND_PICKUP_INTERVAL_MS;
+        }
+        (*pickups_this_frame)++;
     }
 }
 

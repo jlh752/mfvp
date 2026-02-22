@@ -309,6 +309,9 @@ static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* p
         ent->scene_transition.active)
         return;
 
+    if (ent->timed_state.active && !ent->timed_state.can_cancel)
+        return;
+
     if (now_ms < ent->wander.next_wander_ms)
         return;
 

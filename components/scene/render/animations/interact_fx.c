@@ -21,7 +21,6 @@ typedef struct {
 
 void play_interact_fx(int16_t x, int16_t y)
 {
-    ESP_LOGI("INTERACT", "%d %d", x, y);
     int16_t tile_x = x;
     int16_t tile_y = y;
 

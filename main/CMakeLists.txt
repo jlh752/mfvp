@@ -12,5 +12,6 @@ idf_component_register(SRCS "main.c"
                         storage
                         scene
                         ledstrip
+                        button_input
                         
 )

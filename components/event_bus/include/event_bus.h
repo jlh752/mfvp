@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include "esp_err.h"
 #include "manifest_file.h"
+#include "button_input.h"
 
 #define EVENT_MASK(type) (1ULL << ((type) - 1))
 
@@ -52,6 +53,7 @@ typedef struct {
 typedef struct {
     int gpio;
     bool pressed;
+    button_type_t button;
 } button_event_t;
 
 typedef struct {

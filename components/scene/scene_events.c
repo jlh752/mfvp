@@ -59,7 +59,7 @@ static void on_event(void *ctx, const event_t *event)
             scene.has_deferred_nfc = false;
             break;
         case EVENT_TYPE_BUTTON:
-        
+                ESP_LOGI(TAG, "Button %d %d", event->data.button.button, event->data.button.pressed);
             break;
         case EVENT_TYPE_ENDCUTSCENE://perhaps these can be logically simplified in the events system
         case EVENT_TYPE_CLOSEMENU:

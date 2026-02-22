@@ -14,6 +14,7 @@
 #include "storage.h"
 #include "ledstrip.h"
 #include "scene.h"
+#include "button_input.h"
 
 static const char *TAG = "main";
 
@@ -37,6 +38,9 @@ static const gpio_num_t NFC_RST = GPIO_NUM_NC;
 static const gpio_num_t NFC_IRQ = GPIO_NUM_21;
 
 static const gpio_num_t LED_DATA = GPIO_NUM_18;
+
+static const gpio_num_t BTN_A = GPIO_NUM_19;
+static const gpio_num_t BTN_B = GPIO_NUM_20;
 
 static void reset_spi_pins();
 
@@ -86,6 +90,10 @@ void app_main()
         .i2c_port = I2C_NUM_0
     };
     ESP_ERROR_CHECK(nfc_init(&nfc_cfg));
+
+    button_input_init();
+    button_input_add(BTN_A, BUTTON_TYPE_A);
+    button_input_add(BTN_B, BUTTON_TYPE_B);
 
     ledstrip_init(LED_DATA);
 

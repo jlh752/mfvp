@@ -1,18 +1,17 @@
 #include "lvgl.h"
 #include "esp_log.h"
+#include "display.h"
 #include "../include/scene_internal.h"
 #include "../include/scene_render.h"
 #include "../include/scene_types.h"
-
-#define DISPLAY_HOR_RES 480
-#define DISPLAY_VER_RES 320
 
 static lv_obj_t* create_layer(lv_obj_t* screen);
 
 void create_layers(){
     lv_obj_t* screen = lv_scr_act();
     clear_styles(screen);
-    lv_obj_set_size(screen, DISPLAY_HOR_RES, DISPLAY_VER_RES);
+
+    lv_obj_set_size(screen, LV_HOR_RES, LV_VER_RES);
     lv_obj_set_style_bg_color(screen, lv_color_black(), 0);
 
     scene.bg_layer = create_layer(screen);
@@ -34,7 +33,8 @@ void create_entity_layers(){
     int tile_h = scene.scene_data.src_info.tile_dimensions[1];
     if (tile_h <= 0)
         return;
-    size_t visible_rows = (DISPLAY_VER_RES + tile_h - 1) / tile_h;
+
+    size_t visible_rows = (LV_VER_RES + tile_h - 1) / tile_h;
     
     if (scene.entities_layers) {
         for (size_t i = 0; i < scene.entity_layer_count; i++) {

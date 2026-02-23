@@ -31,6 +31,7 @@ idf_component_register(
         game_state
         sprite_manager
         lvgl
+        display
     PRIV_REQUIRES
         event_bus
         lvgl_port

@@ -72,10 +72,10 @@ static void lvgl_touch_cb(lv_indev_drv_t *drv, lv_indev_data_t *data)
 
 static esp_err_t init_lvgl_disp(){
     const display_info_t *info = display_get_info();
-    ESP_LOGI(TAG, "screeen h (%d) v %d", info->hor_res, info->ver_res);
     esp_lcd_panel_handle_t panel = display_get_panel();
     esp_lcd_panel_swap_xy(panel, true);
     esp_lcd_panel_mirror(panel, true, false);
+
     size_t buf_pixels = info->hor_res * LVGL_LINES_PER_BUF;
 
     ESP_LOGI(TAG, "Allocating LVGL buffers (%zu pixels)", buf_pixels);

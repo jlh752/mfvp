@@ -1,4 +1,5 @@
 #include "touch.h"
+#include "display.h"
 #include "driver/gpio.h"
 #include "lvgl.h"
 #include "stdbool.h"
@@ -8,14 +9,11 @@
 
 #define TAG "touch"
 
-#define DISPLAY_HOR_RES 480
-#define DISPLAY_VER_RES 320
-
 static esp_lcd_touch_handle_t touch_handle = NULL;
 
 esp_err_t touch_init(touch_cfg_t cfg)
 {
-        ESP_LOGI(TAG, "Initializing XPT2046 touch");
+    ESP_LOGI(TAG, "Initializing XPT2046 touch");
 
     const esp_lcd_panel_io_spi_config_t tp_io_config = {
         .cs_gpio_num = cfg.cs_gpio,
@@ -34,9 +32,10 @@ esp_err_t touch_init(touch_cfg_t cfg)
                                  &tp_io_handle)
     );
 
+    const display_info_t *info = display_get_info();
     const esp_lcd_touch_config_t tp_cfg = {
-        .x_max = DISPLAY_VER_RES,
-        .y_max = DISPLAY_HOR_RES,
+        .x_max = info->ver_res,
+        .y_max = info->hor_res,
         .rst_gpio_num = -1,
         .int_gpio_num = cfg.irq_gpio,
         .flags = {
@@ -73,10 +72,10 @@ bool touch_read(touch_event_t *point, bool allow_event)
 
     bool pressed = esp_lcd_touch_get_coordinates(touch_handle, x, y, strength, &count, 1);
     if (pressed && count > 0) {
-        int32_t cal_x = map(x[0], TOUCH_X_MIN, TOUCH_X_MAX, 0, DISPLAY_HOR_RES - 1);
-        int32_t cal_y = map(y[0], TOUCH_Y_MIN, TOUCH_Y_MAX, 0, DISPLAY_VER_RES - 1);
-        point->x = (lv_coord_t)LV_CLAMP(0, cal_x, DISPLAY_HOR_RES - 1);
-        point->y = (lv_coord_t)LV_CLAMP(0, cal_y, DISPLAY_VER_RES - 1);
+        int32_t cal_x = map(x[0], TOUCH_X_MIN, TOUCH_X_MAX, 0, LV_HOR_RES - 1);
+        int32_t cal_y = map(y[0], TOUCH_Y_MIN, TOUCH_Y_MAX, 0, LV_VER_RES - 1);
+        point->x = (lv_coord_t)LV_CLAMP(0, cal_x, LV_HOR_RES - 1);
+        point->y = (lv_coord_t)LV_CLAMP(0, cal_y, LV_VER_RES - 1);
         point->pressed = true;
 
         if(allow_event){

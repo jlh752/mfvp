@@ -5,7 +5,6 @@
 #include "nfc.h"
 #include "event_bus.h"
 #include "test_event_consumer.h"
-#include "ui_demos.h"
 #include "hw_spi.h"
 #include "display.h"
 #include "lvgl_port.h"

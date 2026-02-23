@@ -33,7 +33,4 @@ haptics
 
 battery + switch + charger + buckboost
 
-switches to toggle
-    thought bubbles
-
 saving/loading state?

@@ -105,10 +105,6 @@ void app_main()
     init_scene_manager((scene_params_t){
         .allow_cravings = button_is_down(SWITCH_A)
     });
-    //create_tiletest();
-    //create_demo_ui();
-    //create_heartbeat_spinner();
-    //lv_example_btn_1();
 
     game_state_set(GAME_STATE_RUNNING);
 

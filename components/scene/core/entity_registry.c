@@ -196,6 +196,9 @@ void reset_entity_for_new_scene(game_entity_t* ent){
     ent->dirty_y = true;
     ent->should_broadcast_spawn = false;
 
+    ent->bin.going_in_bin = false;
+    ent->bin.phase = BIN_PHASE_NONE;
+
     ent->current_frame_idx = 0;
     ent->next_frame_ms = 0;
     ent->state = ENTITY_STATE_IDLE;

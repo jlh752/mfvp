@@ -39,8 +39,8 @@ static const gpio_num_t NFC_IRQ = GPIO_NUM_21;
 
 static const gpio_num_t LED_DATA = GPIO_NUM_18;
 
-static const gpio_num_t BTN_A = GPIO_NUM_19;
-static const gpio_num_t BTN_B = GPIO_NUM_20;
+static const gpio_num_t BTN_A = GPIO_NUM_20;
+static const gpio_num_t BTN_B = GPIO_NUM_19;
 
 static void reset_spi_pins();
 

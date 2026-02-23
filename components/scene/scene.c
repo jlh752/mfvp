@@ -21,8 +21,9 @@
 static const char *TAG = "scene";
 scene_ctx_t scene;
 
-esp_err_t init_scene_manager(){
+esp_err_t init_scene_manager(scene_params_t cfg){
     scene.scene_state = SCENE_STATE_REGULAR;
+    scene.allow_cravings = cfg.allow_cravings;
 
     if (manifest_load(MANIFEST_PATH, &scene.manifest) != ESP_OK) {
         ESP_LOGE(TAG, "Failed to load manifest");
@@ -134,7 +135,7 @@ void transition_scene(){
             if(scene.ui_registry[i].graphics_obj){
                 assign_entity_to_layer(&scene.ui_registry[i], scene.entities[i].y);
             }
-            
+
             int16_t x, y;
             find_entry_location_or_random(&x, &y);
             ent->x = (float)x;

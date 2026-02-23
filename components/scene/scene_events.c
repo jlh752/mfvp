@@ -60,34 +60,46 @@ static void on_event(void *ctx, const event_t *event)
             break;
         case EVENT_TYPE_BUTTON:
                 ESP_LOGI(TAG, "Button %d %d", event->data.button.button, event->data.button.pressed);
-                if(event->data.button.button == BUTTON_TYPE_A && event->data.button.pressed){
-                    game_entity_t* pet = find_pet();
-                    bool first = true;
-                    for(int i = 0; i < MAX_ENTITIES; i++){
-                        if(scene.entities[i].active && scene.entities[i].def->type == ENTITY_TYPE_FRIEND){
-                            bool success = try_path(&scene.entities[i], pet->x, pet->y, first);
-                            if(success)
-                                first = false;
-                        }
-                    }
-                }else if(event->data.button.button == BUTTON_TYPE_B && event->data.button.pressed){
-                    game_entity_t* bin = NULL;
-                    for(int i = 0; i < MAX_ENTITIES; i++){
-                        bool is_bin = scene.entities[i].def->has_click
-                            && scene.entities[i].def->click.action == ACTION_BIN;
-                        if(scene.entities[i].active && is_bin){
-                            bin = &scene.entities[i];
-                            break;
-                        }
-                    }
-                    if(bin){
-                        for(int i = 0; i < MAX_ENTITIES; i++){
-                            if(scene.entities[i].active && scene.entities[i].def->type == ENTITY_TYPE_FRIEND){
-                                scene.entities[i].bin.going_in_bin = true;
-                                scene.entities[i].bin.target_instance_id = bin->instance_id;
+                switch(event->data.button.button){
+                    case BUTTON_TYPE_A:
+                        if(event->data.button.pressed){
+                            game_entity_t* pet = find_pet();
+                            bool first = true;
+                            for(int i = 0; i < MAX_ENTITIES; i++){
+                                if(scene.entities[i].active && scene.entities[i].def->type == ENTITY_TYPE_FRIEND){
+                                    bool success = try_path(&scene.entities[i], pet->x, pet->y, first);
+                                    if(success)
+                                        first = false;
+                                }
                             }
                         }
-                    }
+                        break;
+                    case BUTTON_TYPE_B:
+                        if(event->data.button.pressed){
+                            game_entity_t* bin = NULL;
+                            for(int i = 0; i < MAX_ENTITIES; i++){
+                                bool is_bin = scene.entities[i].def->has_click
+                                    && scene.entities[i].def->click.action == ACTION_BIN;
+                                if(scene.entities[i].active && is_bin){
+                                    bin = &scene.entities[i];
+                                    break;
+                                }
+                            }
+                            if(bin){
+                                for(int i = 0; i < MAX_ENTITIES; i++){
+                                    if(scene.entities[i].active && scene.entities[i].def->type == ENTITY_TYPE_FRIEND){
+                                        scene.entities[i].bin.going_in_bin = true;
+                                        scene.entities[i].bin.target_instance_id = bin->instance_id;
+                                    }
+                                }
+                            }
+                        }
+                        break;
+                    case BUTTON_TYPE_C:
+                        scene.allow_cravings = event->data.button.pressed;
+                        break;
+                    default:
+                        break;
                 }
                 
             break;

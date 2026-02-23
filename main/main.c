@@ -41,6 +41,7 @@ static const gpio_num_t LED_DATA = GPIO_NUM_18;
 
 static const gpio_num_t BTN_A = GPIO_NUM_20;
 static const gpio_num_t BTN_B = GPIO_NUM_19;
+static const gpio_num_t SWITCH_A = GPIO_NUM_47;
 
 static void reset_spi_pins();
 
@@ -94,13 +95,16 @@ void app_main()
     button_input_init();
     button_input_add(BTN_A, BUTTON_TYPE_A);
     button_input_add(BTN_B, BUTTON_TYPE_B);
+    button_input_add(SWITCH_A, BUTTON_TYPE_C);
 
     ledstrip_init(LED_DATA);
 
     ui_listener_ctx_t ui_ctx;
     event_bus_register(ui_listener_create(&ui_ctx));
 
-    init_scene_manager();
+    init_scene_manager((scene_params_t){
+        .allow_cravings = button_is_down(SWITCH_A)
+    });
     //create_tiletest();
     //create_demo_ui();
     //create_heartbeat_spinner();

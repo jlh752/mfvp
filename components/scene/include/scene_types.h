@@ -184,4 +184,5 @@ typedef struct {
 
     int16_t* walkable_indexes;
     int16_t walkable_count;
+    bool allow_cravings;
 } scene_ctx_t;

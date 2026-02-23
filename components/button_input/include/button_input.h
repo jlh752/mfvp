@@ -11,3 +11,4 @@ typedef enum {
 
 void button_input_init(void);
 void button_input_add(gpio_num_t gpio_pin, button_type_t type);
+bool button_is_down(gpio_num_t gpio_pin);

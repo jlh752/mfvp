@@ -69,6 +69,11 @@ void button_input_add(gpio_num_t gpio_pin, button_type_t type)
     ESP_LOGI(TAG, "Added button type %d on GPIO %d", type, gpio_pin);
 }
 
+bool button_is_down(gpio_num_t gpio_pin)
+{
+    return gpio_get_level(gpio_pin) == 0;
+}
+
 static void button_task(void *arg)
 {
     ESP_LOGI(TAG, "Button task started");

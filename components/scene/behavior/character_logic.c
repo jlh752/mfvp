@@ -337,6 +337,12 @@ static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* p
 }
 
 static void update_pet_craving(game_entity_t *pet, uint32_t now_ms){
+    if(!scene.allow_cravings){
+        if(pet->craving.phase != CRAVE_PHASE_NONE)
+            pet->craving.phase = CRAVE_PHASE_NONE;
+        return;
+    }
+
     bool complete_done = pet->craving.phase == CRAVE_PHASE_COMPLETE && now_ms >= pet->craving.complete_until_ms;
     bool timeout_done = pet->craving.phase == CRAVE_PHASE_CRAVING && now_ms >= pet->craving.timeout_until_ms;
     if (complete_done || timeout_done) {

@@ -12,6 +12,7 @@
 #include "event_bus.h"
 #include "game_state.h"
 #include "datafiles.h"
+#include "drv2605.h"
 
 static const char *TAG = "scene_events";
 
@@ -63,6 +64,10 @@ static void on_event(void *ctx, const event_t *event)
                 switch(event->data.button.button){
                     case BUTTON_TYPE_A:
                         if(event->data.button.pressed){
+                            drv2605_add_waveform(1);
+                            drv2605_add_waveform(47);
+                            drv2605_go();
+
                             game_entity_t* pet = find_pet();
                             bool first = true;
                             for(int i = 0; i < MAX_ENTITIES; i++){

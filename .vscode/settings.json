@@ -15,5 +15,8 @@
     "--query-driver=/home/jlh752/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc",
     "--compile-commands-dir=${workspaceFolder}/build"
   ],
-  "C_Cpp.errorSquiggles": "enabled"
+"C_Cpp.errorSquiggles": "enabled",
+"idf.currentSetup": "C:\\esp\\v5.5.3\\esp-idf",
+"idf.flashType": "UART",
+"idf.portWin": "COM3"
 }

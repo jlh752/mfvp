@@ -4,6 +4,7 @@ idf_component_register(
     INCLUDE_DIRS
         "include"
     REQUIRES
-        "datafiles"
-        "button_input"
+        datafiles
+        button_input
+        encoder_input
 )

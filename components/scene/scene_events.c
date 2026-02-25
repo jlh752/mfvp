@@ -108,6 +108,17 @@ static void on_event(void *ctx, const event_t *event)
                 }
                 
             break;
+        case EVENT_TYPE_ENCODER:
+                ESP_LOGI(TAG, "ENCODER %d %d", event->data.encoder.encoder, event->data.encoder.delta);
+                switch(event->data.encoder.encoder){
+                    case ENCODER_TYPE_A:
+                        
+                        break;
+                    default:
+                        break;
+                }
+                
+            break;
         case EVENT_TYPE_ENDCUTSCENE://perhaps these can be logically simplified in the events system
         case EVENT_TYPE_CLOSEMENU:
         case EVENT_TYPE_UNPAUSE:
@@ -169,6 +180,7 @@ const event_listener_t *scene_events_create_listener()
         | EVENT_MASK(EVENT_TYPE_NFC_REMOVED)
         | EVENT_MASK(EVENT_TYPE_UI_ACTION)
         | EVENT_MASK(EVENT_TYPE_BUTTON)
+        | EVENT_MASK(EVENT_TYPE_ENCODER)
         | EVENT_MASK(EVENT_TYPE_MOVE_REQUEST)
         | EVENT_MASK(EVENT_TYPE_ENDCUTSCENE)
         | EVENT_MASK(EVENT_TYPE_CLOSEMENU)

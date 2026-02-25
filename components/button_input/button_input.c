@@ -101,7 +101,6 @@ static void button_task(void *arg)
                     btn->stable_state = raw_pressed;
 
                     event_t e = {.type = EVENT_TYPE_BUTTON};
-                    e.data.button.gpio = btn->gpio;
                     e.data.button.button = btn->type;
                     e.data.button.pressed = raw_pressed;
                     event_bus_post(&e);

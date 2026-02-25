@@ -13,6 +13,7 @@ idf_component_register(SRCS "main.c"
                         scene
                         ledstrip
                         button_input
+                        encoder_input
                         drv2605
                         
 )

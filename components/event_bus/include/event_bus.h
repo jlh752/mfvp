@@ -5,6 +5,7 @@
 #include "esp_err.h"
 #include "manifest_file.h"
 #include "button_input.h"
+#include "encoder_input.h"
 
 #define EVENT_MASK(type) (1ULL << ((type) - 1))
 
@@ -15,6 +16,7 @@ typedef enum {
     EVENT_TYPE_NFC_READ,
     EVENT_TYPE_TOUCH,
     EVENT_TYPE_BUTTON,
+    EVENT_TYPE_ENCODER,
     EVENT_TYPE_UI_ACTION,
     EVENT_TYPE_PAUSE,
     EVENT_TYPE_UNPAUSE,
@@ -51,10 +53,14 @@ typedef struct {
 } move_request_event_t;
 
 typedef struct {
-    int gpio;
     bool pressed;
     button_type_t button;
 } button_event_t;
+
+typedef struct {
+    int8_t delta;
+    encoder_type_t encoder;
+} encoder_event_t;
 
 typedef struct {
     uint16_t target;
@@ -67,6 +73,7 @@ typedef struct {
         nfc_read_event_t nfc;
         touch_event_t touch;
         button_event_t button;
+        encoder_event_t encoder;
         ui_event_t ui;
         move_request_event_t move_request;
         entity_event_transition_t scene_transition;

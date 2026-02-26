@@ -5,6 +5,7 @@ idf_component_register(SRCS "main.c"
                         event_bus
                         test_event_consumer
                         hw_spi
+                        hw_i2c
                         display
                         touch
                         lvgl_port
@@ -12,5 +13,7 @@ idf_component_register(SRCS "main.c"
                         scene
                         ledstrip
                         button_input
+                        encoder_input
+                        drv2605
                         
 )

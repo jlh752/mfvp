@@ -6,6 +6,7 @@
 #include "event_bus.h"
 #include "test_event_consumer.h"
 #include "hw_spi.h"
+#include "hw_i2c.h"
 #include "display.h"
 #include "lvgl_port.h"
 #include "game_state.h"
@@ -14,6 +15,8 @@
 #include "ledstrip.h"
 #include "scene.h"
 #include "button_input.h"
+#include "encoder_input.h"
+#include "drv2605.h"
 
 static const char *TAG = "main";
 
@@ -31,16 +34,21 @@ static const gpio_num_t TFT_DC = GPIO_NUM_9;
 static const gpio_num_t TOUCH_CS = GPIO_NUM_12;
 static const gpio_num_t TOUCH_IRQ = GPIO_NUM_14;
 
-static const gpio_num_t NFC_SDA = GPIO_NUM_5;
-static const gpio_num_t NFC_SCL = GPIO_NUM_6;
-static const gpio_num_t NFC_RST = GPIO_NUM_NC;
+static const gpio_num_t I2C_SDA = GPIO_NUM_5;
+static const gpio_num_t I2C_SCL = GPIO_NUM_6;
+static const gpio_num_t NFC_RST = GPIO_NUM_47;
 static const gpio_num_t NFC_IRQ = GPIO_NUM_21;
 
 static const gpio_num_t LED_DATA = GPIO_NUM_18;
 
 static const gpio_num_t BTN_A = GPIO_NUM_20;
 static const gpio_num_t BTN_B = GPIO_NUM_19;
-static const gpio_num_t SWITCH_A = GPIO_NUM_47;
+static const gpio_num_t SWITCH_A = GPIO_NUM_45;
+
+static const gpio_num_t ENCODER_A = GPIO_NUM_42;
+static const gpio_num_t ENCODER_B = GPIO_NUM_41;
+
+#define I2C_PORT I2C_NUM_0
 
 static void reset_spi_pins();
 
@@ -55,7 +63,15 @@ void app_main()
         .clock_gpio = SPI_CLOCK
     };
     hw_spi_init(spi_cfg);
+
+    i2c_cfg_t i2c_cfg = {
+        .scl_gpio = I2C_SCL,
+        .sda_gpio = I2C_SDA,
+        .port = I2C_PORT
+    };
+    hw_i2c_init(i2c_cfg);
     
+    vTaskDelay(pdMS_TO_TICKS(50));
     event_bus_init();
 
     display_cfg_t display_cfg = {
@@ -83,11 +99,11 @@ void app_main()
     ESP_ERROR_CHECK(lvgl_port_init());
 
     nfc_config_t nfc_cfg = {
-        .sda_gpio = NFC_SDA,
-        .scl_gpio = NFC_SCL,
+        .i2c_port = I2C_PORT,
+        .scl_gpio = GPIO_NUM_NC,
+        .sda_gpio = GPIO_NUM_NC,
         .irq_gpio = NFC_IRQ,
-        .rst_gpio = NFC_RST,
-        .i2c_port = I2C_NUM_0
+        .rst_gpio = NFC_RST
     };
     ESP_ERROR_CHECK(nfc_init(&nfc_cfg));
 
@@ -96,7 +112,18 @@ void app_main()
     button_input_add(BTN_B, BUTTON_TYPE_B);
     button_input_add(SWITCH_A, BUTTON_TYPE_C);
 
+    encoder_input_init();
+    encoder_input_add(ENCODER_A, ENCODER_B, ENCODER_TYPE_A);
+
     ledstrip_init(LED_DATA);
+
+    drv2605_config_t haptic_cfg = {
+        .i2c_port = I2C_PORT,
+        .scl_gpio = GPIO_NUM_NC,//purposely not feeding these in so it uses existing i2c bus handle
+        .sda_gpio = GPIO_NUM_NC,
+        .motor_type = DRV2605_MOTOR_ERM
+    };
+    drv2605_init(haptic_cfg);
 
     ui_listener_ctx_t ui_ctx;
     event_bus_register(ui_listener_create(&ui_ctx));

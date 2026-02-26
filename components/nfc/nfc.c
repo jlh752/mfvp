@@ -41,6 +41,16 @@ esp_err_t nfc_init(const nfc_config_t *cfg)
 {
     ESP_LOGI(TAG, "Initializing PN532 (I2C)");
 
+    if(cfg->rst_gpio != GPIO_NUM_NC){
+        gpio_reset_pin(cfg->rst_gpio);
+        gpio_set_direction(cfg->rst_gpio, GPIO_MODE_OUTPUT);
+
+        gpio_set_level(cfg->rst_gpio, 0);
+        vTaskDelay(pdMS_TO_TICKS(50));
+        gpio_set_level(cfg->rst_gpio, 1);
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
+
     esp_err_t err = pn532_new_driver_i2c(
         cfg->sda_gpio,
         cfg->scl_gpio,

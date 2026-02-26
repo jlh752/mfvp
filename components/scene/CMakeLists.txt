@@ -32,6 +32,7 @@ idf_component_register(
         sprite_manager
         lvgl
         display
+        drv2605
     PRIV_REQUIRES
         event_bus
         lvgl_port

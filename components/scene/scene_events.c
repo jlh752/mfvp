@@ -12,6 +12,7 @@
 #include "event_bus.h"
 #include "game_state.h"
 #include "datafiles.h"
+#include "drv2605.h"
 
 static const char *TAG = "scene_events";
 
@@ -63,6 +64,10 @@ static void on_event(void *ctx, const event_t *event)
                 switch(event->data.button.button){
                     case BUTTON_TYPE_A:
                         if(event->data.button.pressed){
+                            drv2605_add_waveform(1);
+                            drv2605_add_waveform(47);
+                            drv2605_go();
+
                             game_entity_t* pet = find_pet();
                             bool first = true;
                             for(int i = 0; i < MAX_ENTITIES; i++){
@@ -97,6 +102,17 @@ static void on_event(void *ctx, const event_t *event)
                         break;
                     case BUTTON_TYPE_C:
                         scene.allow_cravings = event->data.button.pressed;
+                        break;
+                    default:
+                        break;
+                }
+                
+            break;
+        case EVENT_TYPE_ENCODER:
+                ESP_LOGI(TAG, "ENCODER %d %d", event->data.encoder.encoder, event->data.encoder.delta);
+                switch(event->data.encoder.encoder){
+                    case ENCODER_TYPE_A:
+                        
                         break;
                     default:
                         break;
@@ -164,6 +180,7 @@ const event_listener_t *scene_events_create_listener()
         | EVENT_MASK(EVENT_TYPE_NFC_REMOVED)
         | EVENT_MASK(EVENT_TYPE_UI_ACTION)
         | EVENT_MASK(EVENT_TYPE_BUTTON)
+        | EVENT_MASK(EVENT_TYPE_ENCODER)
         | EVENT_MASK(EVENT_TYPE_MOVE_REQUEST)
         | EVENT_MASK(EVENT_TYPE_ENDCUTSCENE)
         | EVENT_MASK(EVENT_TYPE_CLOSEMENU)

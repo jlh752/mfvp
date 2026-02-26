@@ -6,4 +6,6 @@ idf_component_register(
     PRIV_REQUIRES
         garag__esp-idf-pn532
         event_bus
+    REQUIRES
+        driver
 )

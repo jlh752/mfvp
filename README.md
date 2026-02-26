@@ -12,10 +12,11 @@ architecture diagrams
 
 todo
 ====
-screen size proper
-
 sound module
 implement sounds
+
+transition from freenove dev board
+sd card independant module
 
 train yard
 town with cars

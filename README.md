@@ -5,6 +5,7 @@ idf.py fullclean
 idf.py build
 idf.py flash monitor -p "/dev/ttyACM0"
 idf.py menuconfig
+esptool.py flash_id
 
 sudo apt-get install build-essential libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev
 
@@ -16,6 +17,8 @@ sound module
 implement sounds
 
 transition from freenove dev board
+    QIO flash mode
+    16MB flash
 sd card independant module
 
 train yard

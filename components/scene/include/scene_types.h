@@ -185,4 +185,6 @@ typedef struct {
     int16_t* walkable_indexes;
     int16_t walkable_count;
     bool allow_cravings;
+
+    uint8_t debug_haptic_id;
 } scene_ctx_t;

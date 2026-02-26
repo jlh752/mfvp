@@ -64,8 +64,7 @@ static void on_event(void *ctx, const event_t *event)
                 switch(event->data.button.button){
                     case BUTTON_TYPE_A:
                         if(event->data.button.pressed){
-                            drv2605_add_waveform(1);
-                            drv2605_add_waveform(47);
+                            drv2605_add_waveform(scene.debug_haptic_id);
                             drv2605_go();
 
                             game_entity_t* pet = find_pet();
@@ -112,7 +111,8 @@ static void on_event(void *ctx, const event_t *event)
                 ESP_LOGI(TAG, "ENCODER %d %d", event->data.encoder.encoder, event->data.encoder.delta);
                 switch(event->data.encoder.encoder){
                     case ENCODER_TYPE_A:
-                        
+                            scene.debug_haptic_id = (scene.debug_haptic_id + event->data.encoder.delta) % HAPTIC_EFFECT_COUNT;
+                            ESP_LOGI(TAG, "HAPTIC ID %d", scene.debug_haptic_id);
                         break;
                     default:
                         break;

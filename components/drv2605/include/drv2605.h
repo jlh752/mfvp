@@ -1,6 +1,8 @@
 #include "driver/i2c_master.h"
 #include "driver/gpio.h"
 
+#define HAPTIC_EFFECT_COUNT 123
+
 typedef enum {
     DRV2605_MOTOR_ERM = 0,
     DRV2605_MOTOR_LRA = 1

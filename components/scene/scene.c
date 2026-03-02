@@ -24,6 +24,7 @@ scene_ctx_t scene;
 esp_err_t init_scene_manager(scene_params_t cfg){
     scene.scene_state = SCENE_STATE_REGULAR;
     scene.allow_cravings = cfg.allow_cravings;
+    scene.debug_haptic_id = 1;
 
     if (manifest_load(MANIFEST_PATH, &scene.manifest) != ESP_OK) {
         ESP_LOGE(TAG, "Failed to load manifest");

@@ -15,6 +15,11 @@ todo
 ====
 sound module
 implement sounds
+    wav as raw pcm cached
+    mp3 streamed
+    reference cache counter, need to track which sounds for entity have been played (unless preload?)
+
+config as pointers
 
 transition from freenove dev board
     QIO flash mode

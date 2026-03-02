@@ -17,6 +17,7 @@
 #include "button_input.h"
 #include "encoder_input.h"
 #include "drv2605.h"
+#include "sound.h"
 
 static const char *TAG = "main";
 
@@ -47,6 +48,10 @@ static const gpio_num_t SWITCH_A = GPIO_NUM_45;
 
 static const gpio_num_t ENCODER_A = GPIO_NUM_42;
 static const gpio_num_t ENCODER_B = GPIO_NUM_41;
+
+static const gpio_num_t SND_LRC = GPIO_NUM_7;
+static const gpio_num_t SND_CLRK = GPIO_NUM_15;
+static const gpio_num_t SND_DIN = GPIO_NUM_16;
 
 #define I2C_PORT I2C_NUM_0
 
@@ -124,6 +129,14 @@ void app_main()
         .motor_type = DRV2605_MOTOR_ERM
     };
     drv2605_init(haptic_cfg);
+
+    sound_config_t sound_cfg = {
+        .i2s_port = I2S_NUM_1,
+        .bclk = SND_CLRK,
+        .lrc = SND_LRC,
+        .din = SND_DIN
+    };
+    audio_init(&sound_cfg);
 
     ui_listener_ctx_t ui_ctx;
     event_bus_register(ui_listener_create(&ui_ctx));

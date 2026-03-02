@@ -15,5 +15,6 @@ idf_component_register(SRCS "main.c"
                         button_input
                         encoder_input
                         drv2605
+                        sound
                         
 )

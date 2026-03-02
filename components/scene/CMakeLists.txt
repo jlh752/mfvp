@@ -36,4 +36,5 @@ idf_component_register(
     PRIV_REQUIRES
         event_bus
         lvgl_port
+        sound
 )

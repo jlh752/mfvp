@@ -13,6 +13,7 @@
 #include "game_state.h"
 #include "datafiles.h"
 #include "drv2605.h"
+#include "sound.h"
 
 static const char *TAG = "scene_events";
 
@@ -66,6 +67,7 @@ static void on_event(void *ctx, const event_t *event)
                         if(event->data.button.pressed){
                             drv2605_add_waveform(scene.debug_haptic_id);
                             drv2605_go();
+                            play_sound("/sdcard/sound/sound.wav");
 
                             game_entity_t* pet = find_pet();
                             bool first = true;

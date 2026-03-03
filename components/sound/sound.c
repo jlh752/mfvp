@@ -9,24 +9,10 @@
 #include "freertos/task.h"
 #include "esp_check.h"
 
-#define MAX_CACHE_SIZE      (4 * 1024 * 1024) // 4MB PSRAM Cap
-#define MAX_VOICES          4                 // Simultaneous sounds
-#define SAMPLE_RATE         11025             // Your normalized rate
-#define DMA_BUF_LEN         512
-
-typedef struct {
-    uint8_t ChunkID[4];
-    int32_t ChunkSize;
-    uint8_t Format[4];
-    uint8_t Subchunk1ID[4];
-    int32_t Subchunk1Size;
-    int16_t AudioFormat;
-    int16_t NumChannels;
-    int32_t SampleRate;
-    int32_t ByteRate;
-    int16_t BlockAlign;
-    int16_t BitsPerSample;
-} wav_header_t;
+#define MAX_CACHE_SIZE (4 * 1024 * 1024)
+#define MAX_VOICES 4
+#define SAMPLE_RATE 11025
+#define DMA_BUF_LEN 512
 
 static const char *TAG = "AUDIO_MGR";
 
@@ -51,112 +37,16 @@ static uint32_t current_cache_usage = 0;
 TAILQ_HEAD(cache_header_t, audio_node); 
 static struct cache_header_t cache_list = TAILQ_HEAD_INITIALIZER(cache_list);
 
-static bool evict_oldest() {
-    audio_node_t *item;
-    // Search from tail (oldest) to head for something not in use
-    TAILQ_FOREACH_REVERSE(item, &cache_list, cache_header_t, entries) {
-        if (item->playing_count == 0) {
-            ESP_LOGI(TAG, "Evicting: %s", item->path);
-            current_cache_usage -= item->bytes;
-            TAILQ_REMOVE(&cache_list, item, entries);
-            heap_caps_free(item->data);
-            free(item);
-            return true;
-        }
-    }
-    return false; 
-}
+static bool evict_oldest();
+static audio_node_t* get_audio_asset(const char* path);
+static void mixer_task(void *arg);
 
-static audio_node_t* get_audio_asset(const char* path) {
-    audio_node_t *item;
-
-            ESP_LOGI(TAG, "trying %s", path);
-    // 1. Check Cache
-    TAILQ_FOREACH(item, &cache_list, entries) {
-        if (strcmp(item->path, path) == 0) {
-            ESP_LOGI(TAG, "found %s", item->path);
-            TAILQ_REMOVE(&cache_list, item, entries);
-            TAILQ_INSERT_HEAD(&cache_list, item, entries);
-            return item;
-        }
-    }
-
-    // 2. Load from SD
-    FILE* f = fopen(path, "rb");
-    if (!f) return NULL;
-
-    fseek(f, 0, SEEK_END);
-    uint32_t data_size = ftell(f) - sizeof(wav_header_t);
-    
-    while ((current_cache_usage + data_size) > MAX_CACHE_SIZE) {
-        if (!evict_oldest()) {
-            ESP_LOGE(TAG, "Cache full & locked!");
-            fclose(f); return NULL;
-        }
-    }
-
-    audio_node_t *new_node = malloc(sizeof(audio_node_t));
-    new_node->data = heap_caps_malloc(data_size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    
-    if (!new_node->data) {
-        free(new_node); fclose(f); return NULL;
-    }
-
-    fseek(f, sizeof(wav_header_t), SEEK_SET);
-    fread(new_node->data, 1, data_size, f);
-    fclose(f);
-
-    strncpy(new_node->path, path, sizeof(new_node->path)-1);
-    new_node->sample_count = data_size / sizeof(int16_t);
-    new_node->bytes = data_size;
-    new_node->playing_count = 0;
-
-            ESP_LOGI(TAG, "inserting %s", new_node->path);
-    TAILQ_INSERT_HEAD(&cache_list, new_node, entries);
-    current_cache_usage += data_size;
-    return new_node;
-}
-
-static void mixer_task(void *arg) {
-    int16_t mix_buffer[DMA_BUF_LEN];
-    size_t bytes_written;
-
-    while (1) {
-        memset(mix_buffer, 0, sizeof(mix_buffer));
-        bool active_found = false;
-
-        for (int v = 0; v < MAX_VOICES; v++) {
-            if (!s_voices[v].active) continue;
-            active_found = true;
-
-            audio_node_t *as = s_voices[v].asset;
-            for (int i = 0; i < DMA_BUF_LEN; i++) {
-                if (s_voices[v].cursor < as->sample_count) {
-                    // Saturated Add (Fixed Point)
-                    int32_t mixed = mix_buffer[i] + as->data[s_voices[v].cursor++];
-                    if (mixed > 32767) mixed = 32767;
-                    else if (mixed < -32768) mixed = -32768;
-                    mix_buffer[i] = (int16_t)mixed;
-                } else {
-                    s_voices[v].active = false;
-                    as->playing_count--;
-                    break;
-                }
-            }
-        }
-
-        i2s_channel_write(i2s_tx_chan, mix_buffer, sizeof(mix_buffer), &bytes_written, portMAX_DELAY);
-        if (!active_found) vTaskDelay(pdMS_TO_TICKS(20));
-    }
-}
-
-
-void play_sound(const char* path) {
+void play_sound(const char* path){
     audio_node_t* asset = get_audio_asset(path);
-    if (!asset) return;
+    if(!asset) return;
 
-    for (int i = 0; i < MAX_VOICES; i++) {
-        if (!s_voices[i].active) {
+    for(int i = 0; i < MAX_VOICES; i++){
+        if(!s_voices[i].active){
             s_voices[i].asset = asset;
             s_voices[i].cursor = 0;
             asset->playing_count++;
@@ -167,7 +57,6 @@ void play_sound(const char* path) {
 }
 
 esp_err_t audio_init(sound_config_t* cfg){
-    // 1. I2S Setup
     i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(cfg->i2s_port, I2S_ROLE_MASTER);
     ESP_ERROR_CHECK(i2s_new_channel(&chan_cfg, &i2s_tx_chan, NULL));
 
@@ -179,9 +68,122 @@ esp_err_t audio_init(sound_config_t* cfg){
     ESP_ERROR_CHECK(i2s_channel_init_std_mode(i2s_tx_chan, &std_cfg));
     ESP_ERROR_CHECK(i2s_channel_enable(i2s_tx_chan));
 
-    // 2. Start Mixer Task
     xTaskCreatePinnedToCore(mixer_task, "mixer_task", 4096, NULL, 10, NULL, 1);
     
     ESP_LOGI(TAG, "Audio System Initialized at %dHz", SAMPLE_RATE);
     return ESP_OK;
+}
+
+static void mixer_task(void *arg){
+    int16_t mix_buffer[DMA_BUF_LEN];
+    size_t bytes_written;
+
+    while(1){
+        memset(mix_buffer, 0, sizeof(mix_buffer));
+        for(int v = 0; v < MAX_VOICES; v++){
+            if(!s_voices[v].active)
+                continue;
+
+            audio_node_t *as = s_voices[v].asset;
+            for(int i = 0; i < DMA_BUF_LEN; i++){
+                if(s_voices[v].cursor < as->sample_count){
+                    //saturated add (fixed point)
+                    int32_t mixed = mix_buffer[i] + as->data[s_voices[v].cursor++];
+                    if(mixed > 32767)
+                        mixed = 32767;
+                    else if(mixed < -32768)
+                        mixed = -32768;
+                    mix_buffer[i] = (int16_t)mixed;
+                }else{
+                    s_voices[v].active = false;
+                    as->playing_count--;
+                    break;
+                }
+            }
+        }
+
+        i2s_channel_write(i2s_tx_chan, mix_buffer, sizeof(mix_buffer), &bytes_written, portMAX_DELAY);
+    }
+}
+
+static audio_node_t* get_audio_asset(const char* path){
+    audio_node_t *item;
+
+    TAILQ_FOREACH(item, &cache_list, entries){
+        if(strcmp(item->path, path) == 0){
+            TAILQ_REMOVE(&cache_list, item, entries);
+            TAILQ_INSERT_HEAD(&cache_list, item, entries);
+            return item;
+        }
+    }
+
+    FILE* f = fopen(path, "rb");
+    if(!f)
+        return NULL;
+
+    char chunk_id[4];
+    int32_t chunk_size;
+    bool found_data = false;
+
+    fseek(f, 12, SEEK_SET);//riff
+
+    while(fread(chunk_id, 1, 4, f) == 4){
+        fread(&chunk_size, 4, 1, f);
+        if(memcmp(chunk_id, "data", 4) == 0){
+            found_data = true;
+            break;
+        }
+        fseek(f, chunk_size, SEEK_CUR);
+    }
+
+    if(!found_data){
+        ESP_LOGE(TAG, "No data chunk found in %s", path);
+        fclose(f);
+        return NULL;
+    }
+
+    uint32_t data_size = chunk_size;
+    while((current_cache_usage + data_size) > MAX_CACHE_SIZE){
+        if(!evict_oldest()){
+            ESP_LOGE(TAG, "Cache full");
+            fclose(f);
+            return NULL;
+        }
+    }
+
+    audio_node_t *new_node = malloc(sizeof(audio_node_t));
+    new_node->data = heap_caps_malloc(data_size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    
+    if(!new_node->data){
+        free(new_node);
+        fclose(f);
+        return NULL;
+    }
+
+    fread(new_node->data, 1, data_size, f);
+    fclose(f);
+
+    strncpy(new_node->path, path, sizeof(new_node->path)-1);
+    new_node->sample_count = data_size / sizeof(int16_t);
+    new_node->bytes = data_size;
+    new_node->playing_count = 0;
+
+    TAILQ_INSERT_HEAD(&cache_list, new_node, entries);
+    current_cache_usage += data_size;
+    return new_node;
+}
+
+static bool evict_oldest(){
+    audio_node_t *item;
+    TAILQ_FOREACH_REVERSE(item, &cache_list, cache_header_t, entries){
+        if(item->playing_count == 0){
+            ESP_LOGI(TAG, "Evicting: %s", item->path);
+            current_cache_usage -= item->bytes;
+            TAILQ_REMOVE(&cache_list, item, entries);
+            heap_caps_free(item->data);
+            free(item);
+            return true;
+        }
+    }
+    return false; 
 }

@@ -4,6 +4,7 @@ idf_component_register(
     INCLUDE_DIRS
         "include"
     REQUIRES
-        chmorgan__esp-audio-player
         driver
+    PRIV_REQUIRES
+        event_bus
 )

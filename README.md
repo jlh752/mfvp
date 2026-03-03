@@ -13,11 +13,10 @@ architecture diagrams
 
 todo
 ====
-sound module
 implement sounds
-    wav as raw pcm cached
-    mp3 streamed
-    reference cache counter, need to track which sounds for entity have been played (unless preload?)
+    event reactive sound
+    event reactive
+
 
 config as pointers
 

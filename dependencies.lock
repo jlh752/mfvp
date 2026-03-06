@@ -74,13 +74,11 @@ dependencies:
 direct_dependencies:
 - atanisoft/esp_lcd_ili9488
 - atanisoft/esp_lcd_touch_xpt2046
-- chmorgan/esp-audio-player
-- chmorgan/esp-libhelix-mp3
 - espressif/cbor
 - garag/esp-idf-pn532
 - idf
 - lvgl/lvgl
 - zorxx/neopixel
-manifest_hash: 2a5d3bdadb65ceca9e47fd15524c96f2b6786932e2e99fbeeafddc31653fa0ab
+manifest_hash: 58662c3142ee472ff1d6fa71a76184947518c3b52af4a5a099b170a81d8d2c46
 target: esp32s3
 version: 2.0.0

@@ -11,16 +11,16 @@ typedef struct {
 } src_info_t;
 
 typedef enum {
-    ENTITY_STATE_IDLE,
-    ENTITY_STATE_HAPPY,
-    ENTITY_STATE_WALK_U,
-    ENTITY_STATE_WALK_D,
-    ENTITY_STATE_WALK_L,
-    ENTITY_STATE_WALK_R,
-    ENTITY_STATE_WAVE,
-    ENTITY_STATE_EAT,
-    ENTITY_STATE_PLAY1,
-    ENTITY_STATE_PLAY2
+    ENTITY_STATE_IDLE = 0,
+    ENTITY_STATE_HAPPY = 1,
+    ENTITY_STATE_WALK_U = 2,
+    ENTITY_STATE_WALK_D = 3,
+    ENTITY_STATE_WALK_L = 4,
+    ENTITY_STATE_WALK_R = 5,
+    ENTITY_STATE_WAVE = 6,
+    ENTITY_STATE_EAT = 7,
+    ENTITY_STATE_PLAY1 = 8,
+    ENTITY_STATE_PLAY2 = 9
 } entity_state_t;
 
 typedef struct {
@@ -31,11 +31,11 @@ typedef struct {
 } animation_state_keyframes_t;
 
 typedef enum {
-    ENTITY_TYPE_GENERAL,
-    ENTITY_TYPE_PET,
-    ENTITY_TYPE_TOY,
-    ENTITY_TYPE_FRIEND,
-    ENTITY_TYPE_FOOD
+    ENTITY_TYPE_GENERAL = 0,
+    ENTITY_TYPE_PET = 1,
+    ENTITY_TYPE_TOY = 2,
+    ENTITY_TYPE_FRIEND = 3,
+    ENTITY_TYPE_FOOD = 4
 } entity_type_t;
 
 typedef enum {

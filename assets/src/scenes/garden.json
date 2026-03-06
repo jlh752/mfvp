@@ -40,7 +40,6 @@
 		"entities":[
 {"id":1,
 		"name":"to_park",
-		"type":0,
 		"tile_location":105,
 		"src_info":
 {"tile_src":"images/park.bin",

@@ -12,6 +12,11 @@
 static const char *TAG = "DATAFILES";
 #define FILE_ROOT "S:"
 
+typedef struct {
+    const char* key;
+    uint8_t value;
+} enum_map_t;
+
 static void free_entity(manifest_entity_t *entity);
 static char* cbor_dup_string(CborValue *value);
 static char* cbor_dup_pathstring(CborValue *value);
@@ -20,6 +25,7 @@ static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *
 static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manifest_data_t* manifest);
 static char* prepend_fileroot_if_missing(const char *path);
 static bool hex_to_lv_color(const char *hex, size_t len, lv_color_t *out);
+static entity_type_t map_to_entity_type(char* key);
 
 esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
     memset(manifest, 0, sizeof(manifest_data_t));
@@ -368,15 +374,21 @@ static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *
     }
 }
 
+
 static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manifest_data_t* manifest) {
     CborValue val;
+    char* temp[64];
 
     if (cbor_value_map_find_value(entity_map, "id", &val) == CborNoError && cbor_value_is_integer(&val)) 
         cbor_value_get_int(&val, (int*)&entity->id);
 
-    if (cbor_value_map_find_value(entity_map, "type", &val) == CborNoError && cbor_value_is_integer(&val)) 
-        cbor_value_get_int(&val, (int*)&entity->type);
-    else
+    if (cbor_value_map_find_value(entity_map, "type", &val) == CborNoError && cbor_value_is_text_string(&val)){
+        size_t len;
+        cbor_value_get_string_length(&val, &len);
+        cbor_value_copy_text_string(&val, temp, &len, NULL);
+        temp[len] = '\0';
+        entity->type = map_to_entity_type(temp);
+    }else
         entity->type = ENTITY_TYPE_GENERAL;
     
     if (cbor_value_map_find_value(entity_map, "name", &val) == CborNoError && cbor_value_is_text_string(&val))
@@ -518,6 +530,19 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
             entity->src_info.tile_src = strdup(entity->src_info.tile_src);
         }
     }
+}
+
+static const enum_map_t entity_type_map[] = {
+    {"PET", ENTITY_TYPE_PET},
+    {"TOY", ENTITY_TYPE_TOY},
+    {"FRIEND",  ENTITY_TYPE_FRIEND},
+    {"FOOD",  ENTITY_TYPE_FOOD}
+};
+static entity_type_t map_to_entity_type(char* key){
+    for(int i = 0; i < sizeof(entity_type_map)/sizeof(enum_map_t); i++) {
+        if(strcmp(entity_type_map[i].key, key) == 0) return entity_type_map[i].value;
+    }
+    return ENTITY_TYPE_GENERAL;
 }
 
 static char *prepend_fileroot_if_missing(const char *path)

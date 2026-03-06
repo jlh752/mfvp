@@ -13,7 +13,7 @@
         {
             "id": 1,
             "name": "robot",
-            "type": 1,
+            "type": "PET",
             "src_info": {
                 "tile_src": "images/robot.bin",
                 "tile_dimensions": [32,48],
@@ -28,7 +28,8 @@
                 {
                     "state": 1,
                     "anim_speed": 3,
-                    "frames": [8,10]
+                    "frames": [8,10],
+                    "sound": "robot/happy.wav"
                 },
                 {
                     "state": 2,
@@ -53,12 +54,28 @@
                 {
                     "state": 6,
                     "anim_speed": 3,
-                    "frames": [11,12]
+                    "frames": [11,12],
+                    "sound": "robot/wave.wav"
                 },
                 {
                     "state": 7,
                     "anim_speed": 2,
-                    "frames": [8,13]
+                    "frames": [8,13],
+                    "sound": "robot/eat.wav"
+                }
+            ],
+            "sounds":[
+                {
+                    "sound": 1,
+                    "path": "robot/whistle.wav"
+                },
+                {
+                    "sound": 3,
+                    "path": "robot/walk.wav"
+                },
+                {
+                    "sound": 4,
+                    "path": "robot/thank.wav"
                 }
             ],
             "speed": 2,
@@ -67,12 +84,18 @@
         {
             "id": 2,
             "name": "ball",
-            "type": 2,
+            "type": "TOY",
             "state_frames": [
                 {
                     "state": 0,
                     "anim_speed": 0,
                     "frames": [0]
+                }
+            ],
+            "sounds": [
+                {
+                    "sound": 2,
+                    "path": "bounce.wav"
                 }
             ],
             "speed": 4,
@@ -81,12 +104,18 @@
         {
             "id": 3,
             "name": "duck",
-            "type": 2,
+            "type": "TOY",
             "state_frames": [
                 {
                     "state": 0,
                     "anim_speed": 0,
                     "frames": [1]
+                }
+            ],
+            "sounds": [
+                {
+                    "sound": 2,
+                    "path": "squeak.wav"
                 }
             ],
             "speed": 4,
@@ -95,12 +124,18 @@
         {
             "id": 4,
             "name": "car",
-            "type": 2,
+            "type": "TOY",
             "state_frames": [
                 {
                     "state": 0,
                     "anim_speed": 0,
                     "frames": [2]
+                }
+            ],
+            "sounds": [
+                {
+                    "sound": 2,
+                    "path": "clunk.wav"
                 }
             ],
             "speed": 4,
@@ -109,7 +144,7 @@
         {
             "id": 5,
             "name": "grug",
-            "type": 3,
+            "type": "FRIEND",
             "src_info": {
                 "tile_src": "images/grug.bin",
                 "tile_dimensions": [32,48],
@@ -124,7 +159,8 @@
                 {
                     "state": 1,
                     "anim_speed": 3,
-                    "frames": [8,9]
+                    "frames": [8,9],
+                    "sound": "grug/happy.wav"
                 },
                 {
                     "state": 2,
@@ -149,12 +185,28 @@
                 {
                     "state": 6,
                     "anim_speed": 3,
-                    "frames": [10,11]
+                    "frames": [10,11],
+                    "sound": "grug/wave.wav"
                 },
                 {
                     "state": 7,
                     "anim_speed": 2,
-                    "frames": [8,9]
+                    "frames": [8,9],
+                    "sound": "grug/eat.wav"
+                }
+            ],
+            "sounds":[
+                {
+                    "sound": 1,
+                    "path": "grug/whistle.wav"
+                },
+                {
+                    "sound": 3,
+                    "path": "grug/walk.wav"
+                },
+                {
+                    "sound": 4,
+                    "path": "grug/thank.wav"
                 }
             ],
             "speed": 1,
@@ -163,7 +215,7 @@
         {
             "id": 6,
             "name": "tomato",
-            "type": 4,
+            "type": "FOOD",
             "state_frames": [
                 {
                     "state": 0,
@@ -175,7 +227,7 @@
         {
             "id": 7,
             "name": "banana",
-            "type": 4,
+            "type": "FOOD",
             "state_frames": [
                 {
                     "state": 0,
@@ -187,7 +239,6 @@
         {
             "id": 8,
             "name": "bin",
-            "type": 0,
             "src_info": {
                 "tile_src": "images/decorations.bin",
                 "tile_dimensions": [32,32],
@@ -202,7 +253,8 @@
             ],
             "click": {
                 "action":5,
-                "animation":1
+                "animation":1,
+                "sound":"bin.wav"
             }
         }
     ],

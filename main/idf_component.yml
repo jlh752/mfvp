@@ -6,5 +6,3 @@ dependencies:
   atanisoft/esp_lcd_touch_xpt2046: ^1.0.6
   espressif/cbor: '*'
   zorxx/neopixel: '*'
-  chmorgan/esp-audio-player: ^1.1.0
-  chmorgan/esp-libhelix-mp3: ^1.0.3

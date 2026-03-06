@@ -40,7 +40,6 @@
 		"entities":[
 {"id":1,
 		"name":"to_gardens",
-		"type":0,
 		"tile_location":119,
 		"src_info":
 {"tile_src":"images/park.bin",

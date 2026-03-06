@@ -7,4 +7,5 @@ idf_component_register(
         driver
     PRIV_REQUIRES
         event_bus
+        game_state
 )

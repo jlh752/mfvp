@@ -22,10 +22,12 @@ static char* cbor_dup_string(CborValue *value);
 static char* cbor_dup_pathstring(CborValue *value);
 static void parse_src_info(CborValue *map, src_info_t *src);
 static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *anim);
+static void parse_entity_sound(CborValue *map, entity_sound_t *sound);
 static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manifest_data_t* manifest);
 static char* prepend_fileroot_if_missing(const char *path);
 static bool hex_to_lv_color(const char *hex, size_t len, lv_color_t *out);
 static entity_type_t map_to_entity_type(char* key);
+static void load_sounds(sound_src_t* dest, CborValue *map, int16_t max_sounds);
 
 esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
     memset(manifest, 0, sizeof(manifest_data_t));
@@ -77,6 +79,8 @@ esp_err_t manifest_load(const char* path, manifest_data_t* manifest) {
         }
     }
 
+    load_sounds(manifest->sound_src, &it, MAX_SOUNDS);
+
     if (cbor_value_map_find_value(&it, "entities", &array_val) == CborNoError && cbor_value_is_array(&array_val)) {
         cbor_value_get_array_length(&array_val, &manifest->entity_count);
         manifest->entities = calloc(manifest->entity_count, sizeof(manifest_entity_t));
@@ -109,6 +113,8 @@ esp_err_t scene_load(const char* path, scene_definition_t* scene, manifest_data_
     if (cbor_value_map_find_value(&it, "src_info", &val) == CborNoError) {
         parse_src_info(&val, &scene->src_info);
     }
+
+    load_sounds(scene->sound_src, &it, MAX_SCENE_SOUNDS);
 
     if (cbor_value_map_find_value(&it, "theme_col_1", &val) == CborNoError && cbor_value_is_text_string(&val)) {
         char hex[8];
@@ -232,6 +238,12 @@ void manifest_free(manifest_data_t* manifest) {
         free(manifest->entities);
     }
 
+    for (int i = 0; i < MAX_SOUNDS; i++) {
+        if(manifest->sound_src[i].path){
+            free(manifest->sound_src[i].path);
+        }
+    }
+
     memset(manifest, 0, sizeof(manifest_data_t));
 }
 
@@ -252,6 +264,13 @@ void scene_free(scene_definition_t* scene) {
     if (scene->walkable_map) {
         free(scene->walkable_map);
         scene->walkable_map = NULL;
+    }
+
+    for (int i = 0; i < MAX_SCENE_SOUNDS; i++) {
+        if(scene->sound_src[i].path){
+            free(scene->sound_src[i].path);
+            scene->sound_src[i].path = NULL;
+        }
     }
 
     if (scene->entities) {
@@ -360,6 +379,11 @@ static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *
         anim->animation_speed = 1;
     }
 
+    if (cbor_value_map_find_value(map, "sound", &val) == CborNoError && cbor_value_is_integer(&val))
+            cbor_value_get_int(&val, (int*)&anim->sound);
+        else
+            anim->sound = INVALID_ID;
+
     if (cbor_value_map_find_value(map, "frames", &val) == CborNoError && cbor_value_is_array(&val)) {
         cbor_value_get_array_length(&val, &anim->frame_count);
         anim->frames = malloc(sizeof(int8_t) * anim->frame_count);
@@ -374,10 +398,20 @@ static void parse_animation_frames(CborValue *map, animation_state_keyframes_t *
     }
 }
 
+static void parse_entity_sound(CborValue *map, entity_sound_t *sound){
+    CborValue val;
+
+    if (cbor_value_map_find_value(map, "usage", &val) == CborNoError && cbor_value_is_integer(&val)) {
+        cbor_value_get_int(&val, (int*)&sound->usage);
+    }
+    if (cbor_value_map_find_value(map, "sound", &val) == CborNoError && cbor_value_is_integer(&val)) {
+        cbor_value_get_int(&val, (int*)&sound->id);
+    }
+}
 
 static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manifest_data_t* manifest) {
     CborValue val;
-    char* temp[64];
+    char temp[64];
 
     if (cbor_value_map_find_value(entity_map, "id", &val) == CborNoError && cbor_value_is_integer(&val)) 
         cbor_value_get_int(&val, (int*)&entity->id);
@@ -428,7 +462,7 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
         if (cbor_value_map_find_value(&val, "sound", &click_val) == CborNoError && cbor_value_is_integer(&click_val))
             cbor_value_get_int(&click_val, (int*)&entity->click.sound);
         else
-            entity->click.sound = 0;
+            entity->click.sound = INVALID_ID;
         
         switch(entity->click.action) {
             case ACTION_SCENE_TRANSITION:
@@ -507,6 +541,20 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
         }
     }
 
+    if (cbor_value_map_find_value(entity_map, "sounds", &val) == CborNoError && cbor_value_is_array(&val)) {
+        size_t count;
+        cbor_value_get_array_length(&val, &count);
+        entity->sound_count = (size_t)count;
+        entity->sounds = malloc(sizeof(entity_sound_t) * count);
+
+        CborValue sound_it;
+        cbor_value_enter_container(&val, &sound_it);
+        for(int i = 0; i < count; i++) {
+            parse_entity_sound(&sound_it, &entity->sounds[i]);
+            cbor_value_advance(&sound_it);
+        }
+    }
+
     if (cbor_value_map_find_value(entity_map, "src_info", &val) == CborNoError && cbor_value_is_map(&val)) {
         parse_src_info(&val, &entity->src_info);
     }else{
@@ -528,6 +576,34 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
         }
         if (entity->src_info.tile_src != NULL) {
             entity->src_info.tile_src = strdup(entity->src_info.tile_src);
+        }
+    }
+}
+
+static void load_sounds(sound_src_t* dest, CborValue *map, int16_t max_sounds){
+    CborValue array_val;
+    int16_t sound_count = 0;
+
+    if (cbor_value_map_find_value(map, "sounds", &array_val) == CborNoError && cbor_value_is_array(&array_val)) {
+        CborValue sound_it;
+        cbor_value_enter_container(&array_val, &sound_it);
+
+        while (!cbor_value_at_end(&sound_it) && sound_count < max_sounds) {
+            CborValue id_val, path_val;
+            if (cbor_value_map_find_value(&sound_it, "id", &id_val) == CborNoError &&
+                cbor_value_map_find_value(&sound_it, "path", &path_val) == CborNoError) {
+
+                int id;
+                cbor_value_get_int(&id_val, &id);
+                char *path = cbor_dup_string(&path_val);
+                if (path) {
+                    dest[sound_count].id = id;
+                    dest[sound_count].path = path;
+                    sound_count++;
+                }
+            }
+
+            cbor_value_advance(&sound_it);
         }
     }
 }

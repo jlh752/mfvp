@@ -3,6 +3,7 @@
 #include "esp_err.h"
 #include "stdint.h"
 #include "stdbool.h"
+#include "datafile_values.h"
 
 typedef struct {
     char* tile_src;
@@ -28,6 +29,7 @@ typedef struct {
     int8_t animation_speed;//frames per second
     int8_t* frames;
     size_t frame_count;
+    int16_t sound;
 } animation_state_keyframes_t;
 
 typedef enum {
@@ -90,6 +92,19 @@ typedef struct {
     } data;
 } entity_click_t;
 
+typedef enum {
+    SOUND_NONE = 0,
+    SOUND_CALL = 1,
+    SOUND_HIT = 2,
+    SOUND_WALK = 3,
+    SOUND_THANK = 4
+} sound_type_t;
+
+typedef struct {
+    sound_type_t usage;
+    int16_t id;
+} entity_sound_t;
+
 typedef struct {
     entity_click_t click;
     src_info_t src_info;
@@ -97,18 +112,25 @@ typedef struct {
     entity_type_t type;
     char* name;
     animation_state_keyframes_t* state_frames;
-    int8_t speed;
     size_t state_frame_count;
+    int8_t speed;
     int16_t tile_location;
     bool blocking;//blocks pathing
     bool has_click;
     entity_animation_t passive_animation;
+    entity_sound_t* sounds;
+    size_t sound_count;
 } manifest_entity_t;
 
 typedef struct {
     char* name;
     char* src;
 } manifest_scene_t;
+
+typedef struct {
+    int16_t id;
+    char* path;
+} sound_src_t;
 
 typedef struct {
     //toys, pets, and friends will likely not be animated (or be very basic animations) so can all draw from the same spritesheet src easily
@@ -123,5 +145,6 @@ typedef struct {
     size_t scene_count;
 
     manifest_entity_t *entities;
+    sound_src_t sound_src[MAX_SOUNDS];
     size_t entity_count;
 } manifest_data_t;

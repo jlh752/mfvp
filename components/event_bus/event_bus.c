@@ -41,7 +41,9 @@ esp_err_t event_bus_register(const event_listener_t *listener)
     if (listener->init)
         listener->init(listener->ctx);
 
-    ESP_LOGI(TAG, "Register %d %d", listener->filter.events, listener->filter.events);
+    ESP_LOGI(TAG, "Register events=%llu states=%u",
+         listener->filter.events,
+         listener->filter.states);
     return ESP_OK;
 }
 
@@ -74,14 +76,13 @@ esp_err_t event_bus_post_isr(const event_t *event)
     return ESP_OK;
 }
 
-static void event_bus_task(void *arg)
-{
+static void event_bus_task(void *arg){
     event_t event;
-
     while (1) {
         if (xQueueReceive(event_queue, &event, portMAX_DELAY)) {
-            for (size_t i = 0; i < listener_count; i++) {
-                if (listeners[i].filter.events & event.type) {
+            event_mask_t mask = EVENT_MASK(event.type);
+            for (size_t i = 0; i < listener_count; i++){
+                if (listeners[i].filter.events & mask){
                     listeners[i].on_event(listeners[i].ctx, &event);
                 }
             }

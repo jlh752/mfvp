@@ -67,7 +67,9 @@ static void on_event(void *ctx, const event_t *event)
                         if(event->data.button.pressed){
                             drv2605_add_waveform(scene.debug_haptic_id);
                             drv2605_go();
-                            play_sound("/sdcard/sound/sound.wav");
+                            event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
+                            snd_ev.data.sound.sound_id = 0;
+                            event_bus_post(&snd_ev);
 
                             game_entity_t* pet = find_pet();
                             bool first = true;

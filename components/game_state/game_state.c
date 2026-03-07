@@ -54,12 +54,12 @@ void set_current_scene(int8_t index){
 int8_t volume_get(void){
     return STATE.volume;
 }
-int8_t volume_set(int8_t volume){
+void volume_set(int8_t volume){
     STATE.volume = volume;
 }
 bool muted_get(void){
     return STATE.muted;
 }
-int8_t muted_set(bool muted){
+void muted_set(bool muted){
     STATE.muted = muted;
 }

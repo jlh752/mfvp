@@ -1,0 +1,4 @@
+#define INVALID_ID -1
+
+#define MAX_SOUNDS 128
+#define MAX_SCENE_SOUNDS 32

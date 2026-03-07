@@ -34,6 +34,6 @@ static void heap_update_timer_cb(lv_timer_t * timer) {
     }
     
     last_heap = current_heap;
-    lv_label_set_text_fmt(heap_label, "Heap: %lu KB | I: %lu KB",
-        current_heap / 1024, free_internal / 1024);
+    lv_label_set_text_fmt(heap_label, "Heap: %lu KB | I: %lu KB, Hap: %d",
+        current_heap / 1024, free_internal / 1024, scene.debug_haptic_id);
 }

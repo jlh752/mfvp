@@ -16,6 +16,7 @@ todo
 implement sounds
     event reactive sound
     event reactive
+    auto sound conversion
 
 
 config as pointers

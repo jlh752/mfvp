@@ -5,6 +5,7 @@ idf_component_register(
         "include"
     REQUIRES
         cbor
+        lvgl
     PRIV_REQUIRES
         lvgl_fs
 )

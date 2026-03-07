@@ -9,17 +9,21 @@
 #include "scene_events.h"
 #include "scene_entities.h"
 #include "datafiles.h"
+#include "datafile_values.h"
 #include "manifest_file.h"
 #include "scene_file.h"
 #include "game_state.h"
 #include "manifest_file.h"
 #include "sprite_manager.h"
 #include "event_bus.h"
+#include "sound.h"
 
 #define MANIFEST_PATH "S:/manifest.cbor"
 
 static const char *TAG = "scene";
 scene_ctx_t scene;
+
+static void register_sounds(sound_src_t* sounds, int16_t max_sounds);
 
 esp_err_t init_scene_manager(scene_params_t cfg){
     scene.scene_state = SCENE_STATE_REGULAR;
@@ -32,6 +36,7 @@ esp_err_t init_scene_manager(scene_params_t cfg){
     }
     ESP_LOGI(TAG, "Loaded manifest %d scenes and %d entities", scene.manifest.scene_count, scene.manifest.entity_count);
 
+    register_sounds(scene.manifest.sound_src, MAX_SOUNDS);
     create_layers();
     init_heap_label();
     bind_bg_layer_touch();
@@ -146,4 +151,12 @@ void transition_scene(){
     
     //inform logic side
     event_bus_post(&(event_t){ .type = EVENT_TYPE_SCENE_TRANSITION_MIDWAY });
+}
+
+static void register_sounds(sound_src_t* sounds, int16_t max_sounds){
+    for(int i = 0; i < MAX_SOUNDS; i++){
+        if(sounds[i].path){
+            audio_register_sound(sounds[i].id, sounds[i].path);
+        }
+    }
 }

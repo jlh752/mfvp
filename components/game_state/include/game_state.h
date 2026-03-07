@@ -18,6 +18,6 @@ int8_t get_current_scene();
 void set_current_scene(int8_t index);
 
 int8_t volume_get(void);
-int8_t volume_set(int8_t volume);
+void volume_set(int8_t volume);
 bool muted_get(void);
-int8_t muted_set(bool muted);
+void muted_set(bool muted);

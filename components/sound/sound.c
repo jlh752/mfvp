@@ -8,6 +8,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_check.h"
+#include "datafile_values.h"
 
 #include "game_state.h"
 
@@ -15,22 +16,19 @@
 #define MAX_VOICES 4
 #define SAMPLE_RATE 11025
 #define DMA_BUF_LEN 512
+#define MAX_DUPLICATE_INSTANCES 2
 
 #define MAX_VOLUME 3
 #define BASE_PATH "/sdcard/sound/"
+#define MAX_PATH_LENGTH 256
 
 typedef struct {
-    int16_t id;
     char* filename;
 } sound_registry_entry_t;
 
 #define SCENE_ID_OFFSET 1000
-#define MAX_SOUNDS 128
-#define MAX_SCENE_SOUNDS 32
 static sound_registry_entry_t global_registry[MAX_SOUNDS]; 
-static size_t global_registry_size = 0;
 static sound_registry_entry_t scene_registry[MAX_SCENE_SOUNDS];
-static size_t scene_registry_size = 0;
 
 static const char *TAG = "AUDIO_MGR";
 
@@ -44,9 +42,9 @@ typedef struct audio_node {
     int16_t *data;
     uint32_t sample_count;
     uint32_t bytes;
-    char* path;
     int playing_count;
     TAILQ_ENTRY(audio_node) entries;
+    sound_registry_entry_t* sound;
 } audio_node_t;
 
 typedef struct {
@@ -93,6 +91,8 @@ esp_err_t audio_init(sound_config_t* cfg){
 static void play_sound(int16_t sound_id){
     audio_node_t* asset = get_audio_asset(sound_id);
     if(!asset) return;
+    if(asset->playing_count >= MAX_DUPLICATE_INSTANCES)
+        return;
 
     for(int i = 0; i < MAX_VOICES; i++){
         if(!s_voices[i].active){
@@ -105,47 +105,33 @@ static void play_sound(int16_t sound_id){
     }
 }
 
-static int find_registry_index(sound_registry_entry_t* registry, size_t size, int16_t id) {
-    for (int i = 0; i < size; i++) {
-        if (registry[i].id == id) return i;
-    }
-    return -1;
-}
-
 void audio_register_sound(int16_t id, const char* filename) {
-    sound_registry_entry_t* registry = global_registry;
-    size_t* size_ptr = &global_registry_size;
-    size_t max_limit = MAX_SOUNDS;
+    if(id < SCENE_ID_OFFSET){
+        if(id >= MAX_SOUNDS){
+            ESP_LOGE(TAG, "ID %d above maximum of %d", id, MAX_SOUNDS);
+            return;
+        }
 
-    if (id >= SCENE_ID_OFFSET) {
-        registry = scene_registry;
-        size_ptr = &scene_registry_size;
-        max_limit = MAX_SCENE_SOUNDS;
-    }
-
-    if (*size_ptr >= max_limit) {
-        ESP_LOGE(TAG, "Registry full for ID %d", id);
-        return;
-    }
-
-    if (find_registry_index(registry, *size_ptr, id) == -1) {
-        registry[*size_ptr].id = id;
-        registry[*size_ptr].filename = strdup(filename); 
-        (*size_ptr)++; 
-        ESP_LOGI(TAG, "Registered sound %d: %s", id, filename);
+        global_registry[id].filename = strdup(filename);
+    }else{
+        if(id >= MAX_SCENE_SOUNDS){
+            ESP_LOGE(TAG, "ID %d above maximum of %d for scene", id, MAX_SOUNDS);
+            return;
+        }
+        
+        scene_registry[id - SCENE_ID_OFFSET].filename = strdup(filename);
     }
 }
 
 static void audio_clear_scene_registry(){
     ESP_LOGI(TAG, "Cleaning up audio for scene transition...");
 
-    for (int i = 0; i < scene_registry_size; i++) {
+    for (int i = 0; i < MAX_SCENE_SOUNDS; i++) {
         if (scene_registry[i].filename) {
             free(scene_registry[i].filename);
             scene_registry[i].filename = NULL;
         }
     }
-    scene_registry_size = 0;
 
     audio_node_t *item, *tmp;
     TAILQ_FOREACH_SAFE(item, &cache_list, entries, tmp) {
@@ -186,12 +172,15 @@ static void adjust_volume(volume_change_t change){
 
 static void on_event(void *ctx, const event_t *event)
 {
+    ESP_LOGI(TAG, "event %d", event->type);
     switch (event->type) {
         case EVENT_TYPE_PLAY_SOUND:
             ESP_LOGI(TAG, "play sound:%d", event->data.sound.sound_id);
+            play_sound(event->data.sound.sound_id);
             break;
         case EVENT_TYPE_CHANGE_VOLUME:
             ESP_LOGI(TAG, "volume change %d", event->data.volume);
+            adjust_volume(event->data.volume);
             break;
         case EVENT_TYPE_SCENE_TRANSITION:
             audio_clear_scene_registry();
@@ -213,7 +202,7 @@ const event_listener_t* sound_listener_create()
     listener.filter.states = 0;
 
     listener.ctx = &listener;
-
+    ESP_LOGI(TAG, "Init sound listener");
     return &listener;
 }
 
@@ -235,7 +224,6 @@ static void mixer_task(void *arg){
                     if(s_voices[v].cursor < as->sample_count){
                         //saturated add (fixed point)
                         int32_t mixed = mix_buffer[i] + as->data[s_voices[v].cursor++];
-                        mixed = (mixed * sound_state.volume) / MAX_VOLUME;
                         if(mixed > 32767)
                             mixed = 32767;
                         else if(mixed < -32768)
@@ -246,6 +234,10 @@ static void mixer_task(void *arg){
                         as->playing_count--;
                         break;
                     }
+                }
+
+                for(int i = 0; i < DMA_BUF_LEN; i++){
+                    mix_buffer[i] = (mix_buffer[i] * sound_state.volume) / MAX_VOLUME;
                 }
             }
         }
@@ -264,28 +256,18 @@ static audio_node_t* get_audio_asset(int16_t sound_id){
         }
     }
 
-    const char* filename = NULL;
-    if (sound_id < SCENE_ID_OFFSET) {
-        int idx = find_registry_index(global_registry, global_registry_size, sound_id);
-        if (idx != -1) filename = global_registry[idx].filename;
-    } else {
-        int idx = find_registry_index(scene_registry, scene_registry_size, sound_id);
-        if (idx != -1) filename = scene_registry[idx].filename;
-    }
+    sound_registry_entry_t* entry = NULL;
+    if (sound_id < SCENE_ID_OFFSET)
+        entry = &global_registry[sound_id];
+    else
+        entry = &scene_registry[sound_id - SCENE_ID_OFFSET];
 
-    if (!filename) {
-        ESP_LOGE(TAG, "Sound ID %d not found in any registry!", sound_id);
+    if (!entry->filename)
         return NULL;
-    }
 
-    char full_path[128];
-    int written = snprintf(full_path, sizeof(full_path), "%s%s", BASE_PATH, filename);
-    
-    if (written >= sizeof(full_path)) {
-        ESP_LOGE(TAG, "Path too long: %s", filename);
-        return NULL;
-    }
-
+    char full_path[MAX_PATH_LENGTH];
+    snprintf(full_path, MAX_PATH_LENGTH, "%s%s", BASE_PATH, entry->filename);
+        ESP_LOGI(TAG, "open: %s", full_path);
     FILE* f = fopen(full_path, "rb");
     if (!f) {
         ESP_LOGE(TAG, "Failed to open: %s", full_path);
@@ -334,11 +316,11 @@ static audio_node_t* get_audio_asset(int16_t sound_id){
     fread(new_node->data, 1, data_size, f);
     fclose(f);
 
-    strncpy(new_node->path, full_path, sizeof(new_node->path)-1);
     new_node->sample_count = data_size / sizeof(int16_t);
     new_node->bytes = data_size;
     new_node->id = sound_id;
     new_node->playing_count = 0;
+    new_node->sound = entry;
 
     TAILQ_INSERT_HEAD(&cache_list, new_node, entries);
     current_cache_usage += data_size;
@@ -349,10 +331,11 @@ static bool evict_oldest(){
     audio_node_t *item;
     TAILQ_FOREACH_REVERSE(item, &cache_list, cache_header_t, entries){
         if(item->playing_count == 0){
-            ESP_LOGI(TAG, "Evicting: %s", item->path);
+            ESP_LOGI(TAG, "Evicting: %d", item->id);
             current_cache_usage -= item->bytes;
             TAILQ_REMOVE(&cache_list, item, entries);
-            heap_caps_free(item->data);
+            if(item->data)
+                heap_caps_free(item->data);
             free(item);
             return true;
         }

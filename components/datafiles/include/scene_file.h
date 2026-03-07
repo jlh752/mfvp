@@ -1,8 +1,10 @@
 #pragma once
 #include "manifest_file.h"
 #include "lvgl.h"
+#include "datafile_values.h"
 
 typedef struct {
+    sound_src_t sound_src[MAX_SCENE_SOUNDS];
     src_info_t src_info;
     int16_t dimensions[2];
     lv_color_t theme_col_1;

@@ -189,7 +189,7 @@ static bool start_throw(ui_slot_t *ui, game_entity_t *owner){
     entity_type_t types[] = { ENTITY_TYPE_FRIEND, ENTITY_TYPE_PET };
     game_entity_t* target = find_entity_near_entity(owner,
         max_radius*scene.scene_data.src_info.tile_dimensions[0],
-        types, 2);
+        types, 2, true);
 
     int16_t tx = 0, ty = 0;
     if(target == NULL){
@@ -378,7 +378,7 @@ static void update_friend_actions(game_entity_t *ent, uint32_t now_ms, uint8_t* 
         entity_type_t types[] = { ENTITY_TYPE_TOY, ENTITY_TYPE_FOOD };
         game_entity_t* target = find_entity_near_entity(ent,
             FRIEND_PICKUP_RADIUS*scene.scene_data.src_info.tile_dimensions[0],
-            types, 2);
+            types, 2, false);
         if(target != NULL && !target->is_held){
             pickup_item(ent, target->instance_id, now_ms);
         }else{

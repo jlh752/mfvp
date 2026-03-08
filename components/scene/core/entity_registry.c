@@ -80,12 +80,13 @@ bool entity_in_spot(int16_t x, int16_t y){
     }
     return false;
 }
-game_entity_t* find_entity_near_entity(game_entity_t* ent, int16_t radius, const entity_type_t *types, int type_count){
+game_entity_t* find_entity_near_entity(game_entity_t* ent, int16_t radius, const entity_type_t *types, int type_count, bool empty_hands){
     int32_t radius_sq = (int32_t)(radius * radius);
     for(int i = 0; i < MAX_ENTITIES; i++){
         game_entity_t *e = &scene.entities[i];
         if(e == ent) continue;
         if(!e->active) continue;
+        if(empty_hands && e->hold.phase == HOLD_PHASE_HELD) continue;
         bool match = false;
         for(int t = 0; t < type_count; t++) {
             if(e->def->type == types[t]) {

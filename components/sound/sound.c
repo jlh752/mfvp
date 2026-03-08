@@ -18,7 +18,7 @@
 #define DMA_BUF_LEN 512
 #define MAX_DUPLICATE_INSTANCES 2
 
-#define MAX_VOLUME 3
+#define MAX_VOLUME 5
 #define BASE_PATH "/sdcard/sound/"
 #define MAX_PATH_LENGTH 256
 

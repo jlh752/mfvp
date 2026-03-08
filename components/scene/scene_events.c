@@ -67,11 +67,10 @@ static void on_event(void *ctx, const event_t *event)
                         if(event->data.button.pressed){
                             drv2605_add_waveform(scene.debug_haptic_id);
                             drv2605_go();
-                            event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
-                            snd_ev.data.sound.sound_id = 0;
-                            event_bus_post(&snd_ev);
 
                             game_entity_t* pet = find_pet();
+                            try_play_sound(pet, SOUND_CALL);
+
                             bool first = true;
                             for(int i = 0; i < MAX_ENTITIES; i++){
                                 if(scene.entities[i].active && scene.entities[i].def->type == ENTITY_TYPE_FRIEND){
@@ -143,6 +142,7 @@ static void on_event(void *ctx, const event_t *event)
                 .x = event->data.move_request.x,
                 .y = event->data.move_request.y
             };
+            try_play_sound(find_pet(), SOUND_OK);
             scene_fx_enqueue(&ping_msg);
             break;
         case EVENT_TYPE_MOVE_REQUEST:
@@ -184,6 +184,7 @@ const event_listener_t *scene_events_create_listener()
         | EVENT_MASK(EVENT_TYPE_NFC_REMOVED)
         | EVENT_MASK(EVENT_TYPE_UI_ACTION)
         | EVENT_MASK(EVENT_TYPE_BUTTON)
+        | EVENT_MASK(EVENT_TYPE_ENTITY_CLICK)
         | EVENT_MASK(EVENT_TYPE_ENCODER)
         | EVENT_MASK(EVENT_TYPE_MOVE_REQUEST)
         | EVENT_MASK(EVENT_TYPE_ENDCUTSCENE)
@@ -191,6 +192,7 @@ const event_listener_t *scene_events_create_listener()
         | EVENT_MASK(EVENT_TYPE_UNPAUSE)
         | EVENT_MASK(EVENT_TYPE_MOVE_ACCEPTED)
         | EVENT_MASK(EVENT_TYPE_ACTION_ACCEPTED)
+        | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION)
         | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_MIDWAY)
         | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_CANCEL);
 

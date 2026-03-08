@@ -96,10 +96,11 @@ typedef enum {
     SOUND_NONE = 0,
     SOUND_CALL = 1,
     SOUND_HIT = 2,
-    SOUND_WALK = 3,
+    SOUND_WAVE = 3,
     SOUND_THANK = 4,
     SOUND_OK = 5,
-    SOUND_NO = 6
+    SOUND_NO = 6,
+    SOUND_EAT = 7
 } sound_type_t;
 
 typedef struct {

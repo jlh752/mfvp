@@ -91,7 +91,7 @@
                 },
                 {
                     "usage": 3,
-                    "sound": 5
+                    "sound": 2
                 },
                 {
                     "usage": 4,
@@ -104,6 +104,10 @@
                 {
                     "usage": 6,
                     "sound": 8
+                },
+                {
+                    "usage": 7,
+                    "sound": 3
                 }
             ],
             "speed": 2,
@@ -230,6 +234,10 @@
                 },
                 {
                     "usage": 4,
+                    "sound": 16
+                },
+                {
+                    "usage": 7,
                     "sound": 14
                 }
             ],

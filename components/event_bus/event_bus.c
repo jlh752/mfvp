@@ -82,7 +82,9 @@ static void event_bus_task(void *arg){
         if (xQueueReceive(event_queue, &event, portMAX_DELAY)) {
             event_mask_t mask = EVENT_MASK(event.type);
             for (size_t i = 0; i < listener_count; i++){
+                ESP_LOGI("EVENT", "%d %d", i, event.type);
                 if (listeners[i].filter.events & mask){
+                    ESP_LOGI("EVENT", "xx x%d", i);
                     listeners[i].on_event(listeners[i].ctx, &event);
                 }
             }

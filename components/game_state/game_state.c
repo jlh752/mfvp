@@ -14,7 +14,7 @@ static _state STATE = {
     .current_state = GAME_STATE_BOOT,
     .current_scene_index = 0,
     .muted = false,
-    .volume = 3
+    .volume = 1
 };
 
 game_state_t game_state_get(void){

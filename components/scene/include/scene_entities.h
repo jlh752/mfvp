@@ -31,3 +31,5 @@ void update_character_entity(game_entity_t *pet, uint32_t dt, uint32_t now_ms,
 void update_toy_entity(game_entity_t *toy, uint32_t dt, uint32_t now_ms);
 
 void find_entry_location_or_random(int16_t* x, int16_t* y);
+
+bool try_play_sound(game_entity_t* ent, sound_type_t sound);

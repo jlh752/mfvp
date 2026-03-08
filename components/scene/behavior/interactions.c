@@ -42,6 +42,19 @@ static void game_bg_touch_cb(lv_event_t *e){
     event_bus_post(&ev);
 }
 
+bool try_play_sound(game_entity_t* ent, sound_type_t sound){
+    if(!ent) return false;
+    event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
+    for(int i = 0; i < ent->def->sound_count; i++){
+        if(ent->def->sounds[i].usage == sound){
+            snd_ev.data.sound.sound_id = ent->def->sounds[i].id;
+            event_bus_post(&snd_ev);
+            return true;
+        }
+    }
+    return false;
+}
+
 bool process_entity_click(const event_t *event)
 {
     int16_t instance_id = event->data.ui.target;
@@ -111,6 +124,7 @@ static void entity_do_wave(game_entity_t *ent){
     ent->timed_state.active = true;
     ent->timed_state.after_state = ENTITY_STATE_IDLE;
     ent->timed_state.end_time_ms = lv_tick_get() + PLAYER_WAVE_DURATION_MS;
+    try_play_sound(ent, SOUND_WAVE);
 }
 
 static bool process_animate_click(game_entity_t *ent){

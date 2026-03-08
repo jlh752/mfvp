@@ -87,6 +87,7 @@ game_entity_t* find_entity_near_entity(game_entity_t* ent, int16_t radius, const
         if(e == ent) continue;
         if(!e->active) continue;
         if(empty_hands && e->hold.phase == HOLD_PHASE_HELD) continue;
+        
         bool match = false;
         for(int t = 0; t < type_count; t++) {
             if(e->def->type == types[t]) {

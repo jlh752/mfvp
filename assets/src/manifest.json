@@ -17,15 +17,17 @@
         { "id": 4, "path": "robot/whistle.wav" },
         { "id": 5, "path": "robot/walk.wav" },
         { "id": 6, "path": "robot/thank.wav" },
-        { "id": 7, "path": "bounce.wav" },
-        { "id": 8, "path": "squeak.wav" },
-        { "id": 9, "path": "clunk.wav" },
-        { "id": 10, "path": "grug/happy.wav" },
-        { "id": 11, "path": "grug/wave.wav" },
-        { "id": 12, "path": "grug/eat.wav" },
-        { "id": 13, "path": "grug/walk.wav" },
-        { "id": 14, "path": "grug/thank.wav" },
-        { "id": 15, "path": "bin.wav" }
+        { "id": 7, "path": "robot/yes.wav" },
+        { "id": 8, "path": "robot/no.wav" },
+        { "id": 9, "path": "bounce.wav" },
+        { "id": 10, "path": "squeak.wav" },
+        { "id": 11, "path": "clunk.wav" },
+        { "id": 12, "path": "grug/happy.wav" },
+        { "id": 13, "path": "grug/wave.wav" },
+        { "id": 14, "path": "grug/eat.wav" },
+        { "id": 15, "path": "grug/walk.wav" },
+        { "id": 16, "path": "grug/thank.wav" },
+        { "id": 17, "path": "bin.wav" }
     ],
     "entities": [
         {
@@ -94,6 +96,14 @@
                 {
                     "usage": 4,
                     "sound": 6
+                },
+                {
+                    "usage": 5,
+                    "sound": 7
+                },
+                {
+                    "usage": 6,
+                    "sound": 8
                 }
             ],
             "speed": 2,

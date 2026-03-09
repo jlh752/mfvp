@@ -16,6 +16,7 @@
 #include "scene.h"
 #include "button_input.h"
 #include "encoder_input.h"
+#include "pot_input.h"
 #include "drv2605.h"
 #include "sound.h"
 
@@ -48,6 +49,8 @@ static const gpio_num_t SWITCH_A = GPIO_NUM_45;
 
 static const gpio_num_t ENCODER_A = GPIO_NUM_42;
 static const gpio_num_t ENCODER_B = GPIO_NUM_41;
+
+static const adc_channel_t POT_A = ADC_CHANNEL_0;
 
 static const gpio_num_t SND_LRC = GPIO_NUM_7;
 static const gpio_num_t SND_CLRK = GPIO_NUM_15;
@@ -119,6 +122,9 @@ void app_main()
 
     encoder_input_init();
     encoder_input_add(ENCODER_A, ENCODER_B, ENCODER_TYPE_A);
+
+    pot_input_init();
+    pot_input_add(POT_A, POT_TYPE_A);
 
     ledstrip_init(LED_DATA);
 

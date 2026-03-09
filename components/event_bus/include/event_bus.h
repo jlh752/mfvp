@@ -6,6 +6,7 @@
 #include "manifest_file.h"
 #include "button_input.h"
 #include "encoder_input.h"
+#include "pot_input.h"
 
 #define EVENT_MASK(type) ((type) > 0 ? (1ULL << ((type) - 1)) : 0)
 
@@ -36,7 +37,8 @@ typedef enum {
     EVENT_TYPE_SCENE_TRANSITION_MIDWAY = 21,
 
     EVENT_TYPE_PLAY_SOUND = 22,
-    EVENT_TYPE_CHANGE_VOLUME = 23
+    EVENT_TYPE_XX = 23,
+    EVENT_TYPE_POT = 24
 } event_type_t;
 
 typedef struct {
@@ -66,6 +68,11 @@ typedef struct {
 } encoder_event_t;
 
 typedef struct {
+    int16_t value;
+    pot_type_t pot;
+} pot_event_t;
+
+typedef struct {
     uint16_t target;
     uint16_t value;
 } ui_event_t;
@@ -88,6 +95,7 @@ typedef struct {
         touch_event_t touch;
         button_event_t button;
         encoder_event_t encoder;
+        pot_event_t pot;
         ui_event_t ui;
         move_request_event_t move_request;
         entity_event_transition_t scene_transition;

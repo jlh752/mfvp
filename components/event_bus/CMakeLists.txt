@@ -7,4 +7,5 @@ idf_component_register(
         datafiles
         button_input
         encoder_input
+        pot_input
 )

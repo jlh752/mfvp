@@ -14,6 +14,7 @@ idf_component_register(SRCS "main.c"
                         ledstrip
                         button_input
                         encoder_input
+                        pot_input
                         drv2605
                         sound
                         

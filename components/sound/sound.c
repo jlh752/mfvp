@@ -18,7 +18,7 @@
 #define DMA_BUF_LEN 512
 #define MAX_DUPLICATE_INSTANCES 2
 
-#define MAX_VOLUME 5
+#define MAX_VOLUME 10
 #define BASE_PATH "/sdcard/sound/"
 #define MAX_PATH_LENGTH 256
 
@@ -27,6 +27,7 @@ typedef struct {
 } sound_registry_entry_t;
 
 #define SCENE_ID_OFFSET 1000
+#define VOLUME_POT POT_TYPE_A
 static sound_registry_entry_t global_registry[MAX_SOUNDS]; 
 static sound_registry_entry_t scene_registry[MAX_SCENE_SOUNDS];
 
@@ -34,7 +35,6 @@ static const char *TAG = "AUDIO_MGR";
 
 typedef struct {
     int8_t volume;
-    bool muted;
 } sound_ctx_t;
 
 typedef struct audio_node {
@@ -65,7 +65,6 @@ static audio_node_t* get_audio_asset(int16_t sound_id);
 static void mixer_task(void *arg);
 
 static void play_sound(int16_t sound_id);
-static void adjust_volume(volume_change_t change);
 
 esp_err_t audio_init(sound_config_t* cfg){
     i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(cfg->i2s_port, I2S_ROLE_MASTER);
@@ -79,8 +78,7 @@ esp_err_t audio_init(sound_config_t* cfg){
     ESP_ERROR_CHECK(i2s_channel_init_std_mode(i2s_tx_chan, &std_cfg));
     ESP_ERROR_CHECK(i2s_channel_enable(i2s_tx_chan));
 
-    sound_state.muted = muted_get();
-    sound_state.volume = volume_get();
+    sound_state.volume = pot_input_get_level(VOLUME_POT);
 
     xTaskCreatePinnedToCore(mixer_task, "mixer_task", 4096, NULL, 10, NULL, 1);
     
@@ -151,39 +149,24 @@ static void audio_clear_scene_registry(){
     ESP_LOGI(TAG, "Audio cleanup complete. Cache usage: %u bytes", (unsigned int)current_cache_usage);
 }
 
-static void adjust_volume(volume_change_t change){
-    switch(change){
-        case VOLUME_INCREASE:
-            if(sound_state.volume < MAX_VOLUME)
-                sound_state.volume++;
-            break;
-        case VOLUME_DECREASE:
-            if(sound_state.volume > 0)
-                sound_state.volume--;
-            break;
-        case VOLUME_MUTE:
-            sound_state.muted = true;
-            break;
-        case VOLUME_UNMUTE:
-            sound_state.muted = false;
-            break;
-    }
+static void set_volume(int16_t value){
+    sound_state.volume = MAX_VOLUME * value / 4095;
 }
 
 static void on_event(void *ctx, const event_t *event)
 {
-    ESP_LOGI(TAG, "event %d", event->type);
     switch (event->type) {
         case EVENT_TYPE_PLAY_SOUND:
             ESP_LOGI(TAG, "play sound:%d", event->data.sound.sound_id);
             play_sound(event->data.sound.sound_id);
             break;
-        case EVENT_TYPE_CHANGE_VOLUME:
-            ESP_LOGI(TAG, "volume change %d", event->data.volume);
-            adjust_volume(event->data.volume);
-            break;
         case EVENT_TYPE_SCENE_TRANSITION:
             audio_clear_scene_registry();
+            break;
+        case EVENT_TYPE_POT:
+            if(event->data.pot.pot == VOLUME_POT){
+                set_volume(event->data.pot.value);
+            }
             break;
         default:
             break;
@@ -196,8 +179,8 @@ const event_listener_t* sound_listener_create()
     listener.on_event = on_event;
 
     listener.filter.events = EVENT_MASK(EVENT_TYPE_PLAY_SOUND)
-        | EVENT_MASK(EVENT_TYPE_CHANGE_VOLUME)
-        | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION);
+        | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION)
+        | EVENT_MASK(EVENT_TYPE_POT);
 
     listener.filter.states = 0;
 
@@ -214,31 +197,33 @@ static void mixer_task(void *arg){
 
     while(1){
         memset(mix_buffer, 0, sizeof(mix_buffer));
-        if(!sound_state.muted && sound_state.volume > 0){
-            for(int v = 0; v < MAX_VOICES; v++){
-                if(!s_voices[v].active)
+        for(int v = 0; v < MAX_VOICES; v++){
+            if(!s_voices[v].active)
+                continue;
+
+            audio_node_t *as = s_voices[v].asset;
+            for(int i = 0; i < DMA_BUF_LEN; i++){
+                if(s_voices[v].cursor < as->sample_count){
+                    //saturated add (fixed point)
+                    int32_t mixed = mix_buffer[i] + as->data[s_voices[v].cursor++];
+                    if(mixed > 32767)
+                        mixed = 32767;
+                    else if(mixed < -32768)
+                        mixed = -32768;
+                    mix_buffer[i] = (int16_t)mixed;
+                }else{
+                    s_voices[v].active = false;
+                    as->playing_count--;
+                    break;
+                }
+            }
+
+            for(int i = 0; i < DMA_BUF_LEN; i++){
+                if(sound_state.volume == 0){
+                    mix_buffer[i] = 0;
                     continue;
-
-                audio_node_t *as = s_voices[v].asset;
-                for(int i = 0; i < DMA_BUF_LEN; i++){
-                    if(s_voices[v].cursor < as->sample_count){
-                        //saturated add (fixed point)
-                        int32_t mixed = mix_buffer[i] + as->data[s_voices[v].cursor++];
-                        if(mixed > 32767)
-                            mixed = 32767;
-                        else if(mixed < -32768)
-                            mixed = -32768;
-                        mix_buffer[i] = (int16_t)mixed;
-                    }else{
-                        s_voices[v].active = false;
-                        as->playing_count--;
-                        break;
-                    }
                 }
-
-                for(int i = 0; i < DMA_BUF_LEN; i++){
-                    mix_buffer[i] = (mix_buffer[i] * sound_state.volume) / MAX_VOLUME;
-                }
+                mix_buffer[i] = (mix_buffer[i] * sound_state.volume) / MAX_VOLUME;
             }
         }
 

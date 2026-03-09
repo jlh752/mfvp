@@ -14,10 +14,8 @@ architecture diagrams
 todo
 ====
 implement sounds
-    event reactive sound
-    event reactive
-    auto sound conversion
 
+potentiometer component
 
 config as pointers
 

@@ -2,4 +2,4 @@ build/
 sdkconfig.old
 node_modules/
 managed_components/
-build_images/
+assets/dist

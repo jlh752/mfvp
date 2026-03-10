@@ -124,7 +124,7 @@ void app_main()
     encoder_input_add(ENCODER_A, ENCODER_B, ENCODER_TYPE_A);
 
     pot_input_init();
-    pot_input_add(POT_A, POT_TYPE_A);
+    pot_input_add(POT_A, POT_TYPE_A, 0, MAX_VOLUME);
 
     ledstrip_init(LED_DATA);
 

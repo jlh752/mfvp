@@ -18,7 +18,6 @@
 #define DMA_BUF_LEN 512
 #define MAX_DUPLICATE_INSTANCES 2
 
-#define MAX_VOLUME 10
 #define BASE_PATH "/sdcard/sound/"
 #define MAX_PATH_LENGTH 256
 
@@ -150,7 +149,7 @@ static void audio_clear_scene_registry(){
 }
 
 static void set_volume(int16_t value){
-    sound_state.volume = MAX_VOLUME * value / 4095;
+    sound_state.volume = value;
 }
 
 static void on_event(void *ctx, const event_t *event)

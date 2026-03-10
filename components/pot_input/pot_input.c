@@ -11,6 +11,8 @@
 #define TASK_PRIORITY 5
 #define CHANGE_THRESHOLD 32
 
+#define MAX_RAW 4095.0
+
 #define ADC_WIDTH ADC_WIDTH_BIT_12
 #define ADC_ATTEN ADC_ATTEN_DB_11
 
@@ -19,6 +21,8 @@ static const char *TAG = "pot_input";
 typedef struct {
     adc_channel_t channel;
     pot_type_t type;
+    uint16_t min_value;
+    uint16_t max_value;
 
     uint16_t last_value;
     uint16_t current_value;
@@ -46,7 +50,7 @@ static int read_adc(adc_channel_t channel)
     return total / ADC_SAMPLES;
 }
 
-void pot_input_add(adc_channel_t channel, pot_type_t type)
+void pot_input_add(adc_channel_t channel, pot_type_t type, uint16_t min_value, uint16_t max_value)
 {
     if (pot_count >= MAX_POTS){
         ESP_LOGE(TAG, "Max pots reached");
@@ -67,14 +71,21 @@ void pot_input_add(adc_channel_t channel, pot_type_t type)
     pot->last_value = 0;
     pot->current_value = 0;
     pot->active = true;
+    pot->min_value = min_value;
+    pot->max_value = max_value;
 
     ESP_LOGI(TAG, "Added pot type %d on ADC channel %d", type, channel);
 }
+
+static uint16_t map_reading(pot_t* pot){
+    return pot->min_value + pot->max_value*(pot->current_value/(double)MAX_RAW);
+}
+
 uint16_t pot_input_get_level(pot_type_t type)
 {
     for (int i = 0; i < pot_count; i++){
         if (pots[i].type == type){
-            return pots[i].current_value;
+            return map_reading(&pots[i]);
         }
     }
 
@@ -102,7 +113,7 @@ static void pot_task(void *arg)
                 event_t e = {.type = EVENT_TYPE_POT};
 
                 e.data.pot.pot = pot->type;
-                e.data.pot.value = raw;
+                e.data.pot.value = map_reading(pot);
 
                 event_bus_post(&e);
             }

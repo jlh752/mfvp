@@ -18,8 +18,7 @@ static void volume_fade_anim(void *obj, int32_t v){
 }
 
 static void volume_start_fade(lv_timer_t *timer){
-    LV_UNUSED(timer);
-
+    lv_timer_pause(timer);
     lv_anim_t a;
     lv_anim_init(&a);
     lv_anim_set_var(&a, volume_container);
@@ -41,7 +40,7 @@ void volume_indicator_init(){
     volume_bar = lv_bar_create(volume_container);
     lv_obj_set_size(volume_bar, 120, 10);
     lv_obj_align(volume_bar, LV_ALIGN_CENTER, 0, 5);
-    lv_bar_set_range(volume_bar, 0, MAX_VOLUME);
+    lv_bar_set_range(volume_bar, 0, MAX_VOLUME-1);
 
     volume_label = lv_label_create(volume_container);
     lv_obj_align(volume_label, LV_ALIGN_CENTER, 0, -10);
@@ -59,7 +58,7 @@ void volume_indicator_show(int volume){
     snprintf(buf, sizeof(buf), "VOL %d", volume);
 
     lv_label_set_text(volume_label, buf);
-    lv_bar_set_value(volume_bar, volume, LV_ANIM_OFF);
+    lv_bar_set_value(volume_bar, volume, LV_ANIM_ON);
 
     lv_obj_clear_flag(volume_container, LV_OBJ_FLAG_HIDDEN);
     lv_obj_set_style_opa(volume_container, LV_OPA_COVER, 0);

@@ -120,8 +120,7 @@ static void pot_task(void *arg)
             pot->current_value = (uint16_t)pot->filtered_value;
 
             uint16_t mapped = map_reading(pot);
-            if (abs(mapped - pot->last_value) > 1)
-            {
+            if (mapped != pot->last_value){
                 pot->last_value = mapped;
 
                 event_t e = {.type = EVENT_TYPE_POT};

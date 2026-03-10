@@ -14,7 +14,6 @@ architecture diagrams
 todo
 ====
 implement sounds
-    show volume popup on change
 
 config as pointers
 

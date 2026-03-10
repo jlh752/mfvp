@@ -14,8 +14,7 @@ architecture diagrams
 todo
 ====
 implement sounds
-
-potentiometer component
+    show volume popup on change
 
 config as pointers
 
@@ -30,8 +29,6 @@ constgructions site
 
 train style animation for entities (cars, things in river, etc)
 
-music switch
-volume encoder with interface popup
 move speed encoder with interface popup (>>>)
 
 led stuff

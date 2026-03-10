@@ -41,16 +41,6 @@ esp_err_t nfc_init(const nfc_config_t *cfg)
 {
     ESP_LOGI(TAG, "Initializing PN532 (I2C)");
 
-    if(cfg->rst_gpio != GPIO_NUM_NC){
-        gpio_reset_pin(cfg->rst_gpio);
-        gpio_set_direction(cfg->rst_gpio, GPIO_MODE_OUTPUT);
-
-        gpio_set_level(cfg->rst_gpio, 0);
-        vTaskDelay(pdMS_TO_TICKS(50));
-        gpio_set_level(cfg->rst_gpio, 1);
-        vTaskDelay(pdMS_TO_TICKS(50));
-    }
-
     esp_err_t err = pn532_new_driver_i2c(
         cfg->sda_gpio,
         cfg->scl_gpio,
@@ -90,23 +80,25 @@ esp_err_t nfc_init(const nfc_config_t *cfg)
 static bool parse_ndef_text(const uint8_t *data, size_t len, char *out, size_t out_len)
 {
     for (size_t i = 0; i + 5 < len; i++) {
-        if (data[i] == 0x03) { 
-            uint8_t payload_len = data[i + 4];
-            if (data[i + 5] != 'T') return false;
+        if (data[i] != 0x03)
+            continue;
 
-            uint8_t status = data[i + 6];
-            uint8_t lang_len = status & 0x3F;
+        uint8_t payload_len = data[i + 4];
+        if (data[i + 5] != 'T')
+            continue; 
 
-            const uint8_t *text = &data[i + 7 + lang_len];
-            size_t text_len = payload_len - 1 - lang_len;
+        uint8_t status = data[i + 6];
+        uint8_t lang_len = status & 0x3F;
 
-            if (text_len >= out_len)
-                text_len = out_len - 1;
+        const uint8_t *text = &data[i + 7 + lang_len];
+        size_t text_len = payload_len - 1 - lang_len;
 
-            memcpy(out, text, text_len);
-            out[text_len] = '\0';
-            return true;
-        }
+        if (text_len >= out_len)
+            text_len = out_len - 1;
+
+        memcpy(out, text, text_len);
+        out[text_len] = '\0';
+        return true;
     }
     return false;
 }
@@ -163,9 +155,20 @@ static void nfc_task(void *arg)
                 goto delay;
             }
 
-            int page_max = (model == NTAG2XX_NTAG213) ? 45 :
-                (model == NTAG2XX_NTAG215) ? 135 :
-                (model == NTAG2XX_NTAG216) ? 231 : 0;
+            int page_max = 0;
+            switch(model){
+                case NTAG2XX_NTAG213:
+                    page_max = 45;
+                    break;
+                case NTAG2XX_NTAG215:
+                    page_max = 135;
+                    break;
+                case NTAG2XX_NTAG216:
+                    page_max = 231;
+                    break;
+                default:
+                    break;
+            }
 
             if (!page_max){
                 goto delay;

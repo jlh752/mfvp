@@ -43,6 +43,8 @@ typedef enum {
 
 typedef struct {
     char text[64];
+    uint8_t uid[10];
+    uint8_t uid_len;
 } nfc_read_event_t;
 
 typedef struct {

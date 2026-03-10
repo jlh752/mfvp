@@ -149,6 +149,10 @@ static void audio_clear_scene_registry(){
 }
 
 static void set_volume(int16_t value){
+    if(sound_state.volume != value){
+        event_t evt = {.type = EVENT_TYPE_VOLUME_CHANGE, .data.volume = value };
+        event_bus_post(&evt);
+    }
     sound_state.volume = value;
 }
 

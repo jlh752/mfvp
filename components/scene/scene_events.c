@@ -169,6 +169,9 @@ static void on_event(void *ctx, const event_t *event)
             ESP_LOGI(TAG, "event %d!", event->data.scene_transition.scene_destination);
             load_scene(event->data.scene_transition.scene_destination);
             break;
+        case EVENT_TYPE_VOLUME_CHANGE:
+            volume_indicator_show(event->data.volume);
+            break;
         default:
             break;
     }
@@ -194,7 +197,8 @@ const event_listener_t *scene_events_create_listener()
         | EVENT_MASK(EVENT_TYPE_ACTION_ACCEPTED)
         | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION)
         | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_MIDWAY)
-        | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_CANCEL);
+        | EVENT_MASK(EVENT_TYPE_SCENE_TRANSITION_CANCEL)
+        | EVENT_MASK(EVENT_TYPE_VOLUME_CHANGE);
 
     listener.filter.states = 0;
 

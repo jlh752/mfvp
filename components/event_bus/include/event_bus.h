@@ -37,7 +37,7 @@ typedef enum {
     EVENT_TYPE_SCENE_TRANSITION_MIDWAY = 21,
 
     EVENT_TYPE_PLAY_SOUND = 22,
-    EVENT_TYPE_XX = 23,
+    EVENT_TYPE_VOLUME_CHANGE = 23,
     EVENT_TYPE_POT = 24
 } event_type_t;
 
@@ -83,13 +83,6 @@ typedef struct {
     uint16_t sound_id;
 } sound_event_t;
 
-typedef enum {
-    VOLUME_INCREASE,
-    VOLUME_DECREASE,
-    VOLUME_MUTE,
-    VOLUME_UNMUTE
-} volume_change_t;
-
 typedef struct {
     event_type_t type;
     union {
@@ -102,7 +95,7 @@ typedef struct {
         move_request_event_t move_request;
         entity_event_transition_t scene_transition;
         sound_event_t sound;
-        volume_change_t volume;
+        int16_t volume;
     } data;
 } event_t;
 

@@ -39,6 +39,7 @@ esp_err_t init_scene_manager(scene_params_t cfg){
     register_sounds(scene.manifest.sound_src, MAX_SOUNDS);
     create_layers();
     init_heap_label();
+    volume_indicator_init();
     bind_bg_layer_touch();
 
     int8_t current_scene_idx = get_current_scene();

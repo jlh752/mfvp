@@ -16,6 +16,10 @@
 #define ADC_WIDTH ADC_WIDTH_BIT_12
 #define ADC_ATTEN ADC_ATTEN_DB_11
 
+#define FILTER_ALPHA 0.2f
+#define ADC_DEADZONE 20
+#define ADC_SAMPLES 8
+
 static const char *TAG = "pot_input";
 
 typedef struct {
@@ -28,6 +32,7 @@ typedef struct {
     uint16_t current_value;
 
     bool active;
+    float filtered_value;
 } pot_t;
 
 static pot_t pots[MAX_POTS];
@@ -36,7 +41,6 @@ static int pot_count = 0;
 static adc_oneshot_unit_handle_t adc_handle;
 static TaskHandle_t pot_task_handle = NULL;
 
-#define ADC_SAMPLES 4
 static int read_adc(adc_channel_t channel)
 {
     int total = 0;
@@ -78,7 +82,8 @@ void pot_input_add(adc_channel_t channel, pot_type_t type, uint16_t min_value, u
 }
 
 static uint16_t map_reading(pot_t* pot){
-    return pot->min_value + pot->max_value*(pot->current_value/(double)MAX_RAW);
+    return pot->min_value +
+       (pot->current_value * (pot->max_value - pot->min_value)) / MAX_RAW;
 }
 
 uint16_t pot_input_get_level(pot_type_t type)
@@ -104,16 +109,24 @@ static void pot_task(void *arg)
             if (!pot->active) continue;
 
             int raw = read_adc(pot->channel);
-            pot->current_value = raw;
+            if (raw < ADC_DEADZONE)
+                raw = 0;
 
-            if (abs(raw - pot->last_value) > CHANGE_THRESHOLD){
+            if (raw > MAX_RAW - ADC_DEADZONE)
+                raw = MAX_RAW;
 
-                pot->last_value = raw;
+            pot->filtered_value = (FILTER_ALPHA * raw) +
+                      ((1.0f - FILTER_ALPHA) * pot->filtered_value);
+            pot->current_value = (uint16_t)pot->filtered_value;
+
+            uint16_t mapped = map_reading(pot);
+            if (abs(mapped - pot->last_value) > 1)
+            {
+                pot->last_value = mapped;
 
                 event_t e = {.type = EVENT_TYPE_POT};
-
                 e.data.pot.pot = pot->type;
-                e.data.pot.value = map_reading(pot);
+                e.data.pot.value = mapped;
 
                 event_bus_post(&e);
             }

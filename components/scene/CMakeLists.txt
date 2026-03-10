@@ -12,6 +12,7 @@ idf_component_register(
         "render/entity_view.c"
         "render/render_util.c"
         "render/heap_monitor.c"
+        "render/volume_monitor.c"
         "render/layers.c"
         "render/tiles.c"
         "render/scene_fx.c"

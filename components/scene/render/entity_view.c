@@ -92,8 +92,14 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
 
     if(ent->bin.going_in_bin && !ent_ui->is_animating_pos){
         game_entity_t* bin = find_entity(ent->bin.target_instance_id);
-        if(bin != NULL)
+        if(bin != NULL){
             play_entity_bin_fx(ent_ui, ent, BIN_THROW_DURATION, bin->x, bin->y);
+            if(bin->def->has_click && bin->def->click.sound != INVALID_ID){
+                event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
+                snd_ev.data.sound.sound_id = bin->def->click.sound;
+                event_bus_post(&snd_ev);
+            }
+        }
     }
 
     if(!ent->is_held && !ent_ui->is_animating_pos && ent->dirty_y)

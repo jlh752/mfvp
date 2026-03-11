@@ -15,4 +15,4 @@ typedef struct {
 } sound_config_t;
 
 esp_err_t audio_init(sound_config_t *cfg);
-void audio_register_sound(int16_t id, const char* filename);
+void audio_register_sound(int16_t id, const char* filename, int8_t max_instances);

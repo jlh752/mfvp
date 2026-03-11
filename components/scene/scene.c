@@ -157,7 +157,7 @@ void transition_scene(){
 static void register_sounds(sound_src_t* sounds, int16_t max_sounds){
     for(int i = 0; i < MAX_SOUNDS; i++){
         if(sounds[i].path){
-            audio_register_sound(sounds[i].id, sounds[i].path);
+            audio_register_sound(sounds[i].id, sounds[i].path, sounds[i].max_instances);
         }
     }
 }

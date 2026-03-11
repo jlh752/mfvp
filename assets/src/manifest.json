@@ -27,7 +27,7 @@
         { "id": 14, "path": "grug/eat.wav" },
         { "id": 15, "path": "grug/walk.wav" },
         { "id": 16, "path": "grug/thank.wav" },
-        { "id": 17, "path": "bin.wav" }
+        { "id": 17, "path": "bin.wav", "max_instances": 1 }
     ],
     "entities": [
         {
@@ -286,7 +286,7 @@
             "click": {
                 "action":5,
                 "animation":1,
-                "sound":15
+                "sound":17
             }
         }
     ],

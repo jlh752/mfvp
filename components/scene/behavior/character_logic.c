@@ -157,6 +157,7 @@ static void handle_bin_progression(game_entity_t *ent){
             toy->is_held = NULL;
             toy->owner = NULL;
             ent->hold.phase = HOLD_PHASE_NONE;
+            
         }
         ent->bin.phase = BIN_PHASE_NONE;
     }

@@ -23,6 +23,7 @@
 
 typedef struct {
     char* filename;
+    int8_t max_instances;
 } sound_registry_entry_t;
 
 #define SCENE_ID_OFFSET 1000
@@ -88,7 +89,9 @@ esp_err_t audio_init(sound_config_t* cfg){
 static void play_sound(int16_t sound_id){
     audio_node_t* asset = get_audio_asset(sound_id);
     if(!asset) return;
-    if(asset->playing_count >= MAX_DUPLICATE_INSTANCES)
+    
+    bool above_max_instances = asset->sound->max_instances != 0 && asset->playing_count >= asset->sound->max_instances;
+    if(asset->playing_count >= MAX_DUPLICATE_INSTANCES || above_max_instances)
         return;
 
     for(int i = 0; i < MAX_VOICES; i++){
@@ -102,7 +105,7 @@ static void play_sound(int16_t sound_id){
     }
 }
 
-void audio_register_sound(int16_t id, const char* filename) {
+void audio_register_sound(int16_t id, const char* filename, int8_t max_instances) {
     if(id < SCENE_ID_OFFSET){
         if(id >= MAX_SOUNDS){
             ESP_LOGE(TAG, "ID %d above maximum of %d", id, MAX_SOUNDS);
@@ -110,6 +113,7 @@ void audio_register_sound(int16_t id, const char* filename) {
         }
 
         global_registry[id].filename = strdup(filename);
+        global_registry[id].max_instances = max_instances;
     }else{
         if(id >= MAX_SCENE_SOUNDS){
             ESP_LOGE(TAG, "ID %d above maximum of %d for scene", id, MAX_SOUNDS);
@@ -117,6 +121,7 @@ void audio_register_sound(int16_t id, const char* filename) {
         }
         
         scene_registry[id - SCENE_ID_OFFSET].filename = strdup(filename);
+        scene_registry[id - SCENE_ID_OFFSET].max_instances = max_instances;
     }
 }
 

@@ -133,6 +133,7 @@ typedef struct {
 typedef struct {
     int16_t id;
     char* path;
+    int8_t max_instances;
 } sound_src_t;
 
 typedef struct {

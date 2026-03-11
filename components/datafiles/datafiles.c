@@ -589,7 +589,7 @@ static void load_sounds(sound_src_t* dest, CborValue *map, int16_t max_sounds){
         cbor_value_enter_container(&array_val, &sound_it);
 
         while (!cbor_value_at_end(&sound_it) && sound_count < max_sounds) {
-            CborValue id_val, path_val;
+            CborValue id_val, path_val, instance_val;
             if (cbor_value_map_find_value(&sound_it, "id", &id_val) == CborNoError &&
                 cbor_value_map_find_value(&sound_it, "path", &path_val) == CborNoError) {
 
@@ -599,6 +599,13 @@ static void load_sounds(sound_src_t* dest, CborValue *map, int16_t max_sounds){
                 if (path) {
                     dest[sound_count].id = id;
                     dest[sound_count].path = path;
+                    if(cbor_value_map_find_value(&sound_it, "max_instances", &instance_val) == CborNoError && cbor_value_is_integer(&instance_val)){
+                        int max_instances;
+                        cbor_value_get_int(&instance_val, &max_instances);
+                        dest[sound_count].max_instances = max_instances;
+                    }else{
+                        dest[sound_count].max_instances = 0;
+                    }
                     sound_count++;
                 }
             }

@@ -100,7 +100,8 @@ typedef enum {
     SOUND_THANK = 4,
     SOUND_OK = 5,
     SOUND_NO = 6,
-    SOUND_EAT = 7
+    SOUND_EAT = 7,
+    SOUND_HAPPY = 8
 } sound_type_t;
 
 typedef struct {

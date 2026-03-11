@@ -131,7 +131,7 @@
             "sounds": [
                 {
                     "usage": 2,
-                    "sound": 7
+                    "sound": 9
                 }
             ],
             "speed": 4,
@@ -151,7 +151,7 @@
             "sounds": [
                 {
                     "usage": 2,
-                    "sound": 8
+                    "sound": 10
                 }
             ],
             "speed": 4,
@@ -171,7 +171,7 @@
             "sounds": [
                 {
                     "usage": 2,
-                    "sound": 9
+                    "sound": 11
                 }
             ],
             "speed": 4,

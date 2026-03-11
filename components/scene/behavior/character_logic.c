@@ -143,6 +143,7 @@ static void pickup_item(game_entity_t* ent, int16_t instance_id, int32_t now_ms)
         && toy->def->id == ent->craving.wanted_manifest_id){
         ent->craving.phase = CRAVE_PHASE_COMPLETE;
         ent->craving.complete_until_ms = lv_tick_get() + PET_CRAVE_COMPLETE_MS;
+        try_play_sound(ent, SOUND_HAPPY);
     }
 }
 

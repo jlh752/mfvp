@@ -99,6 +99,7 @@ static void throw_anim_ready_cb(lv_anim_t *a)
         ent->y = end_y;
     }
 
+    try_play_sound(ent, SOUND_HIT);
     ui->is_animating_pos = false;
 
     lv_mem_free(ctx);

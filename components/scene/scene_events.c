@@ -151,7 +151,9 @@ static void on_event(void *ctx, const event_t *event)
         case EVENT_TYPE_MOVE_REQUEST:
             ESP_LOGI(TAG, "move request x:%d y:%d inst: %d", event->data.move_request.x, event->data.move_request.y, event->data.move_request.instance_id);
             game_entity_t* target_ent = find_entity(event->data.move_request.instance_id);
-            try_path(target_ent, event->data.move_request.x, event->data.move_request.y, true);
+            bool success = try_path(target_ent, event->data.move_request.x, event->data.move_request.y, true);
+            if(!success)
+                try_play_sound(target_ent, SOUND_NO);
             break;
         case EVENT_TYPE_ACTION_ACCEPTED:            
             fx_msg_t interact_msg = {

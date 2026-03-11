@@ -156,6 +156,7 @@ static bool process_transition_click(game_entity_t *ent){
                 ESP_LOGW(TAG, "No path to scene trigger");
                 continue;
             }
+            try_play_sound(curr_ent, SOUND_OK);
             triggered = true;
             curr_ent->scene_transition.active = true;
             curr_ent->scene_transition.phase = TRANSITION_PHASE_PATHING;
@@ -165,6 +166,7 @@ static bool process_transition_click(game_entity_t *ent){
             curr_ent->scene_transition.def.completion_sound = ent->def->click.data.transition.completion_sound;
         }
     }
+    try_play_sound(ent, SOUND_NO);
     return triggered;
 }
 
@@ -185,9 +187,11 @@ static bool process_hold_click(game_entity_t *ent){
 
     if (!find_path(pet, tx, ty)) {
         pet->hold.phase = HOLD_PHASE_NONE;
+        try_play_sound(pet, SOUND_NO);
     }else{
         pet->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
         pet->hold.target_instance_id = ent->instance_id;
+        try_play_sound(pet, SOUND_OK);
     }
     return true;
 }
@@ -197,8 +201,10 @@ static bool process_bin_click(game_entity_t *ent){
     if(pet == NULL)
         return false;
 
-    if (pet->hold.phase != HOLD_PHASE_HELD)
+    if (pet->hold.phase != HOLD_PHASE_HELD){
+        try_play_sound(pet, SOUND_NO);
         return false;
+    }
 
     cancel_path_wrap(pet);
 
@@ -211,11 +217,14 @@ static bool process_bin_click(game_entity_t *ent){
     int16_t y_multiplier = ent->y > pet->y ? -1 : 1;
     for(int i = 0; i < 4; i++){
         if (find_path(pet, tx + offsets[i][0]*x_multiplier, ty + offsets[i][1]*y_multiplier)) {
+            try_play_sound(pet, SOUND_OK);
             pet->bin.phase = BIN_PHASE_PATH_TO_TARGET;
             pet->bin.target_instance_id = ent->instance_id;
             return true;
         }
     }
+
+    try_play_sound(pet, SOUND_NO);
     return false;
 }
 

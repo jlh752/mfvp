@@ -398,7 +398,7 @@ static uint16_t pick_random_craveable(void){
 
     for (int i = 0; i < scene.manifest.entity_count; i++) {
         manifest_entity_t *e = &scene.manifest.entities[i];
-        if (/*e->type == ENTITY_TYPE_TOY || */e->type == ENTITY_TYPE_FOOD) {
+        if (e->type == ENTITY_TYPE_TOY || e->type == ENTITY_TYPE_FOOD) {
             candidates[count++] = e->id;
         }
     }

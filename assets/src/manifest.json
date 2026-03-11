@@ -16,7 +16,7 @@
         { "id": 3, "path": "robot/eat.wav" },
         { "id": 4, "path": "robot/whistle.wav" },
         { "id": 5, "path": "robot/walk.wav" },
-        { "id": 6, "path": "robot/thank.wav" },
+        { "id": 6, "path": "robot/thankyou.wav" },
         { "id": 7, "path": "robot/yes.wav" },
         { "id": 8, "path": "robot/no.wav" },
         { "id": 9, "path": "bounce.wav" },

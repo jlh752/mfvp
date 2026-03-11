@@ -87,6 +87,7 @@ static void throw_anim_ready_cb(lv_anim_t *a)
                 cancel_entity_path(ctx->target);//require cancel path so target will register picking it up
                 ctx->target->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
                 ctx->target->hold.target_instance_id = ent->instance_id;
+                try_play_sound(ctx->target, SOUND_THANK);
                 ent->is_held = false;
             }
         } else {

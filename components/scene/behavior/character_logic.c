@@ -229,6 +229,8 @@ static bool eat_held_item(game_entity_t *item, game_entity_t *owner){
     owner->timed_state.end_time_ms = lv_tick_get() + EAT_DURATION;
     owner->path.active = false;
 
+    try_play_sound(owner, SOUND_EAT);
+
     if(owner->craving.phase == CRAVE_PHASE_CRAVING && item->def->id == owner->craving.wanted_manifest_id){
         owner->craving.phase = CRAVE_PHASE_COMPLETE;
         owner->craving.complete_until_ms = lv_tick_get() + PET_CRAVE_COMPLETE_MS;

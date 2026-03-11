@@ -142,7 +142,10 @@ static void on_event(void *ctx, const event_t *event)
                 .x = event->data.move_request.x,
                 .y = event->data.move_request.y
             };
-            try_play_sound(find_pet(), SOUND_OK);
+            game_entity_t* pet = find_pet();
+            if(pet->instance_id == event->data.move_request.instance_id){
+                try_play_sound(find_pet(), SOUND_OK);
+            }
             scene_fx_enqueue(&ping_msg);
             break;
         case EVENT_TYPE_MOVE_REQUEST:

@@ -114,7 +114,10 @@ static void on_event(void *ctx, const event_t *event)
                 ESP_LOGI(TAG, "ENCODER %d %d", event->data.encoder.encoder, event->data.encoder.delta);
                 switch(event->data.encoder.encoder){
                     case ENCODER_TYPE_A:
-                            scene.debug_haptic_id = (scene.debug_haptic_id + event->data.encoder.delta) % HAPTIC_EFFECT_COUNT;
+                            int16_t new_haptic_id = ((uint16_t)scene.debug_haptic_id + event->data.encoder.delta);
+                            if(new_haptic_id < 1)
+                                new_haptic_id += (1+HAPTIC_EFFECT_COUNT);
+                            scene.debug_haptic_id = new_haptic_id % (1+HAPTIC_EFFECT_COUNT);
                             ESP_LOGI(TAG, "HAPTIC ID %d", scene.debug_haptic_id);
                         break;
                     default:

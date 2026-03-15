@@ -225,12 +225,12 @@ static void mixer_task(void *arg){
                     break;
                 }
             }
+        }
 
+        if(sound_state.volume == 0){
+            memset(mix_buffer, 0, sizeof(mix_buffer));
+        }else{
             for(int i = 0; i < DMA_BUF_LEN; i++){
-                if(sound_state.volume == 0){
-                    mix_buffer[i] = 0;
-                    continue;
-                }
                 mix_buffer[i] = (mix_buffer[i] * sound_state.volume) / MAX_VOLUME;
             }
         }

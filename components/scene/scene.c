@@ -25,9 +25,9 @@ scene_ctx_t scene;
 
 static void register_sounds(sound_src_t* sounds, int16_t max_sounds);
 
-esp_err_t init_scene_manager(scene_params_t cfg){
+esp_err_t init_scene_manager(scene_params_t* cfg){
     scene.scene_state = SCENE_STATE_REGULAR;
-    scene.allow_cravings = cfg.allow_cravings;
+    scene.allow_cravings = cfg->allow_cravings;
     scene.debug_haptic_id = 1;
 
     if (manifest_load(MANIFEST_PATH, &scene.manifest) != ESP_OK) {

@@ -8,7 +8,7 @@ static const char *TAG = "storage";
 
 static sdmmc_card_t *sdcard;
 
-esp_err_t storage_init(storage_cfg_t cfg)
+esp_err_t storage_init(storage_cfg_t* cfg)
 {
     ESP_LOGI(TAG, "Mounting SD card");
 
@@ -17,9 +17,9 @@ esp_err_t storage_init(storage_cfg_t cfg)
 
     sdmmc_slot_config_t slot_config = SDMMC_SLOT_CONFIG_DEFAULT();
     slot_config.width = 1;
-    slot_config.cmd = cfg.cmd_gpio;
-    slot_config.clk = cfg.clock_gpio;
-    slot_config.d0  = cfg.d0_gpio;
+    slot_config.cmd = cfg->cmd_gpio;
+    slot_config.clk = cfg->clock_gpio;
+    slot_config.d0  = cfg->d0_gpio;
 
     esp_vfs_fat_sdmmc_mount_config_t mount_config = {
         .format_if_mount_failed = false,

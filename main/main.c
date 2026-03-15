@@ -70,14 +70,14 @@ void app_main()
         .miso_gpio = SPI_MISO,
         .clock_gpio = SPI_CLOCK
     };
-    hw_spi_init(spi_cfg);
+    hw_spi_init(&spi_cfg);
 
     i2c_cfg_t i2c_cfg = {
         .scl_gpio = I2C_SCL,
         .sda_gpio = I2C_SDA,
         .port = I2C_PORT
     };
-    hw_i2c_init(i2c_cfg);
+    hw_i2c_init(&i2c_cfg);
     
     vTaskDelay(pdMS_TO_TICKS(50));
     event_bus_init();
@@ -87,7 +87,7 @@ void app_main()
         .dc_gpio = TFT_DC,
         .reset_gpio = TFT_RESET
     };
-    display_init(display_cfg);
+    display_init(&display_cfg);
 
     vTaskDelay(pdMS_TO_TICKS(50));
 
@@ -95,14 +95,14 @@ void app_main()
         .cs_gpio = TOUCH_CS,
         .irq_gpio = TOUCH_IRQ
     };
-    touch_init(touch_cfg);
+    touch_init(&touch_cfg);
 
     storage_cfg_t storage_cfg = {
         .cmd_gpio = SD_MMC_CMD,
         .clock_gpio = SD_MMC_CLK,
         .d0_gpio = SD_MMC_D0
     };
-    storage_init(storage_cfg);
+    storage_init(&storage_cfg);
 
     ESP_ERROR_CHECK(lvgl_port_init());
 
@@ -134,7 +134,7 @@ void app_main()
         .sda_gpio = GPIO_NUM_NC,
         .motor_type = DRV2605_MOTOR_ERM
     };
-    drv2605_init(haptic_cfg);
+    drv2605_init(&haptic_cfg);
 
     sound_config_t sound_cfg = {
         .i2s_port = I2S_NUM_1,
@@ -147,9 +147,10 @@ void app_main()
     ui_listener_ctx_t ui_ctx;
     event_bus_register(ui_listener_create(&ui_ctx));
 
-    init_scene_manager((scene_params_t){
+    scene_params_t scene_cfg = {
         .allow_cravings = button_is_down(SWITCH_A)
-    });
+    };
+    init_scene_manager(&scene_cfg);
 
     game_state_set(GAME_STATE_RUNNING);
 

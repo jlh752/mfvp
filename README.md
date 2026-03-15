@@ -13,8 +13,6 @@ architecture diagrams
 
 todo
 ====
-implement sounds
-
 config as pointers
 
 transition from freenove dev board

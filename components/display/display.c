@@ -31,12 +31,12 @@ static const int DISPLAY_PARAMETER_BITS = 8;
 
 static const lcd_rgb_element_order_t TFT_COLOR_MODE = COLOR_RGB_ELEMENT_ORDER_BGR;
 
-esp_err_t display_init(display_cfg_t cfg)
+esp_err_t display_init(display_cfg_t* cfg)
 {
     const esp_lcd_panel_io_spi_config_t io_config = 
     {
-        .cs_gpio_num = cfg.cs_gpio,
-        .dc_gpio_num = cfg.dc_gpio,
+        .cs_gpio_num = cfg->cs_gpio,
+        .dc_gpio_num = cfg->dc_gpio,
         .spi_mode = 0,
         .pclk_hz = DISPLAY_REFRESH_HZ,
         .trans_queue_depth = DISPLAY_SPI_QUEUE_LEN,
@@ -54,7 +54,7 @@ esp_err_t display_init(display_cfg_t cfg)
     
     const esp_lcd_panel_dev_config_t lcd_config = 
     {
-        .reset_gpio_num = cfg.reset_gpio,
+        .reset_gpio_num = cfg->reset_gpio,
         .rgb_ele_order = TFT_COLOR_MODE,
         .bits_per_pixel = 18
     };

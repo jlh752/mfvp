@@ -11,6 +11,6 @@ typedef struct {
     gpio_num_t irq_gpio;
 } touch_cfg_t;
 
-esp_err_t touch_init(touch_cfg_t cfg);
+esp_err_t touch_init(touch_cfg_t* cfg);
 bool touch_read(touch_event_t *point, bool allow_event);
 esp_lcd_touch_handle_t touch_get_handle(void);

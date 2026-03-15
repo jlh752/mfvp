@@ -327,7 +327,7 @@ static void update_friend_wander(game_entity_t *ent, uint32_t now_ms, uint8_t* p
         now_ms + WANDER_MIN_PAUSE + (esp_random() % (WANDER_MAX_PAUSE - WANDER_MIN_PAUSE));
 
     int16_t tx, ty;
-    if (!find_nearby_walkable_tile(ent, 2, 6, &tx, &ty))
+    if (!find_nearby_walkable_tile(ent, 2*ent->def->speed, 6*ent->def->speed, &tx, &ty))
         return;
 
     scene_definition_t *s = &scene.scene_data;

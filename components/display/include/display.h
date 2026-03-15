@@ -15,6 +15,6 @@ typedef struct {
     int ver_res;
 } display_info_t;
 
-esp_err_t display_init(display_cfg_t cfg);
+esp_err_t display_init(display_cfg_t* cfg);
 esp_lcd_panel_handle_t display_get_panel(void);
 const display_info_t* display_get_info(void);

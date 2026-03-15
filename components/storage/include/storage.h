@@ -10,4 +10,4 @@ typedef struct {
     gpio_num_t d0_gpio;
 } storage_cfg_t;
 
-esp_err_t storage_init(storage_cfg_t cfg);
+esp_err_t storage_init(storage_cfg_t* cfg);

@@ -9,4 +9,4 @@ typedef struct {
     i2c_port_num_t port;
 } i2c_cfg_t;
 
-i2c_master_bus_handle_t hw_i2c_init(i2c_cfg_t cfg);
+i2c_master_bus_handle_t hw_i2c_init(i2c_cfg_t* cfg);

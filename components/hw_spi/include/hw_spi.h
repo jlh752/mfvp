@@ -8,4 +8,4 @@ typedef struct {
     gpio_num_t clock_gpio;
 } spi_cfg_t;
 
-void hw_spi_init(spi_cfg_t cfg);
+void hw_spi_init(spi_cfg_t* cfg);

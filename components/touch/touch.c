@@ -11,12 +11,12 @@
 
 static esp_lcd_touch_handle_t touch_handle = NULL;
 
-esp_err_t touch_init(touch_cfg_t cfg)
+esp_err_t touch_init(touch_cfg_t* cfg)
 {
     ESP_LOGI(TAG, "Initializing XPT2046 touch");
 
     const esp_lcd_panel_io_spi_config_t tp_io_config = {
-        .cs_gpio_num = cfg.cs_gpio,
+        .cs_gpio_num = cfg->cs_gpio,
         .dc_gpio_num = -1,
         .spi_mode = 0,
         .pclk_hz = 2 * 1000 * 1000,
@@ -37,7 +37,7 @@ esp_err_t touch_init(touch_cfg_t cfg)
         .x_max = info->ver_res,
         .y_max = info->hor_res,
         .rst_gpio_num = -1,
-        .int_gpio_num = cfg.irq_gpio,
+        .int_gpio_num = cfg->irq_gpio,
         .flags = {
             .swap_xy = 1,
             .mirror_x = 1,

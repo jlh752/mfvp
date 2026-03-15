@@ -5,8 +5,8 @@ idf_component_register(
         "include"
     REQUIRES
         esp_driver_gpio
-    PRIV_REQUIRES
         esp_driver_spi
+    PRIV_REQUIRES
         sdmmc
         esp_driver_sdmmc
         fatfs

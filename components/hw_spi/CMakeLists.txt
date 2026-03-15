@@ -5,6 +5,5 @@ idf_component_register(
         "include"
     REQUIRES
         esp_driver_gpio
-    PRIV_REQUIRES
         esp_driver_spi
 )

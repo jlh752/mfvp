@@ -13,7 +13,6 @@ architecture diagrams
 
 todo
 ====
-config as pointers
 
 transition from freenove dev board
     QIO flash mode
@@ -23,6 +22,7 @@ sd card independant module
 train yard
 town with cars
 constgructions site
+preschool
 
 train style animation for entities (cars, things in river, etc)
 

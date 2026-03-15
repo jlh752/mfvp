@@ -36,6 +36,8 @@ static const gpio_num_t TFT_DC = GPIO_NUM_9;
 static const gpio_num_t TOUCH_CS = GPIO_NUM_12;
 static const gpio_num_t TOUCH_IRQ = GPIO_NUM_14;
 
+//static const gpio_num_t SD_CS = GPIO_NUM_48;
+
 static const gpio_num_t I2C_SDA = GPIO_NUM_5;
 static const gpio_num_t I2C_SCL = GPIO_NUM_6;
 static const gpio_num_t NFC_RST = GPIO_NUM_47;
@@ -57,6 +59,7 @@ static const gpio_num_t SND_CLRK = GPIO_NUM_15;
 static const gpio_num_t SND_DIN = GPIO_NUM_16;
 
 #define I2C_PORT I2C_NUM_0
+#define SPI_HOST SPI2_HOST
 
 static void reset_spi_pins();
 
@@ -68,7 +71,8 @@ void app_main()
     spi_cfg_t spi_cfg = {
         .mosi_gpio = SPI_MOSI,
         .miso_gpio = SPI_MISO,
-        .clock_gpio = SPI_CLOCK
+        .clock_gpio = SPI_CLOCK,
+        .host_id = SPI_HOST
     };
     hw_spi_init(&spi_cfg);
 
@@ -80,6 +84,12 @@ void app_main()
     hw_i2c_init(&i2c_cfg);
     
     vTaskDelay(pdMS_TO_TICKS(50));
+    /*storage_spi_cfg_t storage_cfg = {
+        .cs_gpio = SD_CS,
+        .host_id = SPI_HOST
+    };
+    storage_spi_init(&storage_cfg);*/
+    
     event_bus_init();
 
     display_cfg_t display_cfg = {
@@ -164,11 +174,12 @@ void app_main()
 static void reset_spi_pins()
 {
     gpio_config_t io_conf = {
-        .pin_bit_mask = (1ULL << TFT_CS) | (1ULL << TOUCH_CS) | (1ULL << SD_MMC_CMD),
+        .pin_bit_mask = (1ULL << TFT_CS) | (1ULL << TOUCH_CS) | (1ULL << SD_MMC_CMD) /*| (1ULL << SD_CS)*/,
         .mode = GPIO_MODE_OUTPUT,
         .pull_up_en = GPIO_PULLUP_ENABLE,
     };
     gpio_config(&io_conf);
+    //gpio_set_level(SD_CS, 1);
     gpio_set_level(TFT_CS, 1);
-    gpio_set_level(TOUCH_CS, 1);
+    gpio_set_level(TOUCH_CS, 1);gpio_set_pull_mode(SPI_MISO, GPIO_PULLUP_ONLY);
 }

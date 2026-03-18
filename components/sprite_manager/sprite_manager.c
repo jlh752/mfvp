@@ -6,6 +6,7 @@
 #include "esp_log.h"
 #include "lvgl_fs.h"
 #include "lvgl.h"
+#include "freertos/FreeRTOS.h"
 
 static const char *TAG = "sprite_mgr";
 
@@ -160,9 +161,10 @@ static sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)
 {
     uint8_t *file_buf = NULL;
     size_t file_size = 0;
-
+uint32_t current_heap = esp_get_free_heap_size();
+    uint32_t free_internal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
     if (!lvgl_fs_read_file(lvgl_path, &file_buf, &file_size)) {
-        ESP_LOGE(TAG, "Failed to load sprite: %s", lvgl_path);
+        ESP_LOGE(TAG, "Failed to load sprite: %s %d %d", lvgl_path, current_heap, free_internal);
         return NULL;
     }
 

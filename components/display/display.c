@@ -11,8 +11,6 @@
 #define DISPLAY_VER_RES 320
 #define BUFFER_LINES 25
 
-#define SPI_HOST SPI2_HOST
-
 static const unsigned int DISPLAY_REFRESH_HZ = 40000000;
 static const int DISPLAY_SPI_QUEUE_LEN = 10;
 
@@ -46,7 +44,7 @@ esp_err_t display_init(display_cfg_t* cfg)
 
     ESP_RETURN_ON_ERROR(
         esp_lcd_new_panel_io_spi(
-            (esp_lcd_spi_bus_handle_t)SPI_HOST,
+            (esp_lcd_spi_bus_handle_t)cfg->host_id,
             &io_config,
             &lcd_io_handle),
         TAG, "panel io failed"

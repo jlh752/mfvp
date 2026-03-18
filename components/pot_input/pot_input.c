@@ -135,13 +135,13 @@ static void pot_task(void *arg)
     }
 }
 
-void pot_input_init(void)
+void pot_input_init(adc_unit_t adc)
 {
     memset(pots, 0, sizeof(pots));
     pot_count = 0;
 
     adc_oneshot_unit_init_cfg_t init_cfg = {
-        .unit_id = ADC_UNIT_1,
+        .unit_id = adc,
     };
 
     adc_oneshot_new_unit(&init_cfg, &adc_handle);

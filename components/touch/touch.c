@@ -27,9 +27,9 @@ esp_err_t touch_init(touch_cfg_t* cfg)
 
     esp_lcd_panel_io_handle_t tp_io_handle = NULL;
     ESP_ERROR_CHECK(
-        esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)SPI2_HOST,
-                                 &tp_io_config,
-                                 &tp_io_handle)
+        esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)cfg->host_id,
+            &tp_io_config,
+            &tp_io_handle)
     );
 
     const display_info_t *info = display_get_info();

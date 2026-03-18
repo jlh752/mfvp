@@ -17,6 +17,7 @@ todo
 transition from freenove dev board
     QIO flash mode
     16MB flash
+    disable SPI PSRAM
 sd card independant module
 
 train yard

@@ -3,11 +3,13 @@
 #include "esp_err.h"
 #include <esp_lcd_panel_ops.h>
 #include <driver/gpio.h>
+#include "driver/spi_common.h"
 
 typedef struct {
     gpio_num_t cs_gpio;
     gpio_num_t reset_gpio;
     gpio_num_t dc_gpio;
+    spi_host_device_t host_id;
 } display_cfg_t;
 
 typedef struct {

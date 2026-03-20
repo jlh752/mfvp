@@ -17,8 +17,7 @@ todo
 transition from freenove dev board
     QIO flash mode
     16MB flash
-    disable SPI PSRAM
-sd card independant module
+    enable SPI PSRAM to malloc
 
 train yard
 town with cars

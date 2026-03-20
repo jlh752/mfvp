@@ -9,7 +9,6 @@
 #include <math.h>
 #include <stdlib.h>
 
-#define LED_COUNT 30
 static const char *TAG = "ledstrip";
 
 typedef struct {
@@ -24,6 +23,7 @@ typedef struct {
 
 static tNeopixelContext neopixel;
 static led_anim_state_t state;
+static uint32_t led_count = 0;
 
 static void ledstrip_task(void);
 static void set_all_rgb(uint8_t r, uint8_t g, uint8_t b);
@@ -39,15 +39,17 @@ static void anim_wake(uint32_t t, uint32_t d);
 static void anim_fire(uint32_t t, uint32_t d);
 static void anim_plasma(uint32_t t, uint32_t d);
 
-esp_err_t ledstrip_init(gpio_num_t gpio)
+esp_err_t ledstrip_init(gpio_num_t gpio, uint32_t led_cnt)
 {
-    neopixel = neopixel_Init(LED_COUNT, gpio);
+    led_count = led_cnt;
+    neopixel = neopixel_Init(led_count, gpio);
     memset(&state, 0, sizeof(state));
     xTaskCreate((TaskFunction_t)ledstrip_task, "ledstrip", 4096, NULL, 5, NULL);
-ledstrip_play(LED_ANIM_PARTY,
-    100000,
-    LED_PRIORITY_NORMAL,
-    0, 1);
+    vTaskDelay(pdMS_TO_TICKS(100));
+    ledstrip_play(LED_ANIM_PARTY,
+        100000,
+        LED_PRIORITY_NORMAL,
+        0, 1);
     ESP_LOGI(TAG, "Ledstrip initialized");
 /*LED_ANIM_IDLE_BREATHE,
     LED_ANIM_SUCCESS,
@@ -132,7 +134,7 @@ static void ledstrip_task(void)
 }
 
 static void set_all_rgb(uint8_t r, uint8_t g, uint8_t b) {
-    for (int i = 0; i < LED_COUNT; ++i) {
+    for (int i = 0; i < led_count; ++i) {
         tNeopixel pixel[] = {{ i, NP_RGB(r, g, b) }};
         neopixel_SetPixel(neopixel, pixel, 1);
     }
@@ -184,7 +186,7 @@ static void anim_warning(uint32_t t, uint32_t d) {
 }
 
 static void anim_party(uint32_t t, uint32_t d) {
-    for (int i = 0; i < LED_COUNT; i++) {
+    for (int i = 0; i < led_count; i++) {
         uint16_t hue = (uint16_t)(t / 4 + i * 12) % 360;
         set_pixel_hsv(i, hue, 255, 100);
     }
@@ -204,7 +206,7 @@ static void anim_wake(uint32_t t, uint32_t d) {
 }
 
 static void anim_fire(uint32_t t, uint32_t d) {
-    for (int i = 0; i < LED_COUNT; i++) {
+    for (int i = 0; i < led_count; i++) {
         uint8_t flicker = (uint8_t)(rand() % 50);
         uint16_t hue = 0 + (rand() % 20);
         uint8_t sat = 255;
@@ -217,8 +219,8 @@ static void anim_fire(uint32_t t, uint32_t d) {
 static void anim_plasma(uint32_t t, uint32_t d) {
     float time_factor = (float)t / d;
     
-    for (int i = 0; i < LED_COUNT; i++) {
-        float x = (float)i / LED_COUNT;
+    for (int i = 0; i < led_count; i++) {
+        float x = (float)i / led_count;
         
         float v1 = sinf(x * 10.0f + time_factor);
         float v2 = sinf(10.0f * (x * sinf(time_factor / 2.0f) + cosf(time_factor / 3.0f)));

@@ -8,6 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
+#include "event_bus.h"
 
 static const char *TAG = "ledstrip";
 
@@ -45,21 +46,7 @@ esp_err_t ledstrip_init(gpio_num_t gpio, uint32_t led_cnt)
     neopixel = neopixel_Init(led_count, gpio);
     memset(&state, 0, sizeof(state));
     xTaskCreate((TaskFunction_t)ledstrip_task, "ledstrip", 4096, NULL, 5, NULL);
-    vTaskDelay(pdMS_TO_TICKS(100));
-    ledstrip_play(LED_ANIM_PARTY,
-        100000,
-        LED_PRIORITY_NORMAL,
-        0, 1);
     ESP_LOGI(TAG, "Ledstrip initialized");
-/*LED_ANIM_IDLE_BREATHE,
-    LED_ANIM_SUCCESS,
-    LED_ANIM_DENIED,
-    LED_ANIM_WARNING,
-    LED_ANIM_PARTY,
-    LED_ANIM_SLEEP,
-    LED_ANIM_WAKE,
-    LED_ANIM_FIRE,
-    LED_ANIM_PLASMA,*/
     return ESP_OK;
 }
 
@@ -68,6 +55,10 @@ void ledstrip_play(led_anim_type_t anim, uint32_t duration_ms,
     if (state.active && state.priority > priority) {
         return;
     }
+    if(speed == 0)
+        speed = 1;
+    if(duration_ms == 0)
+        duration_ms = 2000;
 
     state = (led_anim_state_t){
         .anim = anim,
@@ -84,9 +75,29 @@ void ledstrip_stop(void){
     set_all_rgb(0,0,0);
 }
 
+static void on_event(void *ctx, const event_t *event){
+    switch (event->type) {
+        case EVENT_TYPE_LED:
+        ledstrip_play(event->data.led.anim, event->data.led.duration_ms,
+            event->data.led.priority, event->data.led.anim_id, event->data.led.speed);
+            break;
+        default:
+            break;
+    }
+}
+const event_listener_t* led_listener_create(){
+    static event_listener_t listener;
+    listener.on_event = on_event;
+    listener.filter.events = EVENT_MASK(EVENT_TYPE_LED);
+    listener.filter.states = 0;
+    listener.ctx = &listener;
+    return &listener;
+}
+
 //need to handle time carefully to keep it in sync
-static void ledstrip_task(void)
-{
+static void ledstrip_task(void){
+    event_bus_register(led_listener_create());
+
     int64_t last_time = esp_timer_get_time();
     uint32_t taskDelay = 4;
     while (1) {
@@ -117,13 +128,13 @@ static void ledstrip_task(void)
             uint32_t virtual_t = (uint32_t)(state.elapsed_ms * state.speed);
             switch (state.anim) {
                 case LED_ANIM_IDLE_BREATHE: anim_idle_breathe(virtual_t, d); break;
-                case LED_ANIM_SUCCESS:      anim_success(virtual_t, d);      break;
-                case LED_ANIM_DENIED:       anim_denied(virtual_t, d);       break;
-                case LED_ANIM_WARNING:      anim_warning(virtual_t, d);      break;
-                case LED_ANIM_PARTY:        anim_party(virtual_t, d);        break;
-                case LED_ANIM_SLEEP:        anim_sleep(virtual_t, d);        break;
-                case LED_ANIM_WAKE:         anim_wake(virtual_t, d);         break;
-                case LED_ANIM_FIRE:   anim_fire(virtual_t, d);   break;
+                case LED_ANIM_SUCCESS: anim_success(virtual_t, d); break;
+                case LED_ANIM_DENIED: anim_denied(virtual_t, d); break;
+                case LED_ANIM_WARNING: anim_warning(virtual_t, d); break;
+                case LED_ANIM_PARTY: anim_party(virtual_t, d); break;
+                case LED_ANIM_SLEEP: anim_sleep(virtual_t, d); break;
+                case LED_ANIM_WAKE: anim_wake(virtual_t, d); break;
+                case LED_ANIM_FIRE: anim_fire(virtual_t, d); break;
                 case LED_ANIM_PLASMA: anim_plasma(virtual_t, d); break;
                 default: break;
             }

@@ -28,7 +28,7 @@ train style animation for entities (cars, things in river, etc)
 
 move speed encoder with interface popup (>>>)
 
-led stuff
+led stuff, event bus
 
 haptics
 

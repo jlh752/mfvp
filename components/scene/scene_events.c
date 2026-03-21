@@ -13,6 +13,7 @@
 #include "game_state.h"
 #include "datafiles.h"
 #include "drv2605.h"
+#include "ledstrip.h"
 #include "sound.h"
 
 static const char *TAG = "scene_events";
@@ -70,6 +71,9 @@ static void on_event(void *ctx, const event_t *event)
 
                             game_entity_t* pet = find_pet();
                             try_play_sound(pet, SOUND_CALL);
+
+                            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_PARTY};
+                            event_bus_post(&led_ev);
 
                             bool first = true;
                             for(int i = 0; i < MAX_ENTITIES; i++){

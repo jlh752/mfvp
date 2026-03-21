@@ -8,4 +8,5 @@ idf_component_register(
     PRIV_REQUIRES
         event_bus
         esp_timer
+        event_bus
 )

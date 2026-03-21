@@ -38,4 +38,5 @@ idf_component_register(
         event_bus
         lvgl_port
         sound
+        ledstrip
 )

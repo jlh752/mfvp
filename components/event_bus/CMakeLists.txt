@@ -8,4 +8,5 @@ idf_component_register(
         button_input
         encoder_input
         pot_input
+        ledstrip
 )

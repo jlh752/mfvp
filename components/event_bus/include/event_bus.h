@@ -6,6 +6,7 @@
 #include "manifest_file.h"
 #include "button_input.h"
 #include "encoder_input.h"
+#include "ledstrip.h"
 #include "pot_input.h"
 
 #define EVENT_MASK(type) ((type) > 0 ? (1ULL << ((type) - 1)) : 0)
@@ -38,7 +39,8 @@ typedef enum {
 
     EVENT_TYPE_PLAY_SOUND = 22,
     EVENT_TYPE_VOLUME_CHANGE = 23,
-    EVENT_TYPE_POT = 24
+    EVENT_TYPE_POT = 24,
+    EVENT_TYPE_LED = 25
 } event_type_t;
 
 typedef struct {
@@ -84,6 +86,14 @@ typedef struct {
 } sound_event_t;
 
 typedef struct {
+    led_anim_type_t anim;
+    uint32_t duration_ms;
+    led_anim_priority_t priority;
+    uint32_t anim_id;
+    float speed;
+} led_event_t;
+
+typedef struct {
     event_type_t type;
     union {
         nfc_read_event_t nfc;
@@ -95,6 +105,7 @@ typedef struct {
         move_request_event_t move_request;
         entity_event_transition_t scene_transition;
         sound_event_t sound;
+        led_event_t led;
         int16_t volume;
     } data;
 } event_t;

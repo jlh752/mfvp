@@ -10,8 +10,6 @@ typedef enum {
 
 typedef struct {
     i2c_master_dev_handle_t i2c_dev;
-    uint8_t sequence[8];
-    uint8_t seq_index;
 } drv2605_t;
 
 typedef struct {
@@ -22,5 +20,3 @@ typedef struct {
 } drv2605_config_t;
 
 esp_err_t drv2605_init(drv2605_config_t* cfg);
-void drv2605_add_waveform(uint8_t effect_id);
-esp_err_t drv2605_go();

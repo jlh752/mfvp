@@ -13,7 +13,6 @@
 #include "game_state.h"
 #include "datafiles.h"
 #include "drv2605.h"
-#include "ledstrip.h"
 #include "sound.h"
 
 static const char *TAG = "scene_events";
@@ -66,13 +65,12 @@ static void on_event(void *ctx, const event_t *event)
                 switch(event->data.button.button){
                     case BUTTON_TYPE_A:
                         if(event->data.button.pressed){
-                            drv2605_add_waveform(scene.debug_haptic_id);
-                            drv2605_go();
+                            event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 58 };
+                            event_bus_post(&haptic_ev);
 
                             game_entity_t* pet = find_pet();
                             try_play_sound(pet, SOUND_CALL);
-
-                            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_PARTY};
+                            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_WARNING, .data.led.duration_ms = 2000 };
                             event_bus_post(&led_ev);
 
                             bool first = true;
@@ -152,6 +150,10 @@ static void on_event(void *ctx, const event_t *event)
             game_entity_t* pet = find_pet();
             if(pet->instance_id == event->data.move_request.instance_id){
                 try_play_sound(find_pet(), SOUND_OK);
+                event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
+                event_bus_post(&led_ev);
+                event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 10 };
+                event_bus_post(&haptic_ev);
             }
             scene_fx_enqueue(&ping_msg);
             break;
@@ -159,8 +161,13 @@ static void on_event(void *ctx, const event_t *event)
             ESP_LOGI(TAG, "move request x:%d y:%d inst: %d", event->data.move_request.x, event->data.move_request.y, event->data.move_request.instance_id);
             game_entity_t* target_ent = find_entity(event->data.move_request.instance_id);
             bool success = try_path(target_ent, event->data.move_request.x, event->data.move_request.y, true);
-            if(!success)
+            if(!success){
                 try_play_sound(target_ent, SOUND_NO);
+                event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_DENIED, .data.led.duration_ms = 500 };
+                event_bus_post(&led_ev);
+                event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 54 };
+                event_bus_post(&haptic_ev);
+            }
             break;
         case EVENT_TYPE_ACTION_ACCEPTED:            
             fx_msg_t interact_msg = {

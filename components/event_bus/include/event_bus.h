@@ -40,7 +40,8 @@ typedef enum {
     EVENT_TYPE_PLAY_SOUND = 22,
     EVENT_TYPE_VOLUME_CHANGE = 23,
     EVENT_TYPE_POT = 24,
-    EVENT_TYPE_LED = 25
+    EVENT_TYPE_LED = 25,
+    EVENT_TYPE_HAPTIC = 26
 } event_type_t;
 
 typedef struct {
@@ -94,6 +95,17 @@ typedef struct {
 } led_event_t;
 
 typedef struct {
+    uint8_t effect1;
+    uint8_t effect2;
+    uint8_t effect3;
+    uint8_t effect4;
+    uint8_t effect5;
+    uint8_t effect6;
+    uint8_t effect7;
+    uint8_t effect8;
+} haptic_event_t;
+
+typedef struct {
     event_type_t type;
     union {
         nfc_read_event_t nfc;
@@ -106,6 +118,7 @@ typedef struct {
         entity_event_transition_t scene_transition;
         sound_event_t sound;
         led_event_t led;
+        haptic_event_t haptic;
         int16_t volume;
     } data;
 } event_t;

@@ -139,11 +139,15 @@ static void pickup_item(game_entity_t* ent, int16_t instance_id, int32_t now_ms)
         + (esp_random() % (FRIEND_ACTION_MAX_DELAY_MS - FRIEND_ACTION_MIN_DELAY_MS));
 
     if(ent->craving.phase == CRAVE_PHASE_CRAVING
-        && toy->def->type == ENTITY_TYPE_TOY
-        && toy->def->id == ent->craving.wanted_manifest_id){
+      && toy->def->type == ENTITY_TYPE_TOY
+      && toy->def->id == ent->craving.wanted_manifest_id){
         ent->craving.phase = CRAVE_PHASE_COMPLETE;
         ent->craving.complete_until_ms = lv_tick_get() + PET_CRAVE_COMPLETE_MS;
+        event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_PARTY, .data.led.duration_ms = 2000, .data.led.priority = LED_PRIORITY_HIGH };
+        event_bus_post(&led_ev);
         try_play_sound(ent, SOUND_HAPPY);
+        event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 92, .data.haptic.effect2 = 92 };
+        event_bus_post(&haptic_ev);
     }
 }
 
@@ -230,12 +234,20 @@ static bool eat_held_item(game_entity_t *item, game_entity_t *owner){
     owner->timed_state.end_time_ms = lv_tick_get() + EAT_DURATION;
     owner->path.active = false;
 
+    event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 12 };
+    event_bus_post(&haptic_ev);
+    event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_FIRE, .data.led.duration_ms = 500 };
+    event_bus_post(&led_ev);
     try_play_sound(owner, SOUND_EAT);
 
     if(owner->craving.phase == CRAVE_PHASE_CRAVING && item->def->id == owner->craving.wanted_manifest_id){
         owner->craving.phase = CRAVE_PHASE_COMPLETE;
         owner->craving.complete_until_ms = lv_tick_get() + PET_CRAVE_COMPLETE_MS;
+        event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_PARTY, .data.led.duration_ms = 2000, .data.led.priority = LED_PRIORITY_HIGH };
+        event_bus_post(&led_ev);
         try_play_sound(owner, SOUND_HAPPY);
+        event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 92, .data.haptic.effect2 = 92 };
+        event_bus_post(&haptic_ev);
     }
 
     item->is_held = false;

@@ -88,6 +88,10 @@ static void throw_anim_ready_cb(lv_anim_t *a)
                 ctx->target->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
                 ctx->target->hold.target_instance_id = ent->instance_id;
                 try_play_sound(ctx->target, SOUND_THANK);
+                event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 86, .data.haptic.effect2 = 87 };
+                event_bus_post(&haptic_ev);
+                event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_FIRE };
+                event_bus_post(&led_ev);
                 ent->is_held = false;
             }
         } else {
@@ -100,6 +104,8 @@ static void throw_anim_ready_cb(lv_anim_t *a)
     }
 
     try_play_sound(ent, SOUND_HIT);
+    event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 3 };
+    event_bus_post(&haptic_ev);
     ui->is_animating_pos = false;
 
     lv_mem_free(ctx);

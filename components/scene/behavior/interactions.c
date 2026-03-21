@@ -125,6 +125,10 @@ static void entity_do_wave(game_entity_t *ent){
     ent->timed_state.after_state = ENTITY_STATE_IDLE;
     ent->timed_state.end_time_ms = lv_tick_get() + PLAYER_WAVE_DURATION_MS;
     try_play_sound(ent, SOUND_WAVE);
+    event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_FIRE };
+    event_bus_post(&led_ev);
+    event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 13 };
+    event_bus_post(&haptic_ev);
 }
 
 static bool process_animate_click(game_entity_t *ent){
@@ -157,6 +161,10 @@ static bool process_transition_click(game_entity_t *ent){
                 continue;
             }
             try_play_sound(curr_ent, SOUND_OK);
+            event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 10 };
+            event_bus_post(&haptic_ev);
+            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
+            event_bus_post(&led_ev);
             triggered = true;
             curr_ent->scene_transition.active = true;
             curr_ent->scene_transition.phase = TRANSITION_PHASE_PATHING;
@@ -167,6 +175,10 @@ static bool process_transition_click(game_entity_t *ent){
         }
     }
     try_play_sound(ent, SOUND_NO);
+    event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 54 };
+    event_bus_post(&haptic_ev);
+    event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_DENIED, .data.led.duration_ms = 500 };
+    event_bus_post(&led_ev);
     return triggered;
 }
 
@@ -188,10 +200,18 @@ static bool process_hold_click(game_entity_t *ent){
     if (!find_path(pet, tx, ty)) {
         pet->hold.phase = HOLD_PHASE_NONE;
         try_play_sound(pet, SOUND_NO);
+        event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 54 };
+        event_bus_post(&haptic_ev);
+        event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_DENIED, .data.led.duration_ms = 500 };
+        event_bus_post(&led_ev);
     }else{
         pet->hold.phase = HOLD_PHASE_PATH_TO_TARGET;
         pet->hold.target_instance_id = ent->instance_id;
         try_play_sound(pet, SOUND_OK);
+        event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 10 };
+        event_bus_post(&haptic_ev);
+        event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
+        event_bus_post(&led_ev);
     }
     return true;
 }
@@ -203,6 +223,10 @@ static bool process_bin_click(game_entity_t *ent){
 
     if (pet->hold.phase != HOLD_PHASE_HELD){
         try_play_sound(pet, SOUND_NO);
+        event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 54 };
+        event_bus_post(&haptic_ev);
+        event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_DENIED, .data.led.duration_ms = 500 };
+        event_bus_post(&led_ev);
         return false;
     }
 
@@ -218,6 +242,10 @@ static bool process_bin_click(game_entity_t *ent){
     for(int i = 0; i < 4; i++){
         if (find_path(pet, tx + offsets[i][0]*x_multiplier, ty + offsets[i][1]*y_multiplier)) {
             try_play_sound(pet, SOUND_OK);
+            event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 10 };
+            event_bus_post(&haptic_ev);
+            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
+            event_bus_post(&led_ev);
             pet->bin.phase = BIN_PHASE_PATH_TO_TARGET;
             pet->bin.target_instance_id = ent->instance_id;
             return true;
@@ -225,6 +253,10 @@ static bool process_bin_click(game_entity_t *ent){
     }
 
     try_play_sound(pet, SOUND_NO);
+    event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 54 };
+    event_bus_post(&haptic_ev);
+    event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_DENIED, .data.led.duration_ms = 500 };
+    event_bus_post(&led_ev);
     return false;
 }
 

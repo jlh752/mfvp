@@ -102,7 +102,7 @@ static void ledstrip_task(void){
     uint32_t taskDelay = 4;
     while (1) {
         if (!state.active) {
-            vTaskDelay(100);
+            vTaskDelay(30);
             last_time = esp_timer_get_time();
             continue;
         }

@@ -98,6 +98,10 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
                 event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
                 snd_ev.data.sound.sound_id = bin->def->click.sound;
                 event_bus_post(&snd_ev);
+                event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_PLASMA, .data.led.duration_ms = 2000};
+                event_bus_post(&led_ev);
+                event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 107 };
+                event_bus_post(&haptic_ev);
             }
         }
     }

@@ -28,17 +28,9 @@ train style animation for entities (cars, things in river, etc)
 
 move speed encoder with interface popup (>>>)
 
-haptics
-ok - 10 dbl click
-no - 54 pulse
-happy - 92 92
-eat - 12 triple
-wave - 13
-thank - 86 + 87
-whistle - 58 rumble
-bin - 107
-throw - 3 single
-todo convert haptics calls to event bus to reduce includes - have 3 slots for effects
+eat and happy sounds have problems for robot. causing issue with sd card?
+
+redo robot sounds
 
 battery + switch + charger + buckboost
 

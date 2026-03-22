@@ -279,7 +279,7 @@ static audio_node_t* get_audio_asset(int16_t sound_id){
             found_data = true;
             break;
         }
-        fseek(f, chunk_size, SEEK_CUR);
+        fseek(f, chunk_size + (chunk_size & 1), SEEK_CUR);
     }
 
     if(!found_data){

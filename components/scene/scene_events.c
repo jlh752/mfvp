@@ -65,11 +65,10 @@ static void on_event(void *ctx, const event_t *event)
                 switch(event->data.button.button){
                     case BUTTON_TYPE_A:
                         if(event->data.button.pressed){
-                            event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 58 };
-                            event_bus_post(&haptic_ev);
-
                             game_entity_t* pet = find_pet();
                             try_play_sound(pet, SOUND_CALL);
+                            event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 58 };
+                            event_bus_post(&haptic_ev);
                             event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_WARNING, .data.led.duration_ms = 2000 };
                             event_bus_post(&led_ev);
 

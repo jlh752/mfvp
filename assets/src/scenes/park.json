@@ -57,4 +57,25 @@
 		"scene_destination":1,
 		"completion_sound":1}
 },
+		"passive_animation":1
+},
+{"id":2,
+		"name":"to_train",
+		"tile_location":2,
+		"src_info":
+{"tile_src":"images/park.bin",
+		"tile_dimensions":[32,32],
+		"tile_count":[8,8]
+},
+		"state_frames":[
+{"state":0,
+		"frames":[58]}],
+		"click":
+{"action":1,
+		"animation":1,
+		"transition":
+{"transition_type":1,
+		"scene_destination":2,
+		"completion_sound":1}
+},
 		"passive_animation":1}]}

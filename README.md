@@ -26,12 +26,8 @@ preschool
 
 train style animation for entities (cars, things in river, etc)
 
-move speed encoder with interface popup (>>>)
-
-eat and happy sounds have problems for robot. causing issue with sd card?
-
 redo robot sounds
 
-battery + switch + charger + buckboost
+loading screen
 
 saving/loading state?

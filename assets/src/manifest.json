@@ -7,6 +7,10 @@
         {
             "name": "Garden",
             "src": "scenes/garden.json"
+        },
+        {
+            "name": "Train",
+            "src": "scenes/train.json"
         }
     ],
     "sounds":[

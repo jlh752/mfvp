@@ -165,13 +165,13 @@ static bool process_transition_click(game_entity_t *ent){
             event_bus_post(&haptic_ev);
             event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
             event_bus_post(&led_ev);
-            triggered = true;
             curr_ent->scene_transition.active = true;
             curr_ent->scene_transition.phase = TRANSITION_PHASE_PATHING;
             curr_ent->scene_transition.init_ms = 0;
             curr_ent->scene_transition.def.scene_destination = ent->def->click.data.transition.scene_destination;
             curr_ent->scene_transition.def.transition_type = ent->def->click.data.transition.transition_type;
             curr_ent->scene_transition.def.completion_sound = ent->def->click.data.transition.completion_sound;
+            return true;
         }
     }
     try_play_sound(ent, SOUND_NO);
@@ -179,7 +179,7 @@ static bool process_transition_click(game_entity_t *ent){
     event_bus_post(&haptic_ev);
     event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_DENIED, .data.led.duration_ms = 500 };
     event_bus_post(&led_ev);
-    return triggered;
+    return false;
 }
 
 static bool process_hold_click(game_entity_t *ent){

@@ -52,7 +52,8 @@ typedef enum {
     ACTION_RUN,
     ACTION_ANIMATE,
     ACTION_HOLD,
-    ACTION_BIN
+    ACTION_BIN,
+    ACTION_SOUND
 } entity_action_t;
 
 typedef enum {

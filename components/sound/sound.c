@@ -115,7 +115,7 @@ void audio_register_sound(int16_t id, const char* filename, int8_t max_instances
         global_registry[id].filename = strdup(filename);
         global_registry[id].max_instances = max_instances;
     }else{
-        if(id >= MAX_SCENE_SOUNDS){
+        if(id - SCENE_ID_OFFSET >= MAX_SCENE_SOUNDS){
             ESP_LOGE(TAG, "ID %d above maximum of %d for scene", id, MAX_SOUNDS);
             return;
         }
@@ -125,7 +125,7 @@ void audio_register_sound(int16_t id, const char* filename, int8_t max_instances
     }
 }
 
-static void audio_clear_scene_registry(){
+void audio_clear_scene_registry(){
     ESP_LOGI(TAG, "Cleaning up audio for scene transition...");
 
     for (int i = 0; i < MAX_SCENE_SOUNDS; i++) {

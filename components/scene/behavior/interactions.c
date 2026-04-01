@@ -89,6 +89,12 @@ bool process_entity_click(const event_t *event)
             break;
     }
 
+    if(click->sound > 0){
+        event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
+        snd_ev.data.sound.sound_id = click->sound;
+        event_bus_post(&snd_ev);
+    }
+
     if(triggered){
         int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
         int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
@@ -149,7 +155,6 @@ static bool process_transition_click(game_entity_t *ent){
     int16_t target_tile_x = ent->x / tile_w;
     int16_t target_tile_y = ent->y / tile_h;
 
-    bool triggered = false;
     for(int i = 0; i < MAX_ENTITIES; i++){
         game_entity_t* curr_ent = &scene.entities[i];
         if(curr_ent->active

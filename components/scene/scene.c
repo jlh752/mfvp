@@ -150,12 +150,15 @@ void transition_scene(){
         }
     }
     
+    audio_clear_scene_registry();
+    register_sounds(scene.scene_data.sound_src, MAX_SCENE_SOUNDS);
+    
     //inform logic side
     event_bus_post(&(event_t){ .type = EVENT_TYPE_SCENE_TRANSITION_MIDWAY });
 }
 
 static void register_sounds(sound_src_t* sounds, int16_t max_sounds){
-    for(int i = 0; i < MAX_SOUNDS; i++){
+    for(int i = 0; i < max_sounds; i++){
         if(sounds[i].path){
             audio_register_sound(sounds[i].id, sounds[i].path, sounds[i].max_instances);
         }

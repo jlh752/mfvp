@@ -2,7 +2,7 @@
 {"src_info":
 {"tile_src":"images/train.bin",
 		"tile_dimensions":[32,32],
-		"tile_count":[8,4]
+		"tile_count":[8,8]
 },
 		"dimensions":[15,10],
 		"pet_start":124,
@@ -42,22 +42,22 @@
 1,1,1,1,1,1,1,1,0,0,0,0,0,0,0],
 		"entities":[
 {"id":1,
-		"name":"to_park",
+		"name":"to_garden",
 		"tile_location":139,
 		"src_info":
-{"tile_src":"images/train.bin",
+{"tile_src":"images/decorations.bin",
 		"tile_dimensions":[32,32],
-		"tile_count":[8,8]
+		"tile_count":[8,1]
 },
 		"state_frames":[
 {"state":0,
-		"frames":[47]}],
+		"frames":[4]}],
 		"click":
 {"action":1,
 		"animation":1,
 		"transition":
 {"transition_type":1,
-		"scene_destination":0,
+		"scene_destination":1,
 		"completion_sound":1}
 },
 		"passive_animation":1
@@ -102,4 +102,25 @@
 {"state":0,
 		"frames":[0]}],
 		"click":
-{"sound":1001}}]}
+{"sound":1001}
+},
+{"id":4,
+		"name":"to_city",
+		"tile_location":17,
+		"src_info":
+{"tile_src":"images/decorations.bin",
+		"tile_dimensions":[32,32],
+		"tile_count":[8,1]
+},
+		"state_frames":[
+{"state":0,
+		"frames":[3]}],
+		"click":
+{"action":1,
+		"animation":1,
+		"transition":
+{"transition_type":1,
+		"scene_destination":3,
+		"completion_sound":1}
+},
+		"passive_animation":1}]}

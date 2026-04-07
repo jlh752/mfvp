@@ -26,7 +26,7 @@ static const char *TAG = "main";
 //dont use 0
 
 static const gpio_num_t SPI_MOSI = GPIO_NUM_21;
-static const gpio_num_t SPI_CLOCK = GPIO_NUM_47;
+static const gpio_num_t SPI_CLOCK = GPIO_NUM_48;
 static const gpio_num_t SPI_MISO = GPIO_NUM_20;
 
 static const gpio_num_t SPI2_MOSI = GPIO_NUM_2;
@@ -37,7 +37,7 @@ static const gpio_num_t TFT_CS = GPIO_NUM_40;
 static const gpio_num_t TFT_RESET = GPIO_NUM_39;
 static const gpio_num_t TFT_DC = GPIO_NUM_38;
 
-static const gpio_num_t TOUCH_CS = GPIO_NUM_45;
+static const gpio_num_t TOUCH_CS = GPIO_NUM_47;
 static const gpio_num_t TOUCH_IRQ = GPIO_NUM_19;
 
 static const gpio_num_t SD_MMC_CMD = GPIO_NUM_NC;
@@ -52,18 +52,18 @@ static const gpio_num_t I2C_SCL = GPIO_NUM_18;
 static const gpio_num_t NFC_RST = GPIO_NUM_16;
 static const gpio_num_t NFC_IRQ = GPIO_NUM_15;
 
-static const gpio_num_t LED_DATA = GPIO_NUM_48;
+static const gpio_num_t LED_DATA = GPIO_NUM_45;
 #define LED_COUNT 10
 
-static const gpio_num_t BTN_A = GPIO_NUM_10;
-static const gpio_num_t BTN_B = GPIO_NUM_9;
-static const gpio_num_t SWITCH_A = GPIO_NUM_46;
+static const gpio_num_t BTN_A = GPIO_NUM_7;
+static const gpio_num_t BTN_B = GPIO_NUM_6;
+static const gpio_num_t SWITCH_A = GPIO_NUM_5;
 
-static const gpio_num_t ENCODER_A = GPIO_NUM_8;
-static const gpio_num_t ENCODER_B = GPIO_NUM_3;
+//static const gpio_num_t ENCODER_A = GPIO_NUM_8;
+//static const gpio_num_t ENCODER_B = GPIO_NUM_3;
 
-static const adc_channel_t POT_A = ADC_CHANNEL_0;
-#define POT_ADC_NUM ADC_UNIT_2
+static const adc_channel_t POT_A = ADC_CHANNEL_3;
+#define POT_ADC_NUM ADC_UNIT_1
 
 static const gpio_num_t SND_LRC = GPIO_NUM_14;
 static const gpio_num_t SND_CLRK = GPIO_NUM_13;
@@ -158,8 +158,8 @@ void app_main()
     button_input_add(BTN_B, BUTTON_TYPE_B);
     button_input_add(SWITCH_A, BUTTON_TYPE_C);
 
-    encoder_input_init();
-    encoder_input_add(ENCODER_A, ENCODER_B, ENCODER_TYPE_A);
+    //encoder_input_init();
+    //encoder_input_add(ENCODER_A, ENCODER_B, ENCODER_TYPE_A);
 
     pot_input_init(POT_ADC_NUM);
     pot_input_add(POT_A, POT_TYPE_A, 0, MAX_VOLUME);

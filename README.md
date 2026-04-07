@@ -19,15 +19,17 @@ transition from freenove dev board
     16MB flash
     enable SPI PSRAM to malloc
 
-train yard
-town with cars
-constgructions site
-preschool
-
-train style animation for entities (cars, things in river, etc)
+yard  - city - dev mode
+ |        |  
+school  train
+ |        |
+park - garden
 
 redo robot sounds
 
 loading screen
 
-saving/loading state?
+saving/loading current room (and more state?)
+
+transition preset walk dir
+transition use shared psrites

@@ -11,6 +11,10 @@
         {
             "name": "Train",
             "src": "scenes/train.json"
+        },
+        {
+            "name": "City",
+            "src": "scenes/city.json"
         }
     ],
     "sounds":[

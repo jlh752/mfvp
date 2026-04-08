@@ -50,6 +50,7 @@ esp_err_t init_scene_manager(scene_params_t* cfg){
     scene_entities_populate();
     populate_tiles();
     event_bus_register(scene_events_create_listener());
+    register_sounds(scene.scene_data.sound_src, MAX_SCENE_SOUNDS);
 
     init_game_loop();
 
@@ -149,7 +150,7 @@ void transition_scene(){
             ent->y = (float)y;
         }
     }
-    
+
     audio_clear_scene_registry();
     register_sounds(scene.scene_data.sound_src, MAX_SCENE_SOUNDS);
     

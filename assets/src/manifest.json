@@ -15,6 +15,10 @@
         {
             "name": "City",
             "src": "scenes/city.json"
+        },
+        {
+            "name": "Yard",
+            "src": "scenes/yard.json"
         }
     ],
     "sounds":[

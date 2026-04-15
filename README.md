@@ -21,9 +21,15 @@ transition from freenove dev board
 
 yard  - city - dev mode
  |        |  
-school  train
+farm  train
  |        |
 park - garden
+
+shrek character
+cow and pig friends for farm
+gate entities that dynamically modify pathing (need to recalc all paths on path change)
+flag for nfc items to indicate they are trashable
+level specific toys (bell - train)
 
 redo robot sounds
 
@@ -33,3 +39,14 @@ saving/loading current room (and more state?)
 
 transition preset walk dir
 transition use shared psrites
+
+future enhancements
+===
+* pokemon style depth
+* * character top half has different depth than legs
+* * allows for more intricate depth orderings
+* * * currently can't really have things you can stand behind and infront of (e.g. pole)
+* clean and custom formatting for scene files gen
+* scene scaling so works on any resolution
+* * scaling algorithms for memory population
+* direction path blocking

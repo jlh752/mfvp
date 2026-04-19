@@ -6,6 +6,7 @@
 #include "datafiles.h"
 #include "../include/scene_internal.h"
 #include "../include/scene_entities.h"
+#include "../include/scene_pathfinding.h"
 
 static const char *TAG = "scene_entities";
 
@@ -125,6 +126,21 @@ int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_b
             if(should_broadcast){
                 change_entity_state(ent, ENTITY_STATE_IDLE);
                 ent->timed_state.end_time_ms = lv_tick_get() + 10000;
+            }
+
+            if(ent->def->has_click && ent->def->click.action == ACTION_DOOR){
+                int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
+                int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
+                int16_t tx = ent->x / tile_w;
+                int16_t ty = ent->y / tile_h;
+
+                if(ent->def->click.data.door.is_open){
+                    change_entity_state(ent, ent->def->click.data.door.open_state);
+                    set_tile_walkable(tx, ty, true);
+                }else{
+                    change_entity_state(ent, ent->def->click.data.door.closed_state);
+                    set_tile_walkable(tx, ty, false);
+                }
             }
             
             return i;

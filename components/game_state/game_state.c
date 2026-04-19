@@ -10,7 +10,7 @@ typedef struct {
 
 static _state STATE = {
     .current_state = GAME_STATE_BOOT,
-    .current_scene_index = 2
+    .current_scene_index = 0
 };
 
 game_state_t game_state_get(void){

@@ -27,7 +27,8 @@ park - garden
 
 shrek character
 cow and pig friends for farm
-gate entities that dynamically modify pathing (need to recalc all paths on path change)
+door entities that dynamically modify pathing (need to recalc all paths on path change)
+    if has door action then run logic on init
 flag for nfc items to indicate they are trashable
 level specific toys (bell - train)
 

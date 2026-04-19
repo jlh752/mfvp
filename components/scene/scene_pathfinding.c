@@ -19,8 +19,7 @@ typedef struct {
 } a_star_node_t;
 
 static uint16_t get_heuristic(int16_t x1, int16_t y1, int16_t x2, int16_t y2);
-static bool is_tile_walkable(int n_idx) ;
-static void debug_dump_walkable_map();
+static bool is_tile_walkable(int n_idx);
 
 bool try_path(game_entity_t* ent, uint16_t x, uint16_t y, bool should_broadcast){
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
@@ -163,24 +162,6 @@ static bool is_tile_walkable(int n_idx) {
     return scene.scene_data.walkable_map[n_idx] == 1;
 }
 
-static void debug_dump_walkable_map() {
-    scene_definition_t *s = &scene.scene_data;
-    int16_t map_w = s->dimensions[0];
-    int16_t map_h = s->dimensions[1];
-
-    ESP_LOGI(TAG, "Dumping Walkable Map (%dx%d):", map_w, map_h);
-    char row_str[map_w + 1]; 
-
-    for (int y = 0; y < map_h; y++) {
-        for (int x = 0; x < map_w; x++) {
-            int tile_idx = y * map_w + x;
-            row_str[x] = is_tile_walkable(tile_idx) ? '0' : 'X';
-        }
-        row_str[map_w] = '\0';
-        ESP_LOGI(TAG, "[%02d] %s", y, row_str);
-    }
-}
-
 bool find_nearby_walkable_tile(game_entity_t *owner, int min_radius, int max_radius, int16_t* out_tx, int16_t* out_ty)
 {
     scene_definition_t *s = &scene.scene_data;
@@ -255,4 +236,48 @@ void cancel_entity_path(game_entity_t *ent){
     }
 
     ent->bin.phase = BIN_PHASE_NONE;
+}
+
+void set_tile_walkable(int16_t x, int16_t y, bool walkable){
+    scene_definition_t *s = &scene.scene_data;
+    if (x < 0 || x >= s->dimensions[0] || y < 0 || y >= s->dimensions[1]) {
+        return;
+    }
+
+    int idx = y * s->dimensions[0] + x;
+    if ((s->walkable_map[idx] == 1) != walkable) {
+        s->walkable_map[idx] = walkable ? 1 : 0;
+        
+        ESP_LOGI(TAG, "Tile [%d, %d] walkability set to %s. Refreshing paths.", 
+                 x, y, walkable ? "walkable" : "blocked");
+        
+        refresh_all_paths();
+    }
+}
+
+//the pathing situation has changed, recalculate path for all entities current moving
+void refresh_all_paths(){
+    for(int i = 0; i < MAX_ENTITIES; i++){
+        if(scene.entities[i].active && scene.entities[i].path.active){
+            refresh_entity_path(&scene.entities[i]);
+        }
+    }
+}
+
+void refresh_entity_path(game_entity_t *ent){
+    if (!ent || !ent->path.active || ent->path.count == 0) {
+        return;
+    }
+
+    coord_t goal = ent->path.steps[ent->path.count - 1];
+    int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
+    int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
+    int16_t target_tile_x = goal.x / tile_w;
+    int16_t target_tile_y = goal.y / tile_h;
+
+    bool still_possible = find_path(ent, target_tile_x, target_tile_y);
+    if (!still_possible) {
+        ESP_LOGW(TAG, "Path for %s is no longer valid. Cancelling.", ent->def->name);
+        cancel_entity_path(ent);
+    }
 }

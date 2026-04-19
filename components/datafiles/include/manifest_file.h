@@ -53,7 +53,8 @@ typedef enum {
     ACTION_ANIMATE,
     ACTION_HOLD,
     ACTION_BIN,
-    ACTION_SOUND
+    ACTION_SOUND,
+    ACTION_DOOR
 } entity_action_t;
 
 typedef enum {
@@ -82,6 +83,13 @@ typedef struct {
 } entity_event_hold_t;
 
 typedef struct {
+    bool is_open;
+    int8_t closed_state;
+    int8_t open_state;
+    int8_t sound;
+} entity_event_door_t;
+
+typedef struct {
     entity_action_t action;
     entity_animation_t animation;
     int16_t sound;
@@ -90,6 +98,7 @@ typedef struct {
         entity_event_run_t run;
         entity_event_animate_t animate;
         entity_event_hold_t hold;
+        entity_event_door_t door;
     } data;
 } entity_click_t;
 

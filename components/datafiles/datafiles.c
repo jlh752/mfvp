@@ -509,6 +509,29 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
                         entity->click.data.animate.after_state = ENTITY_STATE_IDLE;
                 }
                 break;
+            case ACTION_DOOR://"door":{"is_open":false,"closed_state":0,"open_state":1}
+                if (cbor_value_map_find_value(&val, "door", &click_val) == CborNoError && cbor_value_is_map(&click_val)) {
+                    if (cbor_value_map_find_value(&click_val, "is_open", &subclick_val) == CborNoError && cbor_value_is_boolean(&subclick_val))
+                        cbor_value_get_boolean(&subclick_val, (bool*)&entity->click.data.door.is_open);
+                    else
+                        entity->click.data.door.is_open = false;
+
+                    if (cbor_value_map_find_value(&click_val, "closed_state", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.door.closed_state);
+                    else
+                        entity->click.data.door.closed_state = INVALID_ID;
+
+                    if (cbor_value_map_find_value(&click_val, "open_state", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.door.open_state);
+                    else
+                        entity->click.data.door.open_state = INVALID_ID;
+                        
+                    if (cbor_value_map_find_value(&click_val, "ound", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val))
+                        cbor_value_get_int(&subclick_val, (int*)&entity->click.data.door.sound);
+                    else
+                        entity->click.data.door.sound = INVALID_ID;
+                }
+                break;
             default:
                 break;
         }

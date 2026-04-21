@@ -5,6 +5,15 @@
 		"tile_count":[8,8]
 },
 		"dimensions":[15,10],
+		"sounds":[
+{"id":1001,
+		"path":"gate_open.wav"
+},
+{"id":1002,
+		"path":"gate_close.wav"
+},
+{"id":1003,
+		"path":"sheep/sheep.wav"}],
 		"pet_start":31,
 		"bin_tile":32,
 		"bg_tiles":[13,1,13,21,22,22,24,13,10,3,3,3,11,12,57,
@@ -99,7 +108,9 @@
 		"door":
 {"is_open":false,
 		"closed_state":0,
-		"open_state":1,"open_sound": 0, "close_sound": 0}}
+		"open_state":1,
+		"open_sound":1001,
+		"close_sound":1002}}
 },
 {"id":4,
 		"name":"gate2",
@@ -120,7 +131,9 @@
 		"door":
 {"is_open":false,
 		"closed_state":0,
-		"open_state":1,"open_sound": 0, "close_sound": 0}}
+		"open_state":1,
+		"open_sound":1001,
+		"close_sound":1002}}
 },
 {"id":6,
 		"name":"sheep",
@@ -165,18 +178,19 @@
 		"frames":[8,9]}],
 		"sounds":[
 {"usage":3,
-		"sound":13
+		"sound":1003
 },
 {"usage":4,
-		"sound":16
+		"sound":1003
 },
 {"usage":7,
-		"sound":14
+		"sound":1003
 },
 {"usage":8,
-		"sound":12}],
+		"sound":1003}],
 		"speed":1,
-		"blocking":true},
+		"blocking":true
+},
 {"id":7,
 		"name":"sheep2",
 		"type":"FRIEND",
@@ -220,15 +234,15 @@
 		"frames":[8,9]}],
 		"sounds":[
 {"usage":3,
-		"sound":13
+		"sound":1003
 },
 {"usage":4,
-		"sound":16
+		"sound":1003
 },
 {"usage":7,
-		"sound":14
+		"sound":1003
 },
 {"usage":8,
-		"sound":12}],
+		"sound":1003}],
 		"speed":1,
 		"blocking":true}]}

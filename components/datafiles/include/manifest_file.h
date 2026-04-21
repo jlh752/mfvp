@@ -86,7 +86,8 @@ typedef struct {
     bool is_open;
     int8_t closed_state;
     int8_t open_state;
-    int8_t sound;
+    int16_t close_sound;
+    int16_t open_sound;
 } entity_event_door_t;
 
 typedef struct {

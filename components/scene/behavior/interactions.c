@@ -280,22 +280,28 @@ static bool process_door_click(game_entity_t *ent){
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
     int16_t tx = ent->x / tile_w;
     int16_t ty = ent->y / tile_h;
-    ESP_LOGI(TAG, "change_entity_state %d %d", ent->def->click.data.door.open_state, ent->state);
     if(ent->def->click.data.door.open_state == ent->state){
         change_entity_state(ent, ent->def->click.data.door.closed_state);
-        ESP_LOGI(TAG, "change_entity_state close %d", ent->def->click.data.door.closed_state);
         set_tile_walkable(tx, ty, false);
+        if(ent->def->click.data.door.close_sound != INVALID_ID){
+            ESP_LOGI(TAG, "close_sound %d", ent->def->click.data.door.close_sound);
+            ESP_LOGI(TAG, "open_sound %d", ent->def->click.data.door.open_sound);
+            event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
+            snd_ev.data.sound.sound_id = ent->def->click.data.door.close_sound;
+            event_bus_post(&snd_ev);
+        }
     }else{
         change_entity_state(ent, ent->def->click.data.door.open_state);
-        ESP_LOGI(TAG, "change_entity_state open %d", ent->def->click.data.door.open_state);
         set_tile_walkable(tx, ty, true);
+        if(ent->def->click.data.door.open_sound != INVALID_ID){
+            ESP_LOGI(TAG, "close_sound %d", ent->def->click.data.door.close_sound);
+            ESP_LOGI(TAG, "open_sound %d", ent->def->click.data.door.open_sound);
+            event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
+            snd_ev.data.sound.sound_id = ent->def->click.data.door.open_sound;
+            event_bus_post(&snd_ev);
+        }
     }
 
-    if(ent->def->click.data.door.sound != INVALID_ID){
-        event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
-        snd_ev.data.sound.sound_id = ent->def->click.data.door.sound;
-        event_bus_post(&snd_ev);
-    }
 
     return true;
 }

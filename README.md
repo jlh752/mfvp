@@ -26,7 +26,6 @@ farm  train
 park - garden
 
 shrek character
-flag for nfc items to indicate they are trashable
 level specific toys (bell - train)
 
 redo robot sounds
@@ -36,7 +35,6 @@ loading screen
 saving/loading current room (and more state?)
 
 transition preset walk dir
-transition use shared psrites
 
 future enhancements
 ===

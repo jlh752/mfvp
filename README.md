@@ -26,9 +26,6 @@ farm  train
 park - garden
 
 shrek character
-cow and pig friends for farm
-door entities that dynamically modify pathing (need to recalc all paths on path change)
-    if has door action then run logic on init
 flag for nfc items to indicate they are trashable
 level specific toys (bell - train)
 
@@ -51,3 +48,4 @@ future enhancements
 * scene scaling so works on any resolution
 * * scaling algorithms for memory population
 * direction path blocking
+* reference ids in data files so you don't need to copy entire blocks for duplicate entities

@@ -276,41 +276,18 @@ static bool process_door_click(game_entity_t *ent){
 
     cancel_path_wrap(pet);
 
-    /*int16_t offsets[4][2] = {{1,0}, {-1,0}, {0,1}, {0,-1}};
     int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
     int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
     int16_t tx = ent->x / tile_w;
     int16_t ty = ent->y / tile_h;
-    int16_t x_multiplier = ent->x > pet->x ? -1 : 1;//ensure closest
-    int16_t y_multiplier = ent->y > pet->y ? -1 : 1;
-    for(int i = 0; i < 4; i++){
-        if (find_path(pet, tx + offsets[i][0]*x_multiplier, ty + offsets[i][1]*y_multiplier)) {
-            try_play_sound(pet, SOUND_OK);
-            event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 10 };
-            event_bus_post(&haptic_ev);
-            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
-            event_bus_post(&led_ev);
-            pet->bin.phase = BIN_PHASE_PATH_TO_TARGET;
-            pet->bin.target_instance_id = ent->instance_id;
-            return true;
-        }
-    }
-
-    try_play_sound(pet, SOUND_NO);
-    event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 54 };
-    event_bus_post(&haptic_ev);
-    event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_DENIED, .data.led.duration_ms = 500 };
-    event_bus_post(&led_ev);
-    return false;*/
-    int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
-    int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];
-    int16_t tx = ent->x / tile_w;
-    int16_t ty = ent->y / tile_h;
-    if(ent->def->click.data.door.open_state == ent->current_animation->state){
+    ESP_LOGI(TAG, "change_entity_state %d %d", ent->def->click.data.door.open_state, ent->state);
+    if(ent->def->click.data.door.open_state == ent->state){
         change_entity_state(ent, ent->def->click.data.door.closed_state);
+        ESP_LOGI(TAG, "change_entity_state close %d", ent->def->click.data.door.closed_state);
         set_tile_walkable(tx, ty, false);
     }else{
         change_entity_state(ent, ent->def->click.data.door.open_state);
+        ESP_LOGI(TAG, "change_entity_state open %d", ent->def->click.data.door.open_state);
         set_tile_walkable(tx, ty, true);
     }
 

@@ -33,7 +33,7 @@ void scene_entities_populate(){
         if (ent_def->type == ENTITY_TYPE_PET) continue;//can't spawn in pets via this mechanism
         int16_t x, y;
         tile_to_xy(ent_def->tile_location, &x, &y);
-        spawn_entity(ent_def, x, y, false);
+        spawn_entity(ent_def, x, y, false, false);
     }
 
     //spawn bin after entity spawn sequence in case level has custom bin
@@ -51,7 +51,7 @@ static void spawn_pet(){
         if(find_transition_location(&x, &y) != ESP_OK){
             tile_to_xy(scene.scene_data.pet_start_index, &x, &y);
         }
-        spawn_entity(pet_def, x, y, false);
+        spawn_entity(pet_def, x, y, false, false);
     }
 }
 
@@ -84,7 +84,7 @@ static void spawn_bin(){
 
     int16_t x, y;
     tile_to_xy(scene.scene_data.bin_index, &x, &y);
-    spawn_entity(bin_def, x, y, false);
+    spawn_entity(bin_def, x, y, false, false);
 }
 
 static esp_err_t find_transition_location(int16_t* x, int16_t* y){

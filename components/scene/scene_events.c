@@ -26,7 +26,7 @@ static void process_nfc(const event_t* event) {
             continue;
         if (strcmp(scene.manifest.entities[i].name, nfc_name) == 0) {
             manifest_entity_t *ent = &scene.manifest.entities[i];
-            int result = spawn_entity_random(ent, true);
+            int result = spawn_entity_random(ent, true, true);
             if(result != INVALID_ID){
                 ESP_LOGI(TAG, "Spawned NFC Entity: %s", ent->name);
                 found = true;
@@ -95,7 +95,7 @@ static void on_event(void *ctx, const event_t *event)
                             }
                             if(bin){
                                 for(int i = 0; i < MAX_ENTITIES; i++){
-                                    if(scene.entities[i].active && scene.entities[i].def->type == ENTITY_TYPE_FRIEND){
+                                    if(scene.entities[i].active && scene.entities[i].can_be_cleaned){
                                         scene.entities[i].bin.going_in_bin = true;
                                         scene.entities[i].bin.target_instance_id = bin->instance_id;
                                     }

@@ -99,7 +99,7 @@
 		"door":
 {"is_open":false,
 		"closed_state":0,
-		"open_state":1}}
+		"open_state":1,"open_sound": 0, "close_sound": 0}}
 },
 {"id":4,
 		"name":"gate2",
@@ -120,4 +120,115 @@
 		"door":
 {"is_open":false,
 		"closed_state":0,
-		"open_state":1}}}]}
+		"open_state":1,"open_sound": 0, "close_sound": 0}}
+},
+{"id":6,
+		"name":"sheep",
+		"type":"FRIEND",
+		"tile_location":19,
+		"src_info":
+{"tile_src":"images/sheep.bin",
+		"tile_dimensions":[32,32],
+		"tile_count":[8,2]
+},
+		"state_frames":[
+{"state":0,
+		"anim_speed":1,
+		"frames":[8]
+},
+{"state":1,
+		"anim_speed":3,
+		"frames":[8,9]
+},
+{"state":2,
+		"anim_speed":5,
+		"frames":[2,3]
+},
+{"state":3,
+		"anim_speed":5,
+		"frames":[0,1]
+},
+{"state":4,
+		"anim_speed":5,
+		"frames":[6,7]
+},
+{"state":5,
+		"anim_speed":5,
+		"frames":[4,5]
+},
+{"state":6,
+		"anim_speed":3,
+		"frames":[8,9]
+},
+{"state":7,
+		"anim_speed":2,
+		"frames":[8,9]}],
+		"sounds":[
+{"usage":3,
+		"sound":13
+},
+{"usage":4,
+		"sound":16
+},
+{"usage":7,
+		"sound":14
+},
+{"usage":8,
+		"sound":12}],
+		"speed":1,
+		"blocking":true},
+{"id":7,
+		"name":"sheep2",
+		"type":"FRIEND",
+		"tile_location":73,
+		"src_info":
+{"tile_src":"images/sheep.bin",
+		"tile_dimensions":[32,32],
+		"tile_count":[8,2]
+},
+		"state_frames":[
+{"state":0,
+		"anim_speed":1,
+		"frames":[8]
+},
+{"state":1,
+		"anim_speed":3,
+		"frames":[8,9]
+},
+{"state":2,
+		"anim_speed":5,
+		"frames":[2,3]
+},
+{"state":3,
+		"anim_speed":5,
+		"frames":[0,1]
+},
+{"state":4,
+		"anim_speed":5,
+		"frames":[6,7]
+},
+{"state":5,
+		"anim_speed":5,
+		"frames":[4,5]
+},
+{"state":6,
+		"anim_speed":3,
+		"frames":[8,9]
+},
+{"state":7,
+		"anim_speed":2,
+		"frames":[8,9]}],
+		"sounds":[
+{"usage":3,
+		"sound":13
+},
+{"usage":4,
+		"sound":16
+},
+{"usage":7,
+		"sound":14
+},
+{"usage":8,
+		"sound":12}],
+		"speed":1,
+		"blocking":true}]}

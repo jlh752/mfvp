@@ -127,6 +127,7 @@ typedef struct game_entity_t {
     wander_state_t wander;
     friend_action_t friend_action;
     bool dirty_y;
+    bool can_be_cleaned;
 } game_entity_t;
 
 typedef struct {

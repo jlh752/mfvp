@@ -47,20 +47,22 @@ void change_entity_state(game_entity_t* entity, entity_state_t state){
             entity->current_animation = frames;
             entity->current_frame_idx = 0;
             entity->next_frame_ms = 0;
+            if(entity->current_animation->animation_speed == 0)//force update
+                entity->current_animation->animation_speed = 1;
         }
         entity->state = state;
         entity->dirty_y = true;
     }
 }
 
-int spawn_entity_random(manifest_entity_t* ent_def, bool should_broadcast) {
+int spawn_entity_random(manifest_entity_t* ent_def, bool should_broadcast, bool can_be_cleaned) {
     int16_t x, y;
     int i = 0;
     while(i < scene.walkable_count){
         int walkable_index = scene.walkable_indexes[esp_random() % scene.walkable_count];
         tile_to_xy(walkable_index, &x, &y);
         if(!entity_in_spot(x,y)){
-            return spawn_entity(ent_def, x, y, should_broadcast);
+            return spawn_entity(ent_def, x, y, should_broadcast, can_be_cleaned);
         }
         i++;
     }
@@ -109,7 +111,7 @@ game_entity_t* find_entity_near_entity(game_entity_t* ent, int16_t radius, const
     return NULL;
 }
 
-int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_broadcast) {
+int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_broadcast, bool can_be_cleaned) {
     for (int i = 0; i < MAX_ENTITIES; i++) {
         game_entity_t* ent = &scene.entities[i];
         if (!ent->active) {
@@ -122,6 +124,7 @@ int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_b
 
             ESP_LOGI(TAG, "Entity %s spawned in slot %d. x: %f y: %f inst: %d", ent_def->name, i, ent->x, ent->y, ent->instance_id);
 
+            ent->can_be_cleaned = can_be_cleaned;
             ent->should_broadcast_spawn = should_broadcast;
             if(should_broadcast){
                 change_entity_state(ent, ENTITY_STATE_IDLE);
@@ -213,6 +216,7 @@ void reset_entity_for_new_scene(game_entity_t* ent){
 
     ent->dirty_y = true;
     ent->should_broadcast_spawn = false;
+    ent->can_be_cleaned = false;
 
     ent->bin.going_in_bin = false;
     ent->bin.phase = BIN_PHASE_NONE;

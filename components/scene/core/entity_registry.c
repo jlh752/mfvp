@@ -195,7 +195,7 @@ game_entity_t* find_pet(){
 bool entity_should_preserve(const game_entity_t* ent){
     if(!ent->active || !ent->def) return false;
     return ent->def->type == ENTITY_TYPE_PET
-        || ent->def->type == ENTITY_TYPE_FRIEND
+        || (ent->def->type == ENTITY_TYPE_FRIEND && ent->can_be_cleaned)
         || ent->is_held;
 }
 

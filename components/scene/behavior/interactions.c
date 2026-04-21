@@ -162,7 +162,7 @@ static bool process_transition_click(game_entity_t *ent){
     for(int i = 0; i < MAX_ENTITIES; i++){
         game_entity_t* curr_ent = &scene.entities[i];
         if(curr_ent->active
-            && (curr_ent->def->type == ENTITY_TYPE_PET || curr_ent->def->type == ENTITY_TYPE_FRIEND)){
+            && (curr_ent->def->type == ENTITY_TYPE_PET || (curr_ent->def->type == ENTITY_TYPE_FRIEND && curr_ent->can_be_cleaned))){
             cancel_path_wrap(curr_ent);
             
             if (!find_path(curr_ent, target_tile_x, target_tile_y)) {

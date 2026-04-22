@@ -28,8 +28,6 @@ park - garden
 shrek character
 level specific toys (bell - train)
 
-redo robot sounds
-
 loading screen
 
 saving/loading current room (and more state?)

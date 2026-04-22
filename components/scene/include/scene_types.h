@@ -44,8 +44,6 @@ typedef struct {
     bool active;
     entity_transition_phase_t phase;
     entity_event_transition_t def;
-    int16_t exit_dir_x;
-    int16_t exit_dir_y;
     int32_t init_ms;
 } entity_scene_transition_t;
 

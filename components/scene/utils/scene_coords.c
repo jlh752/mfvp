@@ -15,6 +15,6 @@ bool is_entity_offscreen(game_entity_t *ent){
     int16_t w = scene.scene_data.dimensions[0]*tw;
     int16_t h = scene.scene_data.dimensions[1]*th;
 
-    return ent->x < -tw/2 || ent->y < -th/2 ||
-           ent->x > w + tw/2 || ent->y > h + th/2;
+    return ent->x < -tw || ent->y < -th ||
+           ent->x > w + tw || ent->y > h + th;
 }

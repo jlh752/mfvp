@@ -503,6 +503,13 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
                     }
                     else
                         entity->click.data.transition.completion_sound = INVALID_ID;
+                        
+                    if (cbor_value_map_find_value(&click_val, "exit_direction", &subclick_val) == CborNoError && cbor_value_is_integer(&subclick_val)){
+                        cbor_value_get_int(&subclick_val, &temp_int);
+                        entity->click.data.transition.exit_direction = temp_int;
+                    }
+                    else
+                        entity->click.data.transition.exit_direction = RIGHT;
                 }
                 break;
             case ACTION_RUN:

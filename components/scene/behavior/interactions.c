@@ -180,6 +180,7 @@ static bool process_transition_click(game_entity_t *ent){
             curr_ent->scene_transition.def.scene_destination = ent->def->click.data.transition.scene_destination;
             curr_ent->scene_transition.def.transition_type = ent->def->click.data.transition.transition_type;
             curr_ent->scene_transition.def.completion_sound = ent->def->click.data.transition.completion_sound;
+            curr_ent->scene_transition.def.exit_direction = ent->def->click.data.transition.exit_direction;
             return true;
         }
     }

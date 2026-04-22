@@ -75,9 +75,25 @@ static void check_scene_transition(game_entity_t *ent){
         return;
     if (ent->scene_transition.phase == TRANSITION_PHASE_PATHING && !ent->path.active) {
         if(ent->def->type == ENTITY_TYPE_PET){
+            cancel_entity_path(ent);
             ent->scene_transition.phase = TRANSITION_PHASE_EXITING;
-            ent->velocity_x = ent->scene_transition.exit_dir_x * ent->def->speed;
-            ent->velocity_y = ent->scene_transition.exit_dir_y * ent->def->speed;
+            ent->scene_transition.init_ms = 0;
+            switch(ent->scene_transition.def.exit_direction){
+                case UP:
+                    ent->velocity_y = -ent->def->speed;
+                    break;
+                case RIGHT:
+                    ent->velocity_x = ent->def->speed;
+                    break;
+                case DOWN:
+                    ent->velocity_y = ent->def->speed;
+                    break;
+                case LEFT:
+                    ent->velocity_x = -ent->def->speed;
+                    break;
+                default:
+                break;
+            }
         }
     }
 }
@@ -257,10 +273,11 @@ static bool eat_held_item(game_entity_t *item, game_entity_t *owner){
 }
 
 static void apply_velocity(game_entity_t* ent, float speed){
-    if(ent->velocity_x > 0)
+    if(ent->velocity_x != 0){
         ent->x += speed*ent->velocity_x;
+    }
 
-    if(ent->velocity_y > 0){
+    if(ent->velocity_y != 0){
         ent->y += speed*ent->velocity_y;
         ent->dirty_y = true;
     }
@@ -295,26 +312,7 @@ static void follow_path(game_entity_t* ent, float speed){
             ent->path.current_index = 0;
             ent->path.count = 0;
             ent->path.active = false;
-            if(ent->scene_transition.phase == TRANSITION_PHASE_PATHING){
-                ent->scene_transition.exit_dir_x = 0;
-                ent->scene_transition.exit_dir_y = 0;
-                switch(ent->state){
-                    case ENTITY_STATE_WALK_D:
-                        ent->scene_transition.exit_dir_y = 1;
-                        break;
-                    case ENTITY_STATE_WALK_U:
-                        ent->scene_transition.exit_dir_y = -1;
-                        break;
-                    case ENTITY_STATE_WALK_R:
-                        ent->scene_transition.exit_dir_x = 1;
-                        break;
-                    case ENTITY_STATE_WALK_L:
-                        ent->scene_transition.exit_dir_x = -1;
-                        break;
-                    default:
-                    break;
-                }
-            }else{
+            if(ent->scene_transition.phase != TRANSITION_PHASE_PATHING){
                 change_entity_state(ent, ENTITY_STATE_IDLE);
             }
         }

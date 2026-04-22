@@ -62,10 +62,18 @@ typedef enum {
     TRANSITION_SLIDE
 } transition_type_t;
 
+typedef enum {
+    UP,
+    RIGHT,
+    DOWN,
+    LEFT
+} direction_t;
+
 typedef struct {
     transition_type_t transition_type;
     int8_t scene_destination;
     int8_t completion_sound;
+    direction_t exit_direction;
 } entity_event_transition_t;
 
 typedef struct {

@@ -58,7 +58,7 @@
 		"transition":
 {"transition_type":1,
 		"scene_destination":1,
-		"completion_sound":1}
+		"exit_direction":2}
 },
 		"passive_animation":1
 },
@@ -121,6 +121,6 @@
 		"transition":
 {"transition_type":1,
 		"scene_destination":3,
-		"completion_sound":1}
+		"exit_direction":0}
 },
 		"passive_animation":1}]}

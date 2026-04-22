@@ -209,6 +209,7 @@ void reset_entity_for_new_scene(game_entity_t* ent){
 
     ent->scene_transition.active = false;
     ent->scene_transition.phase = TRANSITION_PHASE_NONE;
+    ent->scene_transition.init_ms = 0;
 
     ent->timed_state.active = false;
 

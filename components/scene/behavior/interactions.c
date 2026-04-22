@@ -159,10 +159,12 @@ static bool process_transition_click(game_entity_t *ent){
     int16_t target_tile_x = ent->x / tile_w;
     int16_t target_tile_y = ent->y / tile_h;
 
+    bool success = false;
     for(int i = 0; i < MAX_ENTITIES; i++){
         game_entity_t* curr_ent = &scene.entities[i];
-        if(curr_ent->active
-            && (curr_ent->def->type == ENTITY_TYPE_PET || (curr_ent->def->type == ENTITY_TYPE_FRIEND && curr_ent->can_be_cleaned))){
+        bool is_movable_entity = curr_ent->active && (curr_ent->def->type == ENTITY_TYPE_PET
+            || (curr_ent->def->type == ENTITY_TYPE_FRIEND && curr_ent->can_be_cleaned));
+        if(is_movable_entity){
             cancel_path_wrap(curr_ent);
             
             if (!find_path(curr_ent, target_tile_x, target_tile_y)) {
@@ -181,9 +183,13 @@ static bool process_transition_click(game_entity_t *ent){
             curr_ent->scene_transition.def.transition_type = ent->def->click.data.transition.transition_type;
             curr_ent->scene_transition.def.completion_sound = ent->def->click.data.transition.completion_sound;
             curr_ent->scene_transition.def.exit_direction = ent->def->click.data.transition.exit_direction;
-            return true;
+            success = true;
         }
     }
+
+    if(success)
+        return true;
+
     try_play_sound(ent, SOUND_NO);
     event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 54 };
     event_bus_post(&haptic_ev);

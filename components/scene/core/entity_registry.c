@@ -122,7 +122,7 @@ int spawn_entity(manifest_entity_t* ent_def, int16_t x, int16_t y, bool should_b
             reset_entity_for_new_scene(ent);
             ent->instance_id = ++scene.next_instance_id;//realistically not gonna overflow
 
-            ESP_LOGI(TAG, "Entity %s spawned in slot %d. x: %f y: %f inst: %d", ent_def->name, i, ent->x, ent->y, ent->instance_id);
+            ESP_LOGI(TAG, "Entity %s spawned in slot %d. x: %f y: %f inst: %d. can_Be_cleaned %d", ent_def->name, i, ent->x, ent->y, ent->instance_id, can_be_cleaned ? 1 : 0);
 
             ent->can_be_cleaned = can_be_cleaned;
             ent->should_broadcast_spawn = should_broadcast;
@@ -194,6 +194,7 @@ game_entity_t* find_pet(){
 
 bool entity_should_preserve(const game_entity_t* ent){
     if(!ent->active || !ent->def) return false;
+
     return ent->def->type == ENTITY_TYPE_PET
         || (ent->def->type == ENTITY_TYPE_FRIEND && ent->can_be_cleaned)
         || ent->is_held;
@@ -217,7 +218,6 @@ void reset_entity_for_new_scene(game_entity_t* ent){
 
     ent->dirty_y = true;
     ent->should_broadcast_spawn = false;
-    ent->can_be_cleaned = false;
 
     ent->bin.going_in_bin = false;
     ent->bin.phase = BIN_PHASE_NONE;
@@ -251,6 +251,8 @@ void destroy_entity_fully(int idx){
     ent->bin.going_in_bin = false;
     ent->bin.phase = BIN_PHASE_NONE;
     ent->bin.target_instance_id = 0;
+
+    ent->can_be_cleaned = false;
 
     if(ui->graphics_obj){
         lv_obj_del(ui->graphics_obj);

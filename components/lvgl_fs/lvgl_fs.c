@@ -22,18 +22,29 @@ typedef struct {
 void *fs_open(lv_fs_drv_t *drv, const char *path, lv_fs_mode_t mode)
 {
     LV_UNUSED(drv);
-
     char full_path[256];
-    snprintf(full_path, sizeof(full_path), "%s%s",
-             LVGL_FS_SD_MOUNT_POINT, path);
+    snprintf(full_path, sizeof(full_path), "%s%s", LVGL_FS_SD_MOUNT_POINT, path);
 
-    const char *flags = (mode == LV_FS_MODE_WR) ? "wb" : "rb";
+    const char *flags = "";
 
-    ESP_LOGI(TAG, "open: %s -> %s", path, full_path);
+    if (mode == LV_FS_MODE_WR) {
+        flags = "wb";
+    } else if (mode == LV_FS_MODE_RD) {
+        flags = "rb";
+    } else if (mode == (LV_FS_MODE_WR | LV_FS_MODE_RD)) {
+        flags = "rb+"; 
+    }
+
+    ESP_LOGI(TAG, "open: %s -> %s with mode %s", path, full_path, flags);
 
     FILE *fp = fopen(full_path, flags);
+    
+    if (!fp && mode == (LV_FS_MODE_WR | LV_FS_MODE_RD)) {
+        fp = fopen(full_path, "wb+");
+    }
+
     if (!fp) {
-        ESP_LOGE(TAG, "fopen failed: %s", full_path);
+        ESP_LOGE(TAG, "fopen failed: %s (Check if SD is mounted or path is correct)", full_path);
         return NULL;
     }
 
@@ -49,6 +60,13 @@ lv_fs_res_t fs_read(lv_fs_drv_t *drv, void *file_p,
     lvgl_file_t *file = file_p;
 
     *br = fread(buf, 1, btr, file->fp);
+    return LV_FS_RES_OK;
+}
+
+lv_fs_res_t fs_write(lv_fs_drv_t *drv, void *file_p, const void *buf, uint32_t btw, uint32_t *bw){
+    LV_UNUSED(drv);
+    lvgl_file_t *file = file_p;
+    *bw = fwrite(buf, 1, btw, file->fp);
     return LV_FS_RES_OK;
 }
 
@@ -156,6 +174,29 @@ bool lvgl_fs_read_file(const char *path, uint8_t **out_buf, size_t *out_size)
     return true;
 }
 
+bool lvgl_fs_write_file(const char *path, const uint8_t *buf, size_t size)
+{
+    lv_fs_file_t file;
+    lv_fs_res_t res;
+    
+    res = lv_fs_open(&file, path, LV_FS_MODE_WR);
+    if (res != LV_FS_RES_OK) {
+        ESP_LOGE(TAG, "lv_fs_open for write failed: %s", path);
+        return false;
+    }
+
+    uint32_t bw = 0;
+    res = lv_fs_write(&file, buf, (uint32_t)size, &bw);
+    lv_fs_close(&file);
+
+    if (res != LV_FS_RES_OK || bw != size) {
+        ESP_LOGE(TAG, "lv_fs_write failed (%lu/%lu)", bw, size);
+        return false;
+    }
+
+    return true;
+}
+
 void *fs_dir_open(lv_fs_drv_t *drv, const char *path)
 {
     LV_UNUSED(drv);
@@ -211,6 +252,7 @@ void lvgl_fs_register(char letter)
     drv.letter        = letter;
     drv.open_cb       = fs_open;
     drv.read_cb       = fs_read;
+    drv.write_cb      = fs_write;
     drv.seek_cb       = fs_seek;
     drv.tell_cb       = fs_tell;
     drv.close_cb      = fs_close;

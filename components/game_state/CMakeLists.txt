@@ -3,4 +3,8 @@ idf_component_register(
         "game_state.c"
     INCLUDE_DIRS
         "include"
+    PRIV_REQUIRES
+        storage
+        cbor
+        lvgl_fs
 )

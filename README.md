@@ -32,8 +32,6 @@ loading screen
 
 saving/loading current room (and more state?)
 
-transition preset walk dir
-
 future enhancements
 ===
 * pokemon style depth

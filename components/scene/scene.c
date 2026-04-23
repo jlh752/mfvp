@@ -42,6 +42,7 @@ esp_err_t init_scene_manager(scene_params_t* cfg){
     volume_indicator_init();
     bind_bg_layer_touch();
 
+    load_game_state();
     int8_t current_scene_idx = get_current_scene();
     scene_load(scene.manifest.scenes[current_scene_idx].src, &scene.scene_data, &scene.manifest);
     scene.current_scene = current_scene_idx;
@@ -89,6 +90,8 @@ void transition_scene(){
         ESP_LOGE(TAG, "Failed to load next scene!");
         return;
     }
+
+    set_current_scene(scene.transition_target_scene);
 
     sprite_asset_t* next_tileset = sprite_get_asset(next_scene_data.src_info.tile_src);
 

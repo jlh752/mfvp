@@ -161,7 +161,7 @@ static sprite_asset_t* sprite_load_to_psram(const char* lvgl_path)
 {
     uint8_t *file_buf = NULL;
     size_t file_size = 0;
-uint32_t current_heap = esp_get_free_heap_size();
+    uint32_t current_heap = esp_get_free_heap_size();
     uint32_t free_internal = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
     if (!lvgl_fs_read_file(lvgl_path, &file_buf, &file_size)) {
         ESP_LOGE(TAG, "Failed to load sprite: %s %d %d", lvgl_path, current_heap, free_internal);

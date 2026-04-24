@@ -25,7 +25,8 @@ bool start_throw_animation(ui_slot_t *ui, int16_t x, int16_t y, game_entity_t* t
 
 void init_heap_label();
 void volume_indicator_init();
-void volume_indicator_show(int volume);
+void volume_indicator_show(int new_volume);
+void update_volume_status();
 
 #define UI_ASSET_COUNT 2
 typedef enum {

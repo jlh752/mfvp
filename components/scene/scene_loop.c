@@ -34,6 +34,7 @@ static void game_loop_task(void *pvParameters) {
             if (xSemaphoreTake(lvgl_mux, pdMS_TO_TICKS(16))) {
                 scene_render_update(current_msec);
                 scene_fx_process_queue();
+                update_volume_status();
                 xSemaphoreGive(lvgl_mux);
             }else {
                 vTaskDelay(pdMS_TO_TICKS(16));

@@ -51,18 +51,30 @@ void volume_indicator_init(){
     lv_timer_pause(volume_timer);
 }
 
-void volume_indicator_show(int volume){
-    if (!volume_container) return;
+static int old_volume = -1;
+static int volume = 0;
 
-    char buf[16];
-    snprintf(buf, sizeof(buf), "VOL %d", volume);
+void volume_indicator_show(int new_volume){
+    volume = new_volume;
+}
 
-    lv_label_set_text(volume_label, buf);
-    lv_bar_set_value(volume_bar, volume, LV_ANIM_ON);
+//allows us to update only from within lvgl thread
+void update_volume_status(){
+    int current_vol = volume;
+    if(current_vol != old_volume){
+        if (!volume_container) return;
 
-    lv_obj_clear_flag(volume_container, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_set_style_opa(volume_container, LV_OPA_COVER, 0);
+        char buf[16];
+        snprintf(buf, sizeof(buf), "VOL %d", current_vol);
 
-    lv_timer_resume(volume_timer);
-    lv_timer_reset(volume_timer);
+        lv_label_set_text(volume_label, buf);
+        lv_bar_set_value(volume_bar, current_vol, LV_ANIM_ON);
+
+        lv_obj_clear_flag(volume_container, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_set_style_opa(volume_container, LV_OPA_COVER, 0);
+
+        lv_timer_resume(volume_timer);
+        lv_timer_reset(volume_timer);
+        old_volume = current_vol;
+    }
 }

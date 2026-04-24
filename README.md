@@ -30,8 +30,6 @@ level specific toys (bell - train)
 
 loading screen
 
-saving/loading current room (and more state?)
-
 future enhancements
 ===
 * pokemon style depth

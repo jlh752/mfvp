@@ -33,6 +33,7 @@ void volume_indicator_init(){
     lv_obj_set_size(volume_container, 160, 50);
     lv_obj_align(volume_container, LV_ALIGN_TOP_MID, 0, 10);
     lv_obj_clear_flag(volume_container, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_clear_flag(volume_container, LV_OBJ_FLAG_CLICKABLE);
 
     lv_obj_set_style_bg_opa(volume_container, LV_OPA_70, 0);
     lv_obj_set_style_radius(volume_container, 8, 0);

@@ -47,13 +47,22 @@
         { "id": 18, "path": "spot/happy.wav" },
         { "id": 19, "path": "spot/wave.wav" },
         { "id": 20, "path": "spot/eat.wav" },
-        { "id": 21, "path": "spot/thank.wav" }
+        { "id": 21, "path": "spot/thank.wav" },
+        { "id": 22, "path": "boy/happy.wav" },
+        { "id": 23, "path": "boy/wave.wav" },
+        { "id": 25, "path": "boy/whistle.wav" },
+        { "id": 26, "path": "boy/thankyou.wav" },
+        { "id": 27, "path": "boy/yes.wav" },
+        { "id": 28, "path": "boy/no.wav" },
+        { "id": 29, "path": "bear/happy.wav" },
+        { "id": 30, "path": "bear/wave.wav" },
+        { "id": 32, "path": "bear/thank.wav" }
     ],
     "entities": [
         {
             "id": 1,
             "name": "robot",
-            "type": "PET",
+            "type": "FRIEND",
             "src_info": {
                 "tile_src": "images/robot.bin",
                 "tile_dimensions": [32,48],
@@ -382,6 +391,162 @@
                 "animation":1,
                 "sound":17
             }
+        },
+        {
+            "id": 9,
+            "name": "boy",
+            "type": "PET",
+            "src_info": {
+                "tile_src": "images/boy.bin",
+                "tile_dimensions": [32,48],
+                "tile_count": [8,2]
+            },
+            "state_frames": [
+                {
+                    "state": 0,
+                    "anim_speed": 2,
+                    "frames": [8,9]
+                },
+                {
+                    "state": 1,
+                    "anim_speed": 3,
+                    "frames": [8,10]
+                },
+                {
+                    "state": 2,
+                    "anim_speed": 5,
+                    "frames": [2,3]
+                },
+                {
+                    "state": 3,
+                    "anim_speed": 5,
+                    "frames": [0,1]
+                },
+                {
+                    "state": 4,
+                    "anim_speed": 5,
+                    "frames": [6,7]
+                },
+                {
+                    "state": 5,
+                    "anim_speed": 5,
+                    "frames": [4,5]
+                },
+                {
+                    "state": 6,
+                    "anim_speed": 3,
+                    "frames": [11,12]
+                },
+                {
+                    "state": 7,
+                    "anim_speed": 2,
+                    "frames": [14,13]
+                }
+            ],
+            "sounds":[
+                {
+                    "usage": 1,
+                    "sound": 25
+                },
+                {
+                    "usage": 3,
+                    "sound": 23
+                },
+                {
+                    "usage": 4,
+                    "sound": 26
+                },
+                {
+                    "usage": 5,
+                    "sound": 27
+                },
+                {
+                    "usage": 6,
+                    "sound": 28
+                },
+                {
+                    "usage": 7,
+                    "sound": 20
+                },
+                {
+                    "usage": 8,
+                    "sound": 22
+                }
+            ],
+            "speed": 2,
+            "blocking": true
+        },
+        {
+            "id": 10,
+            "name": "bear",
+            "type": "FRIEND",
+            "src_info": {
+                "tile_src": "images/bear.bin",
+                "tile_dimensions": [32,48],
+                "tile_count": [8,2]
+            },
+            "state_frames": [
+                {
+                    "state": 0,
+                    "anim_speed": 4,
+                    "frames": [8]
+                },
+                {
+                    "state": 1,
+                    "anim_speed": 4,
+                    "frames": [8,10]
+                },
+                {
+                    "state": 2,
+                    "anim_speed": 4,
+                    "frames": [2,3]
+                },
+                {
+                    "state": 3,
+                    "anim_speed": 4,
+                    "frames": [0,1]
+                },
+                {
+                    "state": 4,
+                    "anim_speed": 4,
+                    "frames": [6,7]
+                },
+                {
+                    "state": 5,
+                    "anim_speed": 4,
+                    "frames": [4,5]
+                },
+                {
+                    "state": 6,
+                    "anim_speed": 2,
+                    "frames": [11,12]
+                },
+                {
+                    "state": 7,
+                    "anim_speed": 4,
+                    "frames": [13,14]
+                }
+            ],
+            "sounds":[
+                {
+                    "usage": 3,
+                    "sound": 30
+                },
+                {
+                    "usage": 4,
+                    "sound": 32
+                },
+                {
+                    "usage": 7,
+                    "sound": 20
+                },
+                {
+                    "usage": 8,
+                    "sound": 29
+                }
+            ],
+            "speed": 1,
+            "blocking": true
         }
     ],
     "pets_src": {

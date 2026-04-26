@@ -25,9 +25,6 @@ farm  train
  |        |
 park - garden
 
-shrek character
-level specific toys (bell - train)
-
 loading screen
 
 future enhancements

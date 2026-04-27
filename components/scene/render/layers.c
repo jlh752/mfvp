@@ -4,6 +4,7 @@
 #include "../include/scene_internal.h"
 #include "../include/scene_render.h"
 #include "../include/scene_types.h"
+#include "../include/scene_entities.h"
 
 static lv_obj_t* create_layer(lv_obj_t* screen);
 
@@ -74,8 +75,12 @@ static lv_obj_t* create_layer(lv_obj_t* screen){
 void assign_entity_to_layer(ui_slot_t* ui_slot, float y){
     int row = y / scene.scene_data.src_info.tile_dimensions[1];
     row = CLAMP(row, 0, scene.entity_layer_count - 1);
-    if(row != ui_slot->current_row){
+    if(row != ui_slot->current_row || ui_slot->graphics_obj->parent != scene.entities_layers[row]){
         ui_slot->current_row = row;
         lv_obj_set_parent(ui_slot->graphics_obj, scene.entities_layers[row]);
+    }
+    game_entity_t* ent = find_entity(ui_slot->instance_id);
+    if(ent){
+        ent->dirty_y = false;
     }
 }

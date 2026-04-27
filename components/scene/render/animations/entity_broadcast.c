@@ -1,5 +1,6 @@
 #include "lvgl.h"
 
+#include "esp_log.h"
 #include "../../include/scene_internal.h"
 #include "../../include/scene_types.h"
 #include "../../include/scene_entities.h"
@@ -8,7 +9,6 @@
 
 static void entity_broadcast_fx_finished_cb(lv_anim_t * a) {
     ui_slot_t * slot = (ui_slot_t *)a->user_data;
-    
     if (slot->graphics_obj) {
         game_entity_t* ent = find_entity(slot->instance_id);
         ent->dirty_y = true;

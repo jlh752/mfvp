@@ -291,8 +291,6 @@ static bool process_door_click(game_entity_t *ent){
         change_entity_state(ent, ent->def->click.data.door.closed_state);
         set_tile_walkable(tx, ty, false);
         if(ent->def->click.data.door.close_sound != INVALID_ID){
-            ESP_LOGI(TAG, "close_sound %d", ent->def->click.data.door.close_sound);
-            ESP_LOGI(TAG, "open_sound %d", ent->def->click.data.door.open_sound);
             event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
             snd_ev.data.sound.sound_id = ent->def->click.data.door.close_sound;
             event_bus_post(&snd_ev);
@@ -301,8 +299,6 @@ static bool process_door_click(game_entity_t *ent){
         change_entity_state(ent, ent->def->click.data.door.open_state);
         set_tile_walkable(tx, ty, true);
         if(ent->def->click.data.door.open_sound != INVALID_ID){
-            ESP_LOGI(TAG, "close_sound %d", ent->def->click.data.door.close_sound);
-            ESP_LOGI(TAG, "open_sound %d", ent->def->click.data.door.open_sound);
             event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
             snd_ev.data.sound.sound_id = ent->def->click.data.door.open_sound;
             event_bus_post(&snd_ev);

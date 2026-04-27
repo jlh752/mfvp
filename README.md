@@ -27,6 +27,10 @@ park - garden
 
 loading screen
 
+police light effect
+
+depth fix on landing from spawn
+
 future enhancements
 ===
 * pokemon style depth

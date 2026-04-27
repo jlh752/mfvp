@@ -23,6 +23,7 @@ typedef enum {
     LED_ANIM_WAKE,
     LED_ANIM_FIRE,
     LED_ANIM_PLASMA,
+    LED_ANIM_SIREN,
 
     LED_ANIM_COUNT
 } led_anim_type_t;

@@ -260,7 +260,6 @@ static audio_node_t* get_audio_asset(int16_t sound_id){
 
     char full_path[MAX_PATH_LENGTH];
     snprintf(full_path, MAX_PATH_LENGTH, "%s%s", BASE_PATH, entry->filename);
-        ESP_LOGI(TAG, "open: %s", full_path);
     FILE* f = fopen(full_path, "rb");
     if (!f) {
         ESP_LOGE(TAG, "Failed to open: %s", full_path);

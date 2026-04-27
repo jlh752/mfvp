@@ -42,14 +42,12 @@ void scene_render_update(int32_t current_msec){
             //new
             if (ent->active && ent_ui->graphics_obj == NULL) {
                 create_ui_for_entity(i, ent);
-                ESP_LOGI("RENDER", "CREATE ENT %s", ent->def->name);
             }else{
                 entity_update_graphics(ent, ent_ui, current_msec);
             }
         } else{
             //cleanup removed
             if (ent_ui->graphics_obj != NULL) {
-            ESP_LOGI("CLEANUIP", "%s", ent->def->name);
                 lv_obj_del(ent_ui->graphics_obj);
                 ent_ui->graphics_obj = NULL;
 
@@ -106,8 +104,9 @@ static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32
         }
     }
 
-    if(!ent->is_held && !ent_ui->is_animating_pos && ent->dirty_y)
+    if(!ent->is_held && !ent_ui->is_animating_pos && ent->dirty_y){
         assign_entity_to_layer(ent_ui, ent->y);
+    }
 
     //hold actions
     if (ent->is_held && ent->owner) {

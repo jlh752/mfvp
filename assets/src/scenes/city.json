@@ -74,7 +74,8 @@
 {"state":0,
 		"frames":[21]}],
 		"click":
-{"sound":1001}
+{"sound":1001,
+		"led":10}
 },
 {"id":3,
 		"name":"police2",
@@ -88,7 +89,8 @@
 {"state":0,
 		"frames":[21]}],
 		"click":
-{"sound":1001}
+{"sound":1001,
+		"led":10}
 },
 {"id":4,
 		"name":"to_yard",

@@ -102,6 +102,7 @@ typedef struct {
     entity_action_t action;
     entity_animation_t animation;
     int16_t sound;
+    int16_t led;
     union {
         entity_event_transition_t transition;
         entity_event_run_t run;

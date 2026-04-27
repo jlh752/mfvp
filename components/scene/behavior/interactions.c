@@ -99,6 +99,12 @@ bool process_entity_click(const event_t *event){
         event_bus_post(&snd_ev);
     }
 
+    if(click->led > 0){
+        event_t led_ev = {.type = EVENT_TYPE_LED};
+        led_ev.data.led.anim = click->led;
+        event_bus_post(&led_ev);
+    }
+
     if(triggered){
         int16_t tile_w = scene.scene_data.src_info.tile_dimensions[0];
         int16_t tile_h = scene.scene_data.src_info.tile_dimensions[1];

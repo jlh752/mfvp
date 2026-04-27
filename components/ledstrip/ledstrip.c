@@ -39,6 +39,7 @@ static void anim_sleep(uint32_t t, uint32_t d);
 static void anim_wake(uint32_t t, uint32_t d);
 static void anim_fire(uint32_t t, uint32_t d);
 static void anim_plasma(uint32_t t, uint32_t d);
+static void anim_siren(uint32_t t, uint32_t d);
 
 esp_err_t ledstrip_init(gpio_num_t gpio, uint32_t led_cnt)
 {
@@ -136,6 +137,7 @@ static void ledstrip_task(void){
                 case LED_ANIM_WAKE: anim_wake(virtual_t, d); break;
                 case LED_ANIM_FIRE: anim_fire(virtual_t, d); break;
                 case LED_ANIM_PLASMA: anim_plasma(virtual_t, d); break;
+                case LED_ANIM_SIREN: anim_siren(virtual_t, d); break;
                 default: break;
             }
         }
@@ -240,5 +242,20 @@ static void anim_plasma(uint32_t t, uint32_t d) {
         float result = (v1 + v2 + v3) / 3.0f;
         uint16_t hue = (uint16_t)(180 + (result * 90)); 
         set_pixel_hsv(i, hue % 360, 255, 20);
+    }
+}
+
+#define RED NP_RGB((uint8_t)64, (uint8_t)0, (uint8_t)0)
+#define BLUE NP_RGB((uint8_t)0, (uint8_t)0, (uint8_t)64)
+static void anim_siren(uint32_t t, uint32_t d) {
+    int mid = led_count / 2;
+    int x = (d-t) / 250 % 2;
+    for (int i = 0; i < mid; i++) {
+        tNeopixel pixel[] = {{ i, x == 0 ? RED : BLUE }};
+        neopixel_SetPixel(neopixel, pixel, 1);
+    }
+    for (int i = mid; i < led_count; i++) {
+        tNeopixel pixel[] = {{ i, x == 0 ? BLUE : RED }};
+        neopixel_SetPixel(neopixel, pixel, 1);
     }
 }

@@ -53,7 +53,7 @@ static const gpio_num_t NFC_RST = GPIO_NUM_16;
 static const gpio_num_t NFC_IRQ = GPIO_NUM_15;
 
 static const gpio_num_t LED_DATA = GPIO_NUM_45;
-#define LED_COUNT 10
+#define LED_COUNT 16
 
 static const gpio_num_t BTN_A = GPIO_NUM_7;
 static const gpio_num_t BTN_B = GPIO_NUM_6;

@@ -14,8 +14,6 @@ static const char *TAG = "scene_entity_ui";
 static void entity_click_cb(lv_event_t *e);
 static void create_ui_for_entity(int slot_idx, game_entity_t* ent);
 static void entity_update_graphics(game_entity_t* ent, ui_slot_t* ent_ui, uint32_t current_msec);
-static void update_z_order();
-static int entity_y_comparator(const void* a, const void* b);
 static void update_pet_thought_bubble(game_entity_t *ent, ui_slot_t *ui);
 static void destroy_thought_bubble(ui_slot_t* ui);
 
@@ -318,41 +316,4 @@ static void destroy_thought_bubble(ui_slot_t* ui)
     lv_obj_del(ui->thought_bubble.obj);
     ui->thought_bubble.obj = NULL;
     ui->thought_bubble.id = 0;
-}
-
-static int entity_y_comparator(const void* a, const void* b){
-    game_entity_t ent_a = scene.entities[*(int*)a], ent_b = scene.entities[*(int*)b];
-    float feet_a = ent_a.y + ent_a.def->src_info.tile_dimensions[1];
-    float feet_b = ent_b.y + ent_b.def->src_info.tile_dimensions[1];
-
-    if(feet_a == feet_b){
-        if(ent_a.def->type != ent_b.def->type){
-            if(ent_a.def->type == ENTITY_TYPE_PET)
-                return 1;
-            if(ent_a.def->type == ENTITY_TYPE_TOY)
-                return 1;
-            if(ent_a.def->type == ENTITY_TYPE_FRIEND)
-                return 1;
-        }
-        return (ent_a.x < ent_b.x) ? -1 : (ent_a.x > ent_b.x);
-    }
-    return (feet_a < feet_b) ? -1 : (feet_a > feet_b);
-}
-
-static void update_z_order() {
-    int sort_indices[MAX_ENTITIES];
-    int count = 0;
-    for(int i = 0; i < MAX_ENTITIES; i++) {
-        if(scene.entities[i].active && scene.ui_registry[i].graphics_obj) {
-            sort_indices[count++] = i;
-        }
-    }
-
-    qsort(sort_indices, count, sizeof(int), entity_y_comparator);
-
-    for(int i = 0; i < count; i++) {
-        if(!scene.ui_registry[sort_indices[i]].is_animating_pos){
-            lv_obj_move_to_index(scene.ui_registry[sort_indices[i]].graphics_obj, i);
-        }
-    }
 }

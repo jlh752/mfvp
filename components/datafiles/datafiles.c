@@ -479,6 +479,13 @@ static void parse_entity(CborValue *entity_map, manifest_entity_t *entity, manif
         }
         else
             entity->click.sound = INVALID_ID;
+
+        if (cbor_value_map_find_value(&val, "led", &click_val) == CborNoError && cbor_value_is_integer(&click_val)){
+            cbor_value_get_int(&click_val, &temp_int);
+            entity->click.led = temp_int;
+        }
+        else
+            entity->click.led = INVALID_ID;
         
         switch(entity->click.action) {
             case ACTION_SCENE_TRANSITION:

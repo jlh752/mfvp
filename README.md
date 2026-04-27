@@ -25,7 +25,7 @@ farm  train
  |        |
 park - garden
 
-loading screen
+backlight controlled
 
 future enhancements
 ===

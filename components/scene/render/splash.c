@@ -47,7 +47,13 @@ void splash_init(){
     lv_obj_set_style_bg_opa(splash_container, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(splash_container, lv_color_black(), 0);
 
-    splash_timer = lv_timer_create(splash_start_fade, 0, NULL);
+    splash_label = lv_label_create(splash_container);
+    lv_obj_align(splash_label, LV_ALIGN_CENTER, 0, 0);
+    lv_label_set_text_static(splash_label, "MFVP");
+    lv_obj_set_style_text_font(splash_label, &lv_font_montserrat_40, 0);
+    lv_obj_set_style_text_color(splash_label, lv_color_white(), 0);
+
+    splash_timer = lv_timer_create(splash_start_fade, 2000, NULL);
     lv_timer_resume(splash_timer);
     lv_timer_reset(splash_timer);
 }

@@ -27,6 +27,7 @@ void init_heap_label();
 void volume_indicator_init();
 void volume_indicator_show(int new_volume);
 void update_volume_status();
+void splash_init();
 
 #define UI_ASSET_COUNT 2
 typedef enum {

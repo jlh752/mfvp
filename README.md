@@ -27,8 +27,6 @@ park - garden
 
 loading screen
 
-police light effect
-
 future enhancements
 ===
 * pokemon style depth

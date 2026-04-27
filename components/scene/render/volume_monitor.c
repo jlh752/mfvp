@@ -52,7 +52,7 @@ void volume_indicator_init(){
     lv_timer_pause(volume_timer);
 }
 
-static int old_volume = -1;
+static int old_volume = 0;
 static int volume = 0;
 
 void volume_indicator_show(int new_volume){

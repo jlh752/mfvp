@@ -9,4 +9,5 @@ idf_component_register(
         event_bus
         game_state
         datafiles
+        display
 )

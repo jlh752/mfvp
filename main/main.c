@@ -192,7 +192,7 @@ void app_main()
 
     game_state_set(GAME_STATE_RUNNING);
 
-    ESP_LOGI(TAG, "spinning up main task...");
+    ESP_LOGI(TAG, "spinning up main task...s");
 
     while (1) {
         lvgl_port_task();

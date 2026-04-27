@@ -40,6 +40,11 @@ esp_err_t init_scene_manager(scene_params_t* cfg){
     create_layers();
     init_heap_label();
     volume_indicator_init();
+    splash_init();
+    event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};
+    snd_ev.data.sound.sound_id = 0;
+    event_bus_post(&snd_ev);
+
     bind_bg_layer_touch();
 
     load_game_state();

@@ -26,7 +26,7 @@
         }
     ],
     "sounds":[
-        { "id": 0, "path": "sound.wav" },
+        { "id": 0, "path": "intro.wav" },
         { "id": 1, "path": "robot/happy.wav" },
         { "id": 2, "path": "robot/wave.wav" },
         { "id": 3, "path": "robot/eat.wav" },

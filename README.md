@@ -11,21 +11,11 @@ sudo apt-get install build-essential libcairo2-dev libpango1.0-dev libjpeg-dev l
 
 architecture diagrams
 
-todo
-====
-
 transition from freenove dev board
     QIO flash mode
     16MB flash
     enable SPI PSRAM to malloc
 
-yard  - city - dev mode
- |        |  
-farm  train
- |        |
-park - garden
-
-backlight controlled
 
 future enhancements
 ===

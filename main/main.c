@@ -52,7 +52,7 @@ static const gpio_num_t I2C_SCL = GPIO_NUM_18;
 static const gpio_num_t NFC_RST = GPIO_NUM_16;
 static const gpio_num_t NFC_IRQ = GPIO_NUM_15;
 
-static const gpio_num_t LED_DATA = GPIO_NUM_45;
+static const gpio_num_t LED_DATA = GPIO_NUM_11;
 #define LED_COUNT 16
 
 static const gpio_num_t BTN_A = GPIO_NUM_7;
@@ -75,7 +75,6 @@ static const gpio_num_t SND_DIN = GPIO_NUM_12;
 #define SPI_SD_HOST SPI3_HOST
 
 #define STORAGE_MODE_SPI 1
-
 
 static void reset_spi_pins();
 

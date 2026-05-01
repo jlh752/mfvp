@@ -1,0 +1,3634 @@
+(kicad_symbol_lib
+	(version 20251024)
+	(generator "kicad_symbol_editor")
+	(generator_version "10.0")
+	(symbol "MAX98357"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "MAX98357"
+			(at 6.985 -0.635 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "MAX98357_0_0"
+			(pin bidirectional line
+				(at -6.35 -3.81 0)
+				(length 5)
+				(name "VIN"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -6.35 -6.35 0)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -6.35 -8.89 0)
+				(length 5)
+				(name "SD"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -6.35 -11.43 0)
+				(length 5)
+				(name "GAIN"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -6.35 -13.97 0)
+				(length 5)
+				(name "DIN"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -6.35 -16.51 0)
+				(length 5)
+				(name "BCLK"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -6.35 -19.05 0)
+				(length 5)
+				(name "LRC"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "MAX98357_0_1"
+			(rectangle
+				(start -1.27 -1.905)
+				(end 16.43 -20.605)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type color)
+					(color 78 8 82 1)
+				)
+			)
+		)
+		(symbol "MAX98357_1_1"
+			(pin output line
+				(at 21.59 -3.81 180)
+				(length 5)
+				(name "-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin output line
+				(at 21.59 -18.415 180)
+				(length 5)
+				(name "+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "battery"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "lipo"
+			(at 13.335 -23.495 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 5 5)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "battery_0_0"
+			(pin unspecified line
+				(at 11.43 4.445 270)
+				(length 5)
+				(name "-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 17.145 4.445 270)
+				(length 5)
+				(name "+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "battery_0_1"
+			(rectangle
+				(start -4.064 -0.508)
+				(end 29.936 -50.508)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "boost"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "boost"
+			(at 14.605 -11.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 5 5)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "boost_0_0"
+			(pin unspecified line
+				(at -8.89 -5.08 0)
+				(length 5)
+				(name "VIN-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at -8.89 -18.415 0)
+				(length 5)
+				(name "VIN+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 40.005 -5.08 180)
+				(length 5)
+				(name "VOUT-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 40.005 -18.415 180)
+				(length 5)
+				(name "VOUT+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "boost_0_1"
+			(rectangle
+				(start -3.81 -2.032)
+				(end 35.19 -21.032)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type color)
+					(color 4 0 148 1)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "btn"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "btn"
+			(at 3.81 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 3 3)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "btn_0_0"
+			(pin unspecified line
+				(at -6.985 -2.54 0)
+				(length 5)
+				(name "A"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at -6.985 -11.43 0)
+				(length 5)
+				(name "B"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 14.605 -2.54 180)
+				(length 5)
+				(name "A"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 14.605 -11.43 180)
+				(length 5)
+				(name "B"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "btn_0_1"
+			(rectangle
+				(start -2.032 -1.016)
+				(end 9.968 -13.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "buzzer"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "hap"
+			(at -8.89 6.985 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 5 5)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "buzzer_0_0"
+			(pin bidirectional line
+				(at -5.08 -10.795 90)
+				(length 5)
+				(name "+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "buzzer_0_1"
+			(circle
+				(center -2.54 -1.778)
+				(radius 5)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "buzzer_1_0"
+			(pin bidirectional line
+				(at 0 -10.795 90)
+				(length 5)
+				(name "-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "drv2605L"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "drv2605l"
+			(at 8.255 -8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "drv2605L_0_0"
+			(pin bidirectional line
+				(at -8.89 -2.54 0)
+				(length 5)
+				(name "IN"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -8.89 -5.715 0)
+				(length 5)
+				(name "SDA"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -8.89 -8.89 0)
+				(length 5)
+				(name "SCL"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -8.89 -12.7 0)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -8.89 -16.51 0)
+				(length 5)
+				(name "VIN"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 19.05 -3.175 180)
+				(length 5)
+				(name "-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 19.05 -16.51 180)
+				(length 5)
+				(name "+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "drv2605L_0_1"
+			(rectangle
+				(start -3.81 -1.016)
+				(end 14.19 -18.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type color)
+					(color 14 9 132 1)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "esp32-s3_Dev"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "esp"
+			(at 20.955 -13.97 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 5 5)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "esp32-s3_Dev_0_0"
+			(text "PSRAM"
+				(at 15.24 -29.21 900)
+				(effects
+					(font
+						(size 3 3)
+					)
+				)
+			)
+		)
+		(symbol "esp32-s3_Dev_0_1"
+			(rectangle
+				(start 6.985 -2.159)
+				(end 35.285 -66.159)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 10.922 -32.766) (xy 11.938 -32.766) (xy 11.938 -25.146) (xy 10.922 -25.146)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "esp32-s3_Dev_1_1"
+			(pin input line
+				(at 1.905 -3.81 0)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at 1.905 -6.35 0)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -8.89 0)
+				(length 5)
+				(name "19"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -11.43 0)
+				(length 5)
+				(name "20"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -13.97 0)
+				(length 5)
+				(name "21"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -16.51 0)
+				(length 5)
+				(name "47"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -19.05 0)
+				(length 5)
+				(name "48"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -21.59 0)
+				(length 5)
+				(name "45"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -24.13 0)
+				(length 5)
+				(name "0"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -26.67 0)
+				(length 5)
+				(name "35"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -29.21 0)
+				(length 5)
+				(name "36"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -31.75 0)
+				(length 5)
+				(name "37"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -34.29 0)
+				(length 5)
+				(name "38"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -36.83 0)
+				(length 5)
+				(name "39"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -39.37 0)
+				(length 5)
+				(name "40"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -41.91 0)
+				(length 5)
+				(name "41"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -45.72 0)
+				(length 5)
+				(name "42"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -49.53 0)
+				(length 5)
+				(name "2"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -53.34 0)
+				(length 5)
+				(name "1"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -57.15 0)
+				(length 5)
+				(name "RXD0"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -60.96 0)
+				(length 5)
+				(name "TXD0"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 1.905 -64.77 0)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -3.81 180)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -6.985 180)
+				(length 5)
+				(name "5V"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -10.16 180)
+				(length 5)
+				(name "14"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -13.335 180)
+				(length 5)
+				(name "13"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -16.51 180)
+				(length 5)
+				(name "12"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -19.685 180)
+				(length 5)
+				(name "11"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -22.225 180)
+				(length 5)
+				(name "10"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -24.765 180)
+				(length 5)
+				(name "9"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -27.305 180)
+				(length 5)
+				(name "46"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -29.845 180)
+				(length 5)
+				(name "3"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -32.385 180)
+				(length 5)
+				(name "8"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -34.925 180)
+				(length 5)
+				(name "18"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -38.1 180)
+				(length 5)
+				(name "17"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -41.275 180)
+				(length 5)
+				(name "16"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -44.45 180)
+				(length 5)
+				(name "15"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -47.625 180)
+				(length 5)
+				(name "7"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -50.165 180)
+				(length 5)
+				(name "6"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -53.34 180)
+				(length 5)
+				(name "5"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -56.515 180)
+				(length 5)
+				(name "4"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -59.69 180)
+				(length 5)
+				(name "RST"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -62.23 180)
+				(length 5)
+				(name "3V3"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 40.005 -64.77 180)
+				(length 5)
+				(name "3V3"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "indicator"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "ind"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "indicator_0_0"
+			(pin unspecified line
+				(at -1.905 -1.905 180)
+				(length 5)
+				(name "-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at -1.905 -5.08 180)
+				(length 5)
+				(name "+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "indicator_0_1"
+			(rectangle
+				(start -2.032 -1.016)
+				(end 7.968 -6.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type color)
+					(color 2 1 25 1)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "pn532"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "PN532"
+			(at 24.765 -28.575 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 5 5)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "pn532_0_1"
+			(rectangle
+				(start 3.81 -0.381)
+				(end 44.71 -43.381)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type color)
+					(color 255 117 108 1)
+				)
+			)
+		)
+		(symbol "pn532_1_1"
+			(pin bidirectional line
+				(at -1.27 -15.875 0)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -1.27 -18.415 0)
+				(length 5)
+				(name "VCC"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -1.27 -21.59 0)
+				(length 5)
+				(name "SDA"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -1.27 -24.765 0)
+				(length 5)
+				(name "SCL"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 13.335 4.445 270)
+				(length 5)
+				(name "SCK"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 16.51 4.445 270)
+				(length 5)
+				(name "MISO"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 19.685 4.445 270)
+				(length 5)
+				(name "MOSI"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 4.445 270)
+				(length 5)
+				(name "SS"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 26.035 4.445 270)
+				(length 5)
+				(name "VCC"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 29.21 4.445 270)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 32.385 4.445 270)
+				(length 5)
+				(name "IRQ"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 35.56 4.445 270)
+				(length 5)
+				(name "RST"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "pot"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "pot"
+			(at -0.635 -13.335 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 5 5)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "pot_0_0"
+			(pin bidirectional line
+				(at 15.875 -8.89 180)
+				(length 5)
+				(name ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.875 -13.97 180)
+				(length 5)
+				(name ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number "OUT"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 15.875 -19.685 180)
+				(length 5)
+				(name ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number "VCC"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "pot_0_1"
+			(rectangle
+				(start -1.016 -5.334)
+				(end 10.984 -21.334)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center -1.016 -13.208)
+				(radius 8)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "pwr_switch"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "pwr"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "pwr_switch_0_0"
+			(pin unspecified line
+				(at -8.255 -3.175 0)
+				(length 5)
+				(name "A"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at -8.255 -13.97 0)
+				(length 5)
+				(name "B"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "pwr_switch_0_1"
+			(rectangle
+				(start -3.302 -1.27)
+				(end 6.698 -15.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "sd"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "sd"
+			(at -5.08 -10.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 5 5)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "sd_0_0"
+			(pin bidirectional line
+				(at 19.05 -3.81 180)
+				(length 5)
+				(name "3V3"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 19.05 -6.35 180)
+				(length 5)
+				(name "CS"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 19.05 -8.89 180)
+				(length 5)
+				(name "MOSI"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 19.05 -12.7 180)
+				(length 5)
+				(name "CLK"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 19.05 -15.875 180)
+				(length 5)
+				(name "MISO"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 19.05 -18.415 180)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "sd_0_1"
+			(rectangle
+				(start -10.16 -5.588)
+				(end -0.16 -15.588)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -3.81 -2.032)
+				(end 14.19 -20.032)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type color)
+					(color 20 12 214 1)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "speaker"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "spk"
+			(at 11.43 -17.145 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 5 5)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "speaker_0_0"
+			(pin bidirectional line
+				(at 3.81 -40.64 90)
+				(length 5)
+				(name "+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 20.32 -40.64 90)
+				(length 5)
+				(name "-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "speaker_0_1"
+			(rectangle
+				(start -1.016 -1.27)
+				(end 23.984 -36.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "switch"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "s1"
+			(at 3.175 -8.255 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "switch_0_0"
+			(pin unspecified line
+				(at -7.62 -2.54 0)
+				(length 5)
+				(name "A"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at -7.62 -8.255 0)
+				(length 5)
+				(name "IN"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at -7.62 -13.335 0)
+				(length 5)
+				(name "B"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "switch_0_1"
+			(rectangle
+				(start -2.54 -1.016)
+				(end 1.46 -15.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "tft"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "tft"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "tft_0_0"
+			(pin unspecified line
+				(at 100.33 -6.35 180)
+				(length 5)
+				(name "TIRQ"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -10.795 180)
+				(length 5)
+				(name "TOUT"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -15.24 180)
+				(length 5)
+				(name "TDIN"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -19.05 180)
+				(length 5)
+				(name "TCS"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -22.86 180)
+				(length 5)
+				(name "TCLK"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -26.67 180)
+				(length 5)
+				(name "MISO"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -30.48 180)
+				(length 5)
+				(name "LED"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -34.29 180)
+				(length 5)
+				(name "SCK"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -38.1 180)
+				(length 5)
+				(name "SDI"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -41.91 180)
+				(length 5)
+				(name "D/C"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -45.72 180)
+				(length 5)
+				(name "RST"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -49.53 180)
+				(length 5)
+				(name "CS"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -53.34 180)
+				(length 5)
+				(name "GND"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 100.33 -57.785 180)
+				(length 5)
+				(name "VCC"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "tft_0_1"
+			(rectangle
+				(start -7.62 -3.81)
+				(end 95.38 -60.81)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start -4.572 -4.826)
+				(end 80.428 -59.826)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type color)
+					(color 0 0 0 1)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "tp4056"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "tp"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "tp4056_0_0"
+			(pin unspecified line
+				(at -10.795 -5.08 0)
+				(length 5)
+				(name "O-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at -10.795 -9.525 0)
+				(length 5)
+				(name "B-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at -10.795 -17.145 0)
+				(length 5)
+				(name "B+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at -10.795 -20.955 0)
+				(length 5)
+				(name "O+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 30.48 -4.445 180)
+				(length 5)
+				(name "-"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+			(pin unspecified line
+				(at 30.48 -21.59 180)
+				(length 5)
+				(name "+"
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 2 2)
+						)
+					)
+				)
+			)
+		)
+		(symbol "tp4056_0_1"
+			(rectangle
+				(start -5.588 -3.048)
+				(end 25.412 -23.048)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type color)
+					(color 22 7 145 1)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "wled"
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "wled"
+			(at 0.635 -0.635 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "wled_0_0"
+			(pin bidirectional line
+				(at -3.81 -2.54 0)
+				(length 2)
+				(name "GND"
+					(effects
+						(font
+							(size 0.6 0.6)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 0.6 0.6)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -3.81 -3.81 0)
+				(length 2)
+				(name "DIN"
+					(effects
+						(font
+							(size 0.6 0.6)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 0.6 0.6)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -3.81 -5.08 0)
+				(length 2)
+				(name "VCC"
+					(effects
+						(font
+							(size 0.6 0.6)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 0.6 0.6)
+						)
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 5.715 -3.81 180)
+				(length 2)
+				(name "DOUT"
+					(effects
+						(font
+							(size 0.6 0.6)
+						)
+					)
+				)
+				(number ""
+					(effects
+						(font
+							(size 0.6 0.6)
+						)
+					)
+				)
+			)
+		)
+		(symbol "wled_0_1"
+			(rectangle
+				(start -1.778 -1.524)
+				(end 3.222 -6.524)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+)

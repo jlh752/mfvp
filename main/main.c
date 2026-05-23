@@ -25,49 +25,66 @@ static const char *TAG = "main";
 //35,36,37 = psram
 //dont use 0
 
-static const gpio_num_t SPI_MOSI = GPIO_NUM_21;
-static const gpio_num_t SPI_CLOCK = GPIO_NUM_48;
-static const gpio_num_t SPI_MISO = GPIO_NUM_20;
 
-static const gpio_num_t SPI2_MOSI = GPIO_NUM_2;
-static const gpio_num_t SPI2_CLOCK = GPIO_NUM_42;
-static const gpio_num_t SPI2_MISO = GPIO_NUM_41;
 
-static const gpio_num_t TFT_CS = GPIO_NUM_40;
-static const gpio_num_t TFT_RESET = GPIO_NUM_39;
-static const gpio_num_t TFT_DC = GPIO_NUM_38;
+static const gpio_num_t SPI2_MISO = GPIO_NUM_4;
+static const gpio_num_t SPI2_CLOCK = GPIO_NUM_5;
+static const gpio_num_t SPI2_MOSI = GPIO_NUM_6;
+static const gpio_num_t SD_CS = GPIO_NUM_7;
+static const gpio_num_t SND_LRC = GPIO_NUM_15;
+static const gpio_num_t SND_CLRK = GPIO_NUM_16;
+static const gpio_num_t SND_DIN = GPIO_NUM_17;
+static const gpio_num_t LED_DATA = GPIO_NUM_18;
+//8
+//3 pot
+static const gpio_num_t BTN_A = GPIO_NUM_46;
+static const gpio_num_t BTN_B = GPIO_NUM_9;
+static const gpio_num_t I2C_SCL = GPIO_NUM_10;
+static const gpio_num_t NFC_IRQ = GPIO_NUM_11;
+static const gpio_num_t NFC_RST = GPIO_NUM_12;
+static const gpio_num_t I2C_SDA = GPIO_NUM_13;
+//14 dead (leaking) :(
+static const gpio_num_t SWITCH_A = GPIO_NUM_14;
 
-static const gpio_num_t TOUCH_CS = GPIO_NUM_47;
-static const gpio_num_t TOUCH_IRQ = GPIO_NUM_19;
+static const gpio_num_t TOUCH_IRQ = GPIO_NUM_1;
+static const gpio_num_t SPI_MISO = GPIO_NUM_2;
+static const gpio_num_t SPI_MOSI = GPIO_NUM_42;
+static const gpio_num_t TOUCH_CS = GPIO_NUM_41;
+static const gpio_num_t SPI_CLOCK = GPIO_NUM_40;
+//miso
+//led
+//clk
+//mosi
+static const gpio_num_t TFT_DC = GPIO_NUM_39;
+static const gpio_num_t TFT_RESET = GPIO_NUM_38;
+//37 system :(
+//36 system :(
+//35 system :(
+//0 system? :(
+static const gpio_num_t TFT_CS = GPIO_NUM_45;
+//48 system led :(
+//47
+//21
+//20
+//19
+
 
 static const gpio_num_t SD_MMC_CMD = GPIO_NUM_NC;
 static const gpio_num_t SD_MMC_CLK = GPIO_NUM_NC;
 static const gpio_num_t SD_MMC_D0 = GPIO_NUM_NC;
 
-static const gpio_num_t SD_CS = GPIO_NUM_1;
 
-static const gpio_num_t I2C_SDA = GPIO_NUM_17;
-static const gpio_num_t I2C_SCL = GPIO_NUM_18;
+#define LED_COUNT 12
 
-static const gpio_num_t NFC_RST = GPIO_NUM_16;
-static const gpio_num_t NFC_IRQ = GPIO_NUM_15;
-
-static const gpio_num_t LED_DATA = GPIO_NUM_11;
-#define LED_COUNT 16
-
-static const gpio_num_t BTN_A = GPIO_NUM_7;
-static const gpio_num_t BTN_B = GPIO_NUM_6;
-static const gpio_num_t SWITCH_A = GPIO_NUM_5;
+//
 
 //static const gpio_num_t ENCODER_A = GPIO_NUM_8;
 //static const gpio_num_t ENCODER_B = GPIO_NUM_3;
 
-static const adc_channel_t POT_A = ADC_CHANNEL_3;
+static const adc_channel_t POT_A = ADC_CHANNEL_2;
 #define POT_ADC_NUM ADC_UNIT_1
 
-static const gpio_num_t SND_LRC = GPIO_NUM_14;
-static const gpio_num_t SND_CLRK = GPIO_NUM_13;
-static const gpio_num_t SND_DIN = GPIO_NUM_12;
+
 
 #define I2C_PORT I2C_NUM_0
 
@@ -77,7 +94,28 @@ static const gpio_num_t SND_DIN = GPIO_NUM_12;
 #define STORAGE_MODE_SPI 1
 
 static void reset_spi_pins();
+void i2c_scanner(i2c_master_bus_handle_t bus_handle) {
+    ESP_LOGI(TAG, "Starting I2C scan...");
+    uint8_t devices_found = 0;
 
+    for (uint8_t i = 1; i < 127; i++) {
+        // Attempt to see if the device exists at address 'i'
+        esp_err_t ret = i2c_master_probe(bus_handle, i, 100); 
+
+        if (ret == ESP_OK) {
+            ESP_LOGI(TAG, "Found device at address: 0x%02X", i);
+            devices_found++;
+        } else if (ret == ESP_ERR_TIMEOUT) {
+            ESP_LOGW(TAG, "Timeout at address: 0x%02X", i);
+        }
+    }
+
+    if (devices_found == 0) {
+        ESP_LOGW(TAG, "No I2C devices found. Check your wiring and pull-ups!");
+    } else {
+        ESP_LOGI(TAG, "Scan complete. Found %d device(s).", devices_found);
+    }
+}
 void app_main()
 {
     reset_spi_pins();
@@ -96,9 +134,10 @@ void app_main()
         .sda_gpio = I2C_SDA,
         .port = I2C_PORT
     };
-    hw_i2c_init(&i2c_cfg);
+   i2c_master_bus_handle_t x = hw_i2c_init(&i2c_cfg);
     
     vTaskDelay(pdMS_TO_TICKS(50));
+    i2c_scanner(x);
     if(STORAGE_MODE_SPI){
         spi_cfg_t spi2_cfg = {
             .mosi_gpio = SPI2_MOSI,
@@ -157,11 +196,8 @@ void app_main()
     button_input_add(BTN_B, BUTTON_TYPE_B);
     button_input_add(SWITCH_A, BUTTON_TYPE_C);
 
-    //encoder_input_init();
-    //encoder_input_add(ENCODER_A, ENCODER_B, ENCODER_TYPE_A);
-
     pot_input_init(POT_ADC_NUM);
-    pot_input_add(POT_A, POT_TYPE_A, 0, MAX_VOLUME);
+    pot_input_add(POT_A, POT_TYPE_A, 0, MAX_VOLUME, true);
 
     ledstrip_init(LED_DATA, LED_COUNT);
 
@@ -185,7 +221,7 @@ void app_main()
     event_bus_register(ui_listener_create(&ui_ctx));
 
     scene_params_t scene_cfg = {
-        .allow_cravings = button_is_down(SWITCH_A)
+        .allow_cravings = false//button_is_down(SWITCH_A)
     };
     init_scene_manager(&scene_cfg);
 

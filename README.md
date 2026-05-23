@@ -15,7 +15,8 @@ transition from freenove dev board
     QIO flash mode
     16MB flash
     enable SPI PSRAM to malloc
-
+    
+move sd to other side
 
 future enhancements
 ===

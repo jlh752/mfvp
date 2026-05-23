@@ -120,8 +120,7 @@ static void ledstrip_task(void){
                 if (state.anim == LED_ANIM_IDLE_BREATHE) {
                     state.elapsed_ms = 0;
                 } else {
-                    state.active = false;
-                    set_all_rgb(0,0,0);
+                    ledstrip_stop();
                     continue;
                 }
             }

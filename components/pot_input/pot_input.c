@@ -33,6 +33,7 @@ typedef struct {
 
     bool active;
     float filtered_value;
+    bool invert;
 } pot_t;
 
 static pot_t pots[MAX_POTS];
@@ -54,7 +55,7 @@ static int read_adc(adc_channel_t channel)
     return total / ADC_SAMPLES;
 }
 
-void pot_input_add(adc_channel_t channel, pot_type_t type, uint16_t min_value, uint16_t max_value)
+void pot_input_add(adc_channel_t channel, pot_type_t type, uint16_t min_value, uint16_t max_value, bool invert)
 {
     if (pot_count >= MAX_POTS){
         ESP_LOGE(TAG, "Max pots reached");
@@ -77,13 +78,15 @@ void pot_input_add(adc_channel_t channel, pot_type_t type, uint16_t min_value, u
     pot->active = true;
     pot->min_value = min_value;
     pot->max_value = max_value;
+    pot->invert = invert;
 
     ESP_LOGI(TAG, "Added pot type %d on ADC channel %d", type, channel);
 }
 
 static uint16_t map_reading(pot_t* pot){
+    int16_t val = pot->invert ? MAX_RAW - pot->current_value : pot->current_value;
     return pot->min_value +
-       (pot->current_value * (pot->max_value - pot->min_value)) / MAX_RAW;
+       (val * (pot->max_value - pot->min_value)) / MAX_RAW;
 }
 
 uint16_t pot_input_get_level(pot_type_t type)

@@ -4,7 +4,6 @@
 
 #include "nfc.h"
 #include "event_bus.h"
-#include "test_event_consumer.h"
 #include "hw_spi.h"
 #include "hw_i2c.h"
 #include "display.h"
@@ -182,9 +181,6 @@ void app_main()
         .din = SND_DIN
     };
     audio_init(&sound_cfg);
-
-    ui_listener_ctx_t ui_ctx;
-    event_bus_register(ui_listener_create(&ui_ctx));
 
     scene_params_t scene_cfg = {
         .allow_cravings = !button_is_down(SWITCH_A)

@@ -3,7 +3,6 @@ idf_component_register(SRCS "main.c"
                     PRIV_REQUIRES 
                         nfc
                         event_bus
-                        test_event_consumer
                         hw_spi
                         hw_i2c
                         display

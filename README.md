@@ -16,7 +16,7 @@ transition from freenove dev board
     16MB flash
     enable SPI PSRAM to malloc
     
-move sd to other side
+led module max brightness param
 
 future enhancements
 ===

@@ -104,7 +104,7 @@ static void on_event(void *ctx, const event_t *event)
                         }
                         break;
                     case BUTTON_TYPE_C:
-                        scene.allow_cravings = event->data.button.pressed;
+                        scene.allow_cravings = !event->data.button.pressed;
                         break;
                     default:
                         break;

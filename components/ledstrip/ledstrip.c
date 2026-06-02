@@ -25,8 +25,10 @@ typedef struct {
 static tNeopixelContext neopixel;
 static led_anim_state_t state;
 static uint32_t led_count = 0;
+static uint8_t max_brightness = 255;
 
 static void ledstrip_task(void);
+static void set_pixel_rgb(int index, uint8_t r, uint8_t g, uint8_t b);
 static void set_all_rgb(uint8_t r, uint8_t g, uint8_t b);
 static void set_pixel_hsv(int index, uint16_t h, uint8_t s, uint8_t v);
 
@@ -41,13 +43,15 @@ static void anim_fire(uint32_t t, uint32_t d);
 static void anim_plasma(uint32_t t, uint32_t d);
 static void anim_siren(uint32_t t, uint32_t d);
 
-esp_err_t ledstrip_init(gpio_num_t gpio, uint32_t led_cnt)
+esp_err_t ledstrip_init(gpio_num_t gpio, uint32_t led_cnt, uint8_t max_bright)
 {
     led_count = led_cnt;
+    max_brightness = max_bright;
     neopixel = neopixel_Init(led_count, gpio);
     memset(&state, 0, sizeof(state));
     xTaskCreate((TaskFunction_t)ledstrip_task, "ledstrip", 4096, NULL, 5, NULL);
-    ESP_LOGI(TAG, "Ledstrip initialized");
+    ESP_LOGI(TAG, "Ledstrip initialized with max brightness: %d", max_brightness);
+    ledstrip_stop();
     return ESP_OK;
 }
 
@@ -145,10 +149,19 @@ static void ledstrip_task(void){
     }
 }
 
+static void set_pixel_rgb(int index, uint8_t r, uint8_t g, uint8_t b) {
+    if (max_brightness < 255) {
+        r = (uint16_t)r * max_brightness / 255;
+        g = (uint16_t)g * max_brightness / 255;
+        b = (uint16_t)b * max_brightness / 255;
+    }
+    tNeopixel pixel[] = {{ index, NP_RGB(r, g, b) }};
+    neopixel_SetPixel(neopixel, pixel, 1);
+}
+
 static void set_all_rgb(uint8_t r, uint8_t g, uint8_t b) {
     for (int i = 0; i < led_count; ++i) {
-        tNeopixel pixel[] = {{ i, NP_RGB(r, g, b) }};
-        neopixel_SetPixel(neopixel, pixel, 1);
+        set_pixel_rgb(i, r, g, b);
     }
 }
 
@@ -168,8 +181,11 @@ static void set_pixel_hsv(int index, uint16_t h, uint8_t s, uint8_t v) {
     else if (fH < 5) { r = x; b = c; }
     else             { r = c; b = x; }
 
-    tNeopixel pixel[] = {{ index, NP_RGB((uint8_t)((r + m) * 255), (uint8_t)((g + m) * 255), (uint8_t)((b + m) * 255)) }};
-    neopixel_SetPixel(neopixel, pixel, 1);
+    uint8_t final_r = (uint8_t)((r + m) * 255);
+    uint8_t final_g = (uint8_t)((g + m) * 255);
+    uint8_t final_b = (uint8_t)((b + m) * 255);
+
+    set_pixel_rgb(index, final_r, final_g, final_b);
 }
 
 static void anim_idle_breathe(uint32_t t, uint32_t d) {
@@ -244,17 +260,21 @@ static void anim_plasma(uint32_t t, uint32_t d) {
     }
 }
 
-#define RED NP_RGB((uint8_t)64, (uint8_t)0, (uint8_t)0)
-#define BLUE NP_RGB((uint8_t)0, (uint8_t)0, (uint8_t)64)
 static void anim_siren(uint32_t t, uint32_t d) {
     int mid = led_count / 2;
-    int x = (d-t) / 250 % 2;
+    int x = (d - t) / 250 % 2;
+    
     for (int i = 0; i < mid; i++) {
-        tNeopixel pixel[] = {{ i, x == 0 ? RED : BLUE }};
-        neopixel_SetPixel(neopixel, pixel, 1);
+        if (x == 0)
+            set_pixel_rgb(i, 64, 0, 0);
+        else
+            set_pixel_rgb(i, 0, 0, 64);
     }
+
     for (int i = mid; i < led_count; i++) {
-        tNeopixel pixel[] = {{ i, x == 0 ? BLUE : RED }};
-        neopixel_SetPixel(neopixel, pixel, 1);
+        if (x == 0)
+            set_pixel_rgb(i, 0, 0, 64);
+        else
+            set_pixel_rgb(i, 64, 0, 0);
     }
 }

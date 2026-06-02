@@ -28,7 +28,7 @@ typedef enum {
     LED_ANIM_COUNT
 } led_anim_type_t;
 
-esp_err_t ledstrip_init(gpio_num_t gpio, uint32_t led_count);
+esp_err_t ledstrip_init(gpio_num_t gpio, uint32_t led_count, uint8_t max_bright);
 void ledstrip_play(led_anim_type_t anim, uint32_t duration_ms,
     led_anim_priority_t priority, uint32_t anim_id, float speed);
 void ledstrip_stop(void);

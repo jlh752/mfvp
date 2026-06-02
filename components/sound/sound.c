@@ -79,7 +79,6 @@ esp_err_t audio_init(sound_config_t* cfg){
     ESP_ERROR_CHECK(i2s_channel_enable(i2s_tx_chan));
 
     sound_state.volume = pot_input_get_level(VOLUME_POT);
-
     xTaskCreatePinnedToCore(mixer_task, "mixer_task", 4096, NULL, 10, NULL, 1);
     
     ESP_LOGI(TAG, "Audio System Initialized at %dHz", SAMPLE_RATE);
@@ -227,13 +226,13 @@ static void mixer_task(void *arg){
             }
         }
 
-        //if(sound_state.volume == 0){
-        //    memset(mix_buffer, 0, sizeof(mix_buffer));
-        //}else{
+        if(sound_state.volume == 0){
+            memset(mix_buffer, 0, sizeof(mix_buffer));
+        }else{
             for(int i = 0; i < DMA_BUF_LEN; i++){
-                mix_buffer[i] = (mix_buffer[i] * 1) / MAX_VOLUME;
+                mix_buffer[i] = (mix_buffer[i] * sound_state.volume) / MAX_VOLUME;
             }
-        //}
+        }
 
         i2s_channel_write(i2s_tx_chan, mix_buffer, sizeof(mix_buffer), &bytes_written, portMAX_DELAY);
     }

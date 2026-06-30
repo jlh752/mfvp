@@ -34,7 +34,7 @@ static const gpio_num_t SND_LRC = GPIO_NUM_15;
 static const gpio_num_t SND_CLRK = GPIO_NUM_16;
 static const gpio_num_t SND_DIN = GPIO_NUM_17;
 static const gpio_num_t LED_DATA = GPIO_NUM_18;
-//8
+static const gpio_num_t LED_ACTIVATOR = GPIO_NUM_8;
 //3 pot
 static const gpio_num_t BTN_A = GPIO_NUM_46;
 static const gpio_num_t BTN_B = GPIO_NUM_9;
@@ -79,14 +79,16 @@ static const adc_channel_t POT_A = ADC_CHANNEL_2;
 
 #define STORAGE_MODE_SPI 1
 
-static void reset_spi_pins();
+static void cfg_pins();
 
 void app_main()
 {
-    ledstrip_init(LED_DATA, LED_COUNT, 64);
+    cfg_pins();
 
-    reset_spi_pins();
-    vTaskDelay(pdMS_TO_TICKS(100));
+    vTaskDelay(pdMS_TO_TICKS(50));
+    gpio_set_level(LED_ACTIVATOR, 0);
+    vTaskDelay(pdMS_TO_TICKS(50));
+    ledstrip_init(LED_DATA, LED_COUNT, 64);
 
     spi_cfg_t spi_cfg = {
         .mosi_gpio = SPI_MOSI,
@@ -183,7 +185,7 @@ void app_main()
     audio_init(&sound_cfg);
 
     scene_params_t scene_cfg = {
-        .allow_cravings = !button_is_down(SWITCH_A)
+        .allow_cravings = button_is_down(SWITCH_A)
     };
     init_scene_manager(&scene_cfg);
 
@@ -196,20 +198,32 @@ void app_main()
     }
 }
 
-static void reset_spi_pins()
+static void cfg_pins()
 {
     gpio_config_t io_conf = {
-        .pin_bit_mask = 0
-        | (1ULL << TFT_CS)
-        | (1ULL << TOUCH_CS)
-        //| (1ULL << SD_MMC_CMD)
-        //| (1ULL << SD_MMC_D0)
-        | (1ULL << SD_CS),
+        .pin_bit_mask = (1ULL << TFT_CS) | (1ULL << TOUCH_CS) | (1ULL << SD_CS),
         .mode = GPIO_MODE_OUTPUT,
-        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pull_up_en = GPIO_PULLUP_ENABLE
     };
     gpio_config(&io_conf);
+
+    gpio_config_t led_conf = {
+        .pin_bit_mask = (1ULL << LED_ACTIVATOR),
+        .mode = GPIO_MODE_OUTPUT_OD,
+        .pull_up_en = GPIO_PULLDOWN_DISABLE,
+    };
+    gpio_config(&led_conf);
+
+    gpio_config_t data_conf = {
+        .pin_bit_mask = (1ULL << LED_DATA),
+        .mode = GPIO_MODE_OUTPUT
+    };
+    gpio_config(&data_conf);
+    
     gpio_set_level(SD_CS, 1);
     gpio_set_level(TFT_CS, 1);
     gpio_set_level(TOUCH_CS, 1);
+    
+    gpio_set_level(LED_DATA, 0);
+    gpio_set_level(LED_ACTIVATOR, 1);
 }

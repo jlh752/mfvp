@@ -32,6 +32,9 @@ static void set_pixel_rgb(int index, uint8_t r, uint8_t g, uint8_t b);
 static void set_all_rgb(uint8_t r, uint8_t g, uint8_t b);
 static void set_pixel_hsv(int index, uint16_t h, uint8_t s, uint8_t v);
 
+static void anim_spinner(uint32_t t, uint32_t d, uint16_t hue, uint32_t trail_length, uint32_t loops, uint8_t max_val);
+static uint32_t calc_n(uint32_t t, uint32_t d, uint32_t loops);
+
 static void anim_idle_breathe(uint32_t t, uint32_t d);
 static void anim_success(uint32_t t, uint32_t d);
 static void anim_denied(uint32_t t, uint32_t d);
@@ -188,17 +191,46 @@ static void set_pixel_hsv(int index, uint16_t h, uint8_t s, uint8_t v) {
     set_pixel_rgb(index, final_r, final_g, final_b);
 }
 
+static void anim_party(uint32_t t, uint32_t d) {
+    uint32_t loops = 3;
+    uint32_t n = calc_n(t, d, loops);
+    uint16_t global_hue = (uint16_t)(((float)(n % led_count) / led_count) * 360.0f);
+    anim_spinner(t, d, global_hue, led_count, loops, 255);
+}
+
+static void anim_success(uint32_t t, uint32_t d) {
+    uint32_t loops = 3;
+    uint16_t green_hue = 100;
+    uint32_t trail_length = led_count / 2;
+    anim_spinner(t, d, green_hue, trail_length, loops, 255);
+}
+
+static void anim_spinner(uint32_t t, uint32_t d, uint16_t hue, uint32_t trail_length, uint32_t loops, uint8_t max_val) {
+    uint32_t n = calc_n(t, d, loops);
+    uint8_t sat = 255;
+    for (int i = 0; i < led_count; i++) {
+        int distance_behind = ((int)n - i + ((int)loops * led_count)) % led_count;
+        if (distance_behind >= 0 && distance_behind < (int)trail_length && i <= (int)n) {
+            float fade_factor = 1.0f - ((float)distance_behind / (float)trail_length);
+            uint8_t val = (uint8_t)(max_val * fade_factor);
+            set_pixel_hsv(i, hue, sat, val);
+        } else {
+            set_pixel_hsv(i, 0, 0, 0);
+        }
+    }
+}
+
+static uint32_t calc_n(uint32_t t, uint32_t d, uint32_t loops) {
+    float progress = (float)t / (float)d;
+    if (progress > 1.0f) progress = 1.0f;
+    uint32_t total_steps = loops * led_count;
+    return (uint32_t)(progress * (float)total_steps);
+}
+
 static void anim_idle_breathe(uint32_t t, uint32_t d) {
     float progress = (float)t / d;
     float ebb = (sinf((progress * 2 * M_PI) - (M_PI / 2)) + 1) * 0.5f;
     set_all_rgb(0, 0, (uint8_t)(10 + ebb * 40)); 
-}
-
-static void anim_success(uint32_t t, uint32_t d) {
-    float progress = (float)t / (float)d;
-
-    uint8_t val = (progress < 0.2f) ? 150 : (progress > 0.8f) ? 0 : 80;
-    set_all_rgb(0, val, 0);
 }
 
 static void anim_denied(uint32_t t, uint32_t d) {
@@ -211,13 +243,6 @@ static void anim_warning(uint32_t t, uint32_t d) {
     float progress = (float)t / d;
     uint8_t br = (uint8_t)(50 + sinf(progress * M_PI * 4) * 40);
     set_all_rgb(br, (uint8_t)(br * 0.6f), 0);
-}
-
-static void anim_party(uint32_t t, uint32_t d) {
-    for (int i = 0; i < led_count; i++) {
-        uint16_t hue = (uint16_t)(t / 4 + i * 12) % 360;
-        set_pixel_hsv(i, hue, 255, 100);
-    }
 }
 
 static void anim_sleep(uint32_t t, uint32_t d) {

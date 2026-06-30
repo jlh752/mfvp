@@ -91,6 +91,7 @@ typedef struct {
     uint32_t duration_ms;
     led_anim_priority_t priority;
     uint32_t anim_id;
+    uint8_t loops;
     float speed;
 } led_event_t;
 

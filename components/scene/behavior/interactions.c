@@ -180,7 +180,7 @@ static bool process_transition_click(game_entity_t *ent){
             try_play_sound(curr_ent, SOUND_OK);
             event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 10 };
             event_bus_post(&haptic_ev);
-            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
+            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 1000, .data.led.loops = 2 };
             event_bus_post(&led_ev);
             curr_ent->scene_transition.active = true;
             curr_ent->scene_transition.phase = TRANSITION_PHASE_PATHING;
@@ -232,7 +232,7 @@ static bool process_hold_click(game_entity_t *ent){
         try_play_sound(pet, SOUND_OK);
         event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 10 };
         event_bus_post(&haptic_ev);
-        event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
+        event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 1000, .data.led.loops = 2 };
         event_bus_post(&led_ev);
     }
     return true;
@@ -266,7 +266,7 @@ static bool process_bin_click(game_entity_t *ent){
             try_play_sound(pet, SOUND_OK);
             event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 10 };
             event_bus_post(&haptic_ev);
-            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
+            event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 1000, .data.led.loops = 2 };
             event_bus_post(&led_ev);
             pet->bin.phase = BIN_PHASE_PATH_TO_TARGET;
             pet->bin.target_instance_id = ent->instance_id;

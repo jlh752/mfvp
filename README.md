@@ -15,8 +15,6 @@ transition from freenove dev board
     QIO flash mode
     16MB flash
     enable SPI PSRAM to malloc
-    
-led module max brightness param
 
 future enhancements
 ===
@@ -29,3 +27,5 @@ future enhancements
 * * scaling algorithms for memory population
 * direction path blocking
 * reference ids in data files so you don't need to copy entire blocks for duplicate entities
+* editor to make creating resources easier
+* LUA hooks

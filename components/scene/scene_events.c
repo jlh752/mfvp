@@ -149,7 +149,7 @@ static void on_event(void *ctx, const event_t *event)
             game_entity_t* pet = find_pet();
             if(pet->instance_id == event->data.move_request.instance_id){
                 try_play_sound(find_pet(), SOUND_OK);
-                event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 500 };
+                event_t led_ev = {.type = EVENT_TYPE_LED, .data.led.anim = LED_ANIM_SUCCESS, .data.led.duration_ms = 1000, .data.led.loops = 2 };
                 event_bus_post(&led_ev);
                 event_t haptic_ev = {.type = EVENT_TYPE_HAPTIC, .data.haptic.effect1 = 10 };
                 event_bus_post(&haptic_ev);

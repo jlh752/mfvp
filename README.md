@@ -28,4 +28,3 @@ future enhancements
 * direction path blocking
 * reference ids in data files so you don't need to copy entire blocks for duplicate entities
 * editor to make creating resources easier
-* LUA hooks

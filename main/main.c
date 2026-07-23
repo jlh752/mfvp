@@ -86,9 +86,6 @@ void app_main()
     cfg_pins();
 
     vTaskDelay(pdMS_TO_TICKS(50));
-    gpio_set_level(LED_ACTIVATOR, 0);
-    vTaskDelay(pdMS_TO_TICKS(50));
-    ledstrip_init(LED_DATA, LED_COUNT, 64);
 
     spi_cfg_t spi_cfg = {
         .mosi_gpio = SPI_MOSI,
@@ -187,6 +184,11 @@ void app_main()
     scene_params_t scene_cfg = {
         .allow_cravings = button_is_down(SWITCH_A)
     };
+    
+    gpio_set_level(LED_ACTIVATOR, 0);
+    vTaskDelay(pdMS_TO_TICKS(50));
+    ledstrip_init(LED_DATA, LED_COUNT, 64);
+
     init_scene_manager(&scene_cfg);
 
     game_state_set(GAME_STATE_RUNNING);

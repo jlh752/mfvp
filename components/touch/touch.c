@@ -52,10 +52,13 @@ esp_err_t touch_init(touch_cfg_t* cfg)
 
     return ESP_OK;
 }
-#define TOUCH_X_MIN 29
-#define TOUCH_X_MAX 450
-#define TOUCH_Y_MIN 23
-#define TOUCH_Y_MAX 310
+
+
+//need the alter these per screen
+#define TOUCH_X_MIN 26
+#define TOUCH_X_MAX 454
+#define TOUCH_Y_MIN 32
+#define TOUCH_Y_MAX 296
 
 static int32_t map(int32_t x, int32_t in_min, int32_t in_max, int32_t out_min, int32_t out_max) {
     return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;

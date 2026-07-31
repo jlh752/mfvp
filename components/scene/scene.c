@@ -38,7 +38,7 @@ esp_err_t init_scene_manager(scene_params_t* cfg){
 
     register_sounds(scene.manifest.sound_src, MAX_SOUNDS);
     create_layers();
-    init_heap_label();
+    //init_heap_label();
     volume_indicator_init();
     splash_init();
     event_t snd_ev = {.type = EVENT_TYPE_PLAY_SOUND};

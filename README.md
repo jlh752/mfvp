@@ -12,7 +12,7 @@ sudo apt-get install build-essential libcairo2-dev libpango1.0-dev libjpeg-dev l
 architecture diagrams
 
 transition from freenove dev board
-    QIO flash mode
+    QIO flash mode-*
     16MB flash
     enable SPI PSRAM to malloc
 

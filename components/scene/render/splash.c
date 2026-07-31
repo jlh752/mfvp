@@ -39,13 +39,14 @@ static void splash_start_fade(lv_timer_t *timer){
 void splash_init(){
     const display_info_t *info = display_get_info();
 
-    splash_container = lv_obj_create(scene.ui_layer);
+    splash_container = lv_obj_create(scene.transition_layer);
     lv_obj_set_size(splash_container, info->hor_res, info->ver_res);
     lv_obj_clear_flag(splash_container, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_clear_flag(splash_container, LV_OBJ_FLAG_CLICKABLE);
     clear_styles(splash_container);
     lv_obj_set_style_bg_opa(splash_container, LV_OPA_COVER, 0);
     lv_obj_set_style_bg_color(splash_container, lv_color_black(), 0);
+    lv_obj_set_style_radius(splash_container, 0, 0);
 
     splash_label = lv_label_create(splash_container);
     lv_obj_align(splash_label, LV_ALIGN_CENTER, 0, 0);

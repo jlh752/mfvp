@@ -16,7 +16,8 @@
     "--compile-commands-dir=${workspaceFolder}/build"
   ],
 "C_Cpp.errorSquiggles": "enabled",
-"idf.currentSetup": "C:\\esp\\v5.5.3\\esp-idf",
+"idf.currentSetup": "/home/jlh752/.espressif/v5.5.1/esp-idf",
 "idf.flashType": "UART",
-"idf.portWin": "COM3"
+"idf.portWin": "COM3",
+"idf.port": "/dev/ttyACM0"
 }

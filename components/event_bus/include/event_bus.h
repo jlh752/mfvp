@@ -41,7 +41,9 @@ typedef enum {
     EVENT_TYPE_VOLUME_CHANGE = 23,
     EVENT_TYPE_POT = 24,
     EVENT_TYPE_LED = 25,
-    EVENT_TYPE_HAPTIC = 26
+    EVENT_TYPE_HAPTIC = 26,
+
+    EVENT_TYPE_SCENE_BOOTED = 27,
 } event_type_t;
 
 typedef struct {

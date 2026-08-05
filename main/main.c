@@ -58,7 +58,7 @@ static const gpio_num_t TFT_RESET = GPIO_NUM_38;
 //0 system? :(
 static const gpio_num_t TFT_CS = GPIO_NUM_45;
 //48 system led :(
-//47
+static const gpio_num_t LCD_ACTIVATOR = GPIO_NUM_47;
 //21
 //20
 //19
@@ -80,6 +80,8 @@ static const adc_channel_t POT_A = ADC_CHANNEL_2;
 #define STORAGE_MODE_SPI 1
 
 static void cfg_pins();
+static const event_listener_t *main_events_create_listener();
+static void on_event(void *ctx, const event_t *event);
 
 void app_main()
 {
@@ -100,7 +102,7 @@ void app_main()
         .sda_gpio = I2C_SDA,
         .port = I2C_PORT
     };
-   hw_i2c_init(&i2c_cfg);
+    hw_i2c_init(&i2c_cfg);
     
     vTaskDelay(pdMS_TO_TICKS(50));
     if(STORAGE_MODE_SPI){
@@ -127,6 +129,7 @@ void app_main()
     }
     
     event_bus_init();
+    event_bus_register(main_events_create_listener());
 
     display_cfg_t display_cfg = {
         .cs_gpio = TFT_CS,
@@ -147,15 +150,6 @@ void app_main()
 
     ESP_ERROR_CHECK(lvgl_port_init());
 
-    nfc_config_t nfc_cfg = {
-        .i2c_port = I2C_PORT,
-        .scl_gpio = GPIO_NUM_NC,
-        .sda_gpio = GPIO_NUM_NC,
-        .irq_gpio = NFC_IRQ,
-        .rst_gpio = NFC_RST
-    };
-    nfc_init(&nfc_cfg);
-
     button_input_init();
     button_input_add(BTN_A, BUTTON_TYPE_A);
     button_input_add(BTN_B, BUTTON_TYPE_B);
@@ -164,14 +158,6 @@ void app_main()
     pot_input_init(POT_ADC_NUM);
     pot_input_add(POT_A, POT_TYPE_A, 0, MAX_VOLUME, false);
     vTaskDelay(pdMS_TO_TICKS(50));
-
-    drv2605_config_t haptic_cfg = {
-        .i2c_port = I2C_PORT,
-        .scl_gpio = GPIO_NUM_NC,//purposely not feeding these in so it uses existing i2c bus handle
-        .sda_gpio = GPIO_NUM_NC,
-        .motor_type = DRV2605_MOTOR_ERM
-    };
-    drv2605_init(&haptic_cfg);
 
     sound_config_t sound_cfg = {
         .i2s_port = I2S_NUM_1,
@@ -185,15 +171,28 @@ void app_main()
         .allow_cravings = button_is_down(SWITCH_A)
     };
     
-    gpio_set_level(LED_ACTIVATOR, 0);
-    vTaskDelay(pdMS_TO_TICKS(50));
     ledstrip_init(LED_DATA, LED_COUNT, 64);
 
     init_scene_manager(&scene_cfg);
 
     game_state_set(GAME_STATE_RUNNING);
 
-    ESP_LOGI(TAG, "spinning up main task...s");
+    nfc_config_t nfc_cfg = {
+        .i2c_port = I2C_PORT,
+        .scl_gpio = GPIO_NUM_NC,
+        .sda_gpio = GPIO_NUM_NC,
+        .irq_gpio = NFC_IRQ,
+        .rst_gpio = NFC_RST
+    };
+    nfc_init(&nfc_cfg);
+    
+    drv2605_config_t haptic_cfg = {
+        .i2c_port = I2C_PORT,
+        .scl_gpio = GPIO_NUM_NC,//purposely not feeding these in so it uses existing i2c bus handle
+        .sda_gpio = GPIO_NUM_NC,
+        .motor_type = DRV2605_MOTOR_ERM
+    };
+    drv2605_init(&haptic_cfg);
 
     while (1) {
         lvgl_port_task();
@@ -216,11 +215,13 @@ static void cfg_pins()
     };
     gpio_config(&led_conf);
 
-    gpio_config_t data_conf = {
-        .pin_bit_mask = (1ULL << LED_DATA),
-        .mode = GPIO_MODE_OUTPUT
+    gpio_config_t push_pull_conf = {
+        .pin_bit_mask = (1ULL << LED_DATA) | (1ULL << LCD_ACTIVATOR),
+        .mode = GPIO_MODE_OUTPUT,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .pull_down_en = GPIO_PULLDOWN_ENABLE
     };
-    gpio_config(&data_conf);
+    gpio_config(&push_pull_conf);
     
     gpio_set_level(SD_CS, 1);
     gpio_set_level(TFT_CS, 1);
@@ -228,4 +229,27 @@ static void cfg_pins()
     
     gpio_set_level(LED_DATA, 0);
     gpio_set_level(LED_ACTIVATOR, 1);
+    gpio_set_level(LCD_ACTIVATOR, 0);
+}
+
+static const event_listener_t *main_events_create_listener()
+{
+    static event_listener_t listener;
+    listener.on_event = on_event;
+    listener.filter.events = EVENT_MASK(EVENT_TYPE_SCENE_BOOTED);
+    listener.filter.states = 0;
+    listener.ctx = &listener;
+    return &listener;
+}
+
+static void on_event(void *ctx, const event_t *event)
+{
+    switch (event->type) {
+        case EVENT_TYPE_SCENE_BOOTED:
+            gpio_set_level(LED_ACTIVATOR, 0);
+            gpio_set_level(LCD_ACTIVATOR, 1);
+            break;
+        default:
+            break;
+    }
 }

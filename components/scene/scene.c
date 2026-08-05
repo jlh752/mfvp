@@ -60,6 +60,8 @@ esp_err_t init_scene_manager(scene_params_t* cfg){
 
     init_game_loop();
 
+    event_bus_post(&(event_t){ .type = EVENT_TYPE_SCENE_BOOTED });
+
     return ESP_OK;
 }
 
